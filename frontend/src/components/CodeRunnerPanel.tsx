@@ -1,0 +1,524 @@
+import React, { useEffect, useRef } from 'react';
+import { Play, RotateCcw, Send, Terminal } from 'lucide-react';
+import { parseDatasetSchema } from '../api/client';
+import { CodeEditor } from './CodeEditor';
+import type {
+  JudgeLanguage,
+  JudgeRunResponse,
+  JudgeSubmitResponse,
+  JudgeTestResult,
+  ProblemDetail,
+  SqlDialect,
+} from '../types/api';
+import { CodeDiffViewer } from './CodeDiffViewer';
+import { SqlResultGrid } from './SqlResultGrid';
+import { VerdictBadge } from './VerdictBadge';
+import { VerticalEditorSplit } from './ResizableSplitPane';
+
+export type ConsoleTab = 'samples' | 'custom' | 'verdict';
+
+export function codeStorageKey(code: string, lang: JudgeLanguage): string {
+  return `stcode:code:${code}:${lang}`;
+}
+
+export function parseSupportedDialects(problem: ProblemDetail): SqlDialect[] {
+  if (Array.isArray(problem.supported_dialects) && problem.supported_dialects.length > 0) {
+    return problem.supported_dialects;
+  }
+  if (problem.supported_dialects_json) {
+    try {
+      const parsed = JSON.parse(problem.supported_dialects_json);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    } catch {
+      // fallback
+    }
+  }
+  return ['tsql', 'mysql'];
+}
+
+export function getStarterTemplate(problem: ProblemDetail, language: JudgeLanguage): string {
+  if (language === 'python') {
+    if (problem.input_mode === 'file') {
+      const fname = problem.input_filename || 'DATA.in';
+      return `with open("${fname}", "r", encoding="utf-8") as f:\n    data = f.read().splitlines()\n\n# Viết lời giải của bạn tại đây\n`;
+    }
+    return `import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    # Viết lời giải của bạn tại đây\n\nif __name__ == "__main__":\n    solve()\n`;
+  }
+  if (language === 'java') {
+    if (problem.input_mode === 'file') {
+      const fname = problem.input_filename || 'DATA.in';
+      return `import java.io.*;\nimport java.util.*;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        Scanner sc = new Scanner(new File("${fname}"));\n        // Viết lời giải của bạn tại đây\n    }\n}\n`;
+    }
+    return `import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        // Viết lời giải của bạn tại đây\n    }\n}\n`;
+  }
+  if (language === 'tsql') {
+    return `-- Viết câu lệnh T-SQL (SQL Server) tại đây\nSELECT *\nFROM ;\n`;
+  }
+  return `-- Viết câu lệnh MySQL (MariaDB) tại đây\nSELECT *\nFROM ;\n`;
+}
+
+export function SqlExpectedOrPre({ raw, isSql }: { raw: string; isSql: boolean }) {
+  if (isSql && raw) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed?.columns) && Array.isArray(parsed?.rows)) {
+        return (
+          <div className="border border-slate-200/70 dark:border-[#30363D] rounded overflow-hidden">
+            <SqlResultGrid columns={parsed.columns} rows={parsed.rows} maxHeightClass="max-h-48" />
+          </div>
+        );
+      }
+    } catch {
+      // fall through to pre
+    }
+  }
+  return (
+    <pre className="font-mono text-xs whitespace-pre-wrap break-words bg-canvas-light dark:bg-canvas-dark p-2 rounded border border-slate-200/60 dark:border-[#30363D] max-h-48 overflow-auto">
+      {raw || '(trống)'}
+    </pre>
+  );
+}
+
+export function JudgeResultPanel({
+  verdict,
+  runtimeMs,
+  passedCount,
+  totalCount,
+  compileError,
+  results,
+  activeCaseIdx,
+  setActiveCaseIdx,
+  isSql,
+}: {
+  verdict: string;
+  runtimeMs: number;
+  passedCount?: number;
+  totalCount?: number;
+  compileError?: string | null;
+  results: JudgeTestResult[];
+  activeCaseIdx: number;
+  setActiveCaseIdx: React.Dispatch<React.SetStateAction<number>>;
+  isSql: boolean;
+}) {
+  const safeIdx = Math.min(activeCaseIdx, Math.max(0, (results?.length ?? 1) - 1));
+  const active = results?.[safeIdx];
+
+  return (
+    <div className="space-y-3">
+      {/* Header summary */}
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200/70 dark:border-[#30363D]">
+        <div className="flex items-center gap-2.5">
+          <VerdictBadge verdict={verdict} />
+          {passedCount !== undefined && totalCount !== undefined && (
+            <span className="text-xs font-medium tabular-nums-mono text-slate-700 dark:text-slate-300">
+              Đạt {passedCount} / {totalCount} test
+            </span>
+          )}
+        </div>
+        <span className="text-xs tabular-nums-mono text-slate-500 dark:text-slate-400">
+          Thời gian: {runtimeMs} ms
+        </span>
+      </div>
+
+      {compileError && (
+        <div className="p-3 rounded-md border border-amber-300/80 dark:border-amber-500/30 bg-amber-50/70 dark:bg-amber-500/10">
+          <p className="text-xs font-semibold text-amber-800 dark:text-amber-300 mb-1">
+            Lỗi biên dịch / Cú pháp
+          </p>
+          <pre className="font-mono text-xs text-amber-900 dark:text-amber-200 whitespace-pre-wrap break-words max-h-40 overflow-auto">
+            {compileError}
+          </pre>
+        </div>
+      )}
+
+      {/* Case pills */}
+      {results && results.length > 0 && (
+        <div className="space-y-3">
+          <div className="flex flex-wrap gap-1.5">
+            {results.map((r, i) => (
+              <button
+                key={r.idx ?? i}
+                type="button"
+                onClick={() => setActiveCaseIdx(i)}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-mono border transition-colors ${
+                  safeIdx === i
+                    ? 'border-accent bg-accent/10 dark:bg-blue-500/15 text-slate-900 dark:text-white'
+                    : 'border-slate-200 dark:border-[#30363D] bg-canvas-light dark:bg-canvas-dark text-slate-600 dark:text-slate-400'
+                }`}
+              >
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    r.status === 'AC'
+                      ? 'bg-emerald-500'
+                      : r.status === 'TLE' || r.status === 'CE'
+                      ? 'bg-amber-500'
+                      : 'bg-rose-500'
+                  }`}
+                />
+                Test #{r.idx ?? i + 1}
+              </button>
+            ))}
+          </div>
+
+          {active && (
+            <div className="space-y-2.5">
+              <div className="flex items-center gap-2 text-xs">
+                <VerdictBadge verdict={active.status} size="xs" />
+                {active.runtime_ms !== undefined && (
+                  <span className="tabular-nums-mono text-slate-500 dark:text-slate-400">
+                    {active.runtime_ms} ms
+                  </span>
+                )}
+              </div>
+
+              {active.error && (
+                <pre className="p-2.5 rounded border border-rose-200 dark:border-rose-500/30 bg-rose-50/70 dark:bg-rose-500/10 font-mono text-xs text-rose-800 dark:text-rose-300 whitespace-pre-wrap break-words">
+                  {active.error}
+                </pre>
+              )}
+
+              {isSql && active.columns && active.rows ? (
+                <div className="space-y-2">
+                  <div className="border border-slate-200/80 dark:border-[#30363D] rounded-md overflow-hidden">
+                    <div className="px-3 py-1 bg-recessed-light dark:bg-recessed-dark text-[11px] font-semibold text-slate-500">
+                      Bảng kết quả thực tế (Actual)
+                    </div>
+                    <SqlResultGrid
+                      columns={active.columns}
+                      rows={active.rows}
+                      maxHeightClass="max-h-48"
+                    />
+                  </div>
+                  {active.status !== 'AC' && active.expected && (
+                    <div className="border border-slate-200/80 dark:border-[#30363D] rounded-md overflow-hidden">
+                      <div className="px-3 py-1 bg-recessed-light dark:bg-recessed-dark text-[11px] font-semibold text-slate-500">
+                        Bảng kết quả chuẩn (Expected)
+                      </div>
+                      <SqlExpectedOrPre raw={active.expected} isSql />
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <>
+                  {active.input !== undefined && active.input !== '' && (
+                    <div>
+                      <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
+                        Input
+                      </div>
+                      <pre className="p-2 rounded border border-slate-200/80 dark:border-[#30363D] bg-canvas-light dark:bg-canvas-dark font-mono text-xs max-h-28 overflow-auto whitespace-pre-wrap">
+                        {active.input}
+                      </pre>
+                    </div>
+                  )}
+                  <CodeDiffViewer expected={active.expected} actual={active.actual} />
+                </>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+interface CodeRunnerPanelProps {
+  problem: ProblemDetail;
+  language: JudgeLanguage;
+  onLanguageChange: (lang: JudgeLanguage) => void;
+  sourceCode: string;
+  onSourceCodeChange: (code: string) => void;
+  onResetTemplate: () => void;
+  consoleOpen: boolean;
+  onConsoleOpenChange: (open: boolean) => void;
+  consoleTab: ConsoleTab;
+  onConsoleTabChange: (tab: ConsoleTab) => void;
+  customInput: string;
+  onCustomInputChange: (val: string) => void;
+  running: boolean;
+  submitting: boolean;
+  runResult: JudgeRunResponse | null;
+  submitResult: JudgeSubmitResponse | null;
+  activeCaseIdx: number;
+  setActiveCaseIdx: React.Dispatch<React.SetStateAction<number>>;
+  onRun: (useCustom?: boolean) => void;
+  onSubmit: () => void;
+  splitStorageKey?: string;
+  showRunSubmitButtons?: boolean;
+}
+
+export function CodeRunnerPanel({
+  problem,
+  language,
+  onLanguageChange,
+  sourceCode,
+  onSourceCodeChange,
+  onResetTemplate,
+  consoleOpen,
+  onConsoleOpenChange,
+  consoleTab,
+  onConsoleTabChange,
+  customInput,
+  onCustomInputChange,
+  running,
+  submitting,
+  runResult,
+  submitResult,
+  activeCaseIdx,
+  setActiveCaseIdx,
+  onRun,
+  onSubmit,
+  splitStorageKey = 'stcode:split:runner-v',
+  showRunSubmitButtons = false,
+}: CodeRunnerPanelProps) {
+  const supportedDialects = parseSupportedDialects(problem);
+  const monacoLanguage = language === 'python' ? 'python' : language === 'java' ? 'java' : 'sql';
+
+  const latestRef = useRef({ consoleTab, onRun, onSubmit });
+  latestRef.current = { consoleTab, onRun, onSubmit };
+
+  // Global keyboard shortcuts outside Monaco (Ctrl+Enter run, Ctrl+Shift+Enter submit)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.defaultPrevented) return;
+      if (e.target instanceof HTMLElement && e.target.closest('.monaco-editor')) return;
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        if (e.shiftKey) latestRef.current.onSubmit();
+        else latestRef.current.onRun(latestRef.current.consoleTab === 'custom');
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  return (
+    <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden bg-canvas-light dark:bg-canvas-dark">
+      {/* Editor Header Bar */}
+      <div className="h-10 px-3 border-b border-slate-200/80 dark:border-[#30363D] bg-recessed-light/60 dark:bg-recessed-dark/60 flex items-center justify-between gap-2 shrink-0">
+        <div className="flex items-center gap-2 min-w-0">
+          {problem.subject === 'sql' ? (
+            <div className="inline-flex items-center p-0.5 rounded bg-surface-light dark:bg-canvas-dark border border-slate-200 dark:border-[#30363D]">
+              {(['tsql', 'mysql'] as SqlDialect[]).map((d) => {
+                const enabled = supportedDialects.includes(d);
+                return (
+                  <button
+                    key={d}
+                    type="button"
+                    disabled={!enabled}
+                    onClick={() => onLanguageChange(d)}
+                    className={`px-2.5 py-0.5 rounded text-xs font-mono font-medium transition-colors ${
+                      language === d
+                        ? 'bg-accent text-white'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white disabled:opacity-40'
+                    }`}
+                  >
+                    {d === 'tsql' ? 'T-SQL (SQL Server)' : 'MySQL (MariaDB)'}
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <span className="px-2.5 py-1 rounded text-xs font-mono font-semibold bg-surface-light dark:bg-canvas-dark border border-slate-200 dark:border-[#30363D] text-slate-700 dark:text-slate-200 shrink-0">
+              {language === 'python' ? 'Python 3.13' : 'Java 17 (OOP)'}
+            </span>
+          )}
+          <span className="text-[11px] text-slate-400 hidden xl:inline truncate">
+            Tự động lưu cục bộ
+          </span>
+        </div>
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={onResetTemplate}
+            className="btn-ghost text-xs py-1 px-2"
+            title="Khôi phục code mẫu ban đầu"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Mẫu gốc</span>
+          </button>
+
+          {showRunSubmitButtons && (
+            <>
+              <button
+                type="button"
+                disabled={running || submitting}
+                onClick={() => onRun(consoleTab === 'custom')}
+                className="btn-secondary text-xs py-1 px-2.5"
+                title="Chạy thử mẫu (Ctrl+Enter)"
+              >
+                <Play className="w-3.5 h-3.5" />
+                <span>{running ? 'Đang chạy...' : 'Chạy thử'}</span>
+              </button>
+
+              <button
+                type="button"
+                disabled={running || submitting}
+                onClick={onSubmit}
+                className="btn-primary text-xs py-1 px-2.5"
+                title="Nộp bài chấm toàn bộ test (Ctrl+Shift+Enter)"
+              >
+                <Send className="w-3.5 h-3.5" />
+                <span>{submitting ? 'Đang chấm...' : 'Nộp bài'}</span>
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* Monaco Editor + Resizable/Collapsible Bottom Console */}
+      <VerticalEditorSplit
+        storageKey={splitStorageKey}
+        defaultBottomPct={40}
+        minBottomPx={140}
+        maxBottomPct={72}
+        isOpen={consoleOpen}
+        onToggleOpen={onConsoleOpenChange}
+        top={
+          <CodeEditor
+            language={monacoLanguage}
+            languageLabel={
+              language === 'python'
+                ? 'Python 3.13'
+                : language === 'java'
+                  ? 'Java 17 (OOP)'
+                  : language === 'mysql'
+                    ? 'MySQL (MariaDB)'
+                    : 'T-SQL (SQL Server)'
+            }
+            value={sourceCode}
+            onChange={onSourceCodeChange}
+            sqlDialect={language === 'mysql' ? 'mysql' : 'tsql'}
+            sqlSchema={
+              language === 'tsql' || language === 'mysql'
+                ? parseDatasetSchema(problem.sql_dataset?.schema_json)
+                : undefined
+            }
+            onRunShortcut={() => latestRef.current.onRun(latestRef.current.consoleTab === 'custom')}
+            onSubmitShortcut={() => latestRef.current.onSubmit()}
+          />
+        }
+        bottomHeader={
+          <div className="flex items-center gap-1">
+            <Terminal className="w-3.5 h-3.5 text-slate-400 mr-1 shrink-0" />
+            {[
+              { id: 'samples' as const, label: 'Sample Tests' },
+              ...(problem.subject !== 'sql' ? [{ id: 'custom' as const, label: 'Custom Input' }] : []),
+              { id: 'verdict' as const, label: 'Submission Verdict' },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  onConsoleTabChange(tab.id);
+                  onConsoleOpenChange(true);
+                }}
+                className={`px-2.5 py-1 rounded text-xs font-medium whitespace-nowrap transition-colors ${
+                  consoleTab === tab.id
+                    ? 'bg-surface-light dark:bg-surface-dark text-slate-900 dark:text-[#F0F6FC] shadow-hairline'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        }
+        bottomBody={
+          <>
+            {consoleTab === 'custom' && problem.subject !== 'sql' && (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                    Dữ liệu đầu vào tùy chỉnh (
+                    {problem.input_mode === 'file' ? problem.input_filename || 'DATA.in' : 'stdin'})
+                  </label>
+                  <button
+                    type="button"
+                    disabled={running}
+                    onClick={() => onRun(true)}
+                    className="btn-secondary text-xs py-1 px-2.5 shrink-0"
+                  >
+                    <Play className="w-3 h-3" />
+                    Chạy với Custom Input
+                  </button>
+                </div>
+                <textarea
+                  value={customInput}
+                  onChange={(e) => onCustomInputChange(e.target.value)}
+                  rows={4}
+                  placeholder="Nhập dữ liệu test tùy chỉnh..."
+                  className="w-full p-2.5 rounded-md border border-slate-200 dark:border-[#30363D] bg-canvas-light dark:bg-canvas-dark font-mono text-xs focus:outline-none focus:border-accent"
+                />
+                {runResult && (
+                  <JudgeResultPanel
+                    verdict={runResult.verdict}
+                    runtimeMs={runResult.runtime_ms}
+                    compileError={runResult.compile_error}
+                    results={runResult.results}
+                    activeCaseIdx={activeCaseIdx}
+                    setActiveCaseIdx={setActiveCaseIdx}
+                    isSql={false}
+                  />
+                )}
+              </div>
+            )}
+
+            {consoleTab === 'samples' && (
+              <>
+                {running ? (
+                  <div className="py-6 text-center text-xs text-slate-500 dark:text-slate-400">
+                    Đang biên dịch và thực thi trên các test mẫu...
+                  </div>
+                ) : !runResult ? (
+                  <div className="py-6 text-center text-xs text-slate-500 dark:text-slate-400">
+                    Nhấn <strong className="text-slate-700 dark:text-slate-200">Chạy thử</strong> (
+                    <kbd className="kbd-badge">Ctrl+Enter</kbd>) để kiểm tra trên các test mẫu.
+                  </div>
+                ) : (
+                  <JudgeResultPanel
+                    verdict={runResult.verdict}
+                    runtimeMs={runResult.runtime_ms}
+                    compileError={runResult.compile_error}
+                    results={runResult.results}
+                    activeCaseIdx={activeCaseIdx}
+                    setActiveCaseIdx={setActiveCaseIdx}
+                    isSql={problem.subject === 'sql'}
+                  />
+                )}
+              </>
+            )}
+
+            {consoleTab === 'verdict' && (
+              <>
+                {submitting ? (
+                  <div className="py-6 text-center text-xs text-slate-500 dark:text-slate-400">
+                    Đang chấm toàn bộ {problem.test_case_count} test case...
+                  </div>
+                ) : !submitResult ? (
+                  <div className="py-6 text-center text-xs text-slate-500 dark:text-slate-400">
+                    Nhấn <strong className="text-slate-700 dark:text-slate-200">Nộp bài</strong> (
+                    <kbd className="kbd-badge">Ctrl+Shift+Enter</kbd>) để chấm toàn bộ bộ test và lưu
+                    kết quả.
+                  </div>
+                ) : (
+                  <JudgeResultPanel
+                    verdict={submitResult.verdict}
+                    runtimeMs={submitResult.runtime_ms}
+                    passedCount={submitResult.passed_count}
+                    totalCount={submitResult.total_count}
+                    compileError={submitResult.compile_error}
+                    results={submitResult.results}
+                    activeCaseIdx={activeCaseIdx}
+                    setActiveCaseIdx={setActiveCaseIdx}
+                    isSql={problem.subject === 'sql'}
+                  />
+                )}
+              </>
+            )}
+          </>
+        }
+      />
+    </div>
+  );
+}

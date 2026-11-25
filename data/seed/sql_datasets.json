@@ -1,0 +1,1326 @@
+{
+  "version": "1.0",
+  "sql_datasets": [
+    {
+      "slug": "library_ptit",
+      "name": "Quản lý Thư viện (PTIT db.ptit.edu.vn)",
+      "description": "Lược đồ chuẩn bài thực hành CSDL PTIT gồm 7 bảng: AUTHOR, GENRE, BOOK, BOOKCOPY, MEMBER, LOAN, LOANITEM. Dữ liệu mẫu bao gồm thành viên chưa từng mượn sách, phiếu mượn quá hạn chưa trả (ReturnDate IS NULL), và sách chưa có bản sao nào được mượn.",
+      "schema_json": {
+        "tables": [
+          {
+            "name": "AUTHOR",
+            "description": "Lưu thông tin tác giả",
+            "columns": [
+              {
+                "name": "AuthorID",
+                "type": "INT",
+                "pk": true,
+                "nullable": false,
+                "fk": null,
+                "note": "Khóa chính"
+              },
+              {
+                "name": "AuthorName",
+                "type": "NVARCHAR(50)",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "NOT NULL"
+              },
+              {
+                "name": "Sex",
+                "type": "NVARCHAR(10)",
+                "pk": false,
+                "nullable": true,
+                "fk": null,
+                "note": "Giới tính (M/F)"
+              },
+              {
+                "name": "DOB",
+                "type": "DATE",
+                "pk": false,
+                "nullable": true,
+                "fk": null,
+                "note": "Ngày sinh"
+              },
+              {
+                "name": "Email",
+                "type": "NVARCHAR(50)",
+                "pk": false,
+                "nullable": true,
+                "fk": null,
+                "note": "Email tác giả"
+              }
+            ]
+          },
+          {
+            "name": "GENRE",
+            "description": "Lưu thể loại sách",
+            "columns": [
+              {
+                "name": "GenreID",
+                "type": "INT",
+                "pk": true,
+                "nullable": false,
+                "fk": null,
+                "note": "Khóa chính"
+              },
+              {
+                "name": "GenreName",
+                "type": "NVARCHAR(50)",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "NOT NULL; UNIQUE"
+              }
+            ]
+          },
+          {
+            "name": "BOOK",
+            "description": "Lưu thông tin đầu sách",
+            "columns": [
+              {
+                "name": "BookID",
+                "type": "INT",
+                "pk": true,
+                "nullable": false,
+                "fk": null,
+                "note": "Khóa chính"
+              },
+              {
+                "name": "Title",
+                "type": "NVARCHAR(50)",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Tên sách, NOT NULL"
+              },
+              {
+                "name": "AuthorID",
+                "type": "INT",
+                "pk": false,
+                "nullable": false,
+                "fk": "AUTHOR(AuthorID)",
+                "note": "NOT NULL; tham chiếu AUTHOR"
+              },
+              {
+                "name": "PublicationYear",
+                "type": "INT",
+                "pk": false,
+                "nullable": true,
+                "fk": null,
+                "note": "Năm xuất bản"
+              },
+              {
+                "name": "ISBN",
+                "type": "NVARCHAR(50)",
+                "pk": false,
+                "nullable": true,
+                "fk": null,
+                "note": "Mã ISBN"
+              },
+              {
+                "name": "GenreID",
+                "type": "INT",
+                "pk": false,
+                "nullable": true,
+                "fk": "GENRE(GenreID)",
+                "note": "Tham chiếu GENRE"
+              }
+            ]
+          },
+          {
+            "name": "BOOKCOPY",
+            "description": "Lưu từng bản sao/cuốn sách vật lý để cho mượn",
+            "columns": [
+              {
+                "name": "CopyID",
+                "type": "INT",
+                "pk": true,
+                "nullable": false,
+                "fk": null,
+                "note": "Khóa chính"
+              },
+              {
+                "name": "BookID",
+                "type": "INT",
+                "pk": false,
+                "nullable": false,
+                "fk": "BOOK(BookID)",
+                "note": "NOT NULL; tham chiếu BOOK"
+              }
+            ]
+          },
+          {
+            "name": "MEMBER",
+            "description": "Lưu thông tin thành viên thư viện",
+            "columns": [
+              {
+                "name": "MemberID",
+                "type": "INT",
+                "pk": true,
+                "nullable": false,
+                "fk": null,
+                "note": "Khóa chính"
+              },
+              {
+                "name": "MemberName",
+                "type": "NVARCHAR(50)",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "NOT NULL"
+              },
+              {
+                "name": "Address",
+                "type": "NVARCHAR(200)",
+                "pk": false,
+                "nullable": true,
+                "fk": null,
+                "note": "Địa chỉ"
+              },
+              {
+                "name": "Email",
+                "type": "NVARCHAR(50)",
+                "pk": false,
+                "nullable": true,
+                "fk": null,
+                "note": "Email"
+              },
+              {
+                "name": "Sex",
+                "type": "NVARCHAR(20)",
+                "pk": false,
+                "nullable": true,
+                "fk": null,
+                "note": "Giới tính (M/F)"
+              },
+              {
+                "name": "DOB",
+                "type": "DATE",
+                "pk": false,
+                "nullable": true,
+                "fk": null,
+                "note": "Ngày sinh"
+              }
+            ]
+          },
+          {
+            "name": "LOAN",
+            "description": "Lưu thông tin phiếu mượn",
+            "columns": [
+              {
+                "name": "LoanID",
+                "type": "INT",
+                "pk": true,
+                "nullable": false,
+                "fk": null,
+                "note": "Khóa chính"
+              },
+              {
+                "name": "MemberID",
+                "type": "INT",
+                "pk": false,
+                "nullable": false,
+                "fk": "MEMBER(MemberID)",
+                "note": "NOT NULL; DELETE CASCADE"
+              },
+              {
+                "name": "AuthorID",
+                "type": "INT",
+                "pk": false,
+                "nullable": true,
+                "fk": null,
+                "note": "Không khai báo FK trong DDL gốc PTIT"
+              },
+              {
+                "name": "LoanDate",
+                "type": "DATE",
+                "pk": false,
+                "nullable": true,
+                "fk": null,
+                "note": "Ngày mượn"
+              },
+              {
+                "name": "DueDate",
+                "type": "DATE",
+                "pk": false,
+                "nullable": true,
+                "fk": null,
+                "note": "Ngày đến hạn"
+              }
+            ]
+          },
+          {
+            "name": "LOANITEM",
+            "description": "Chi tiết từng cuốn sách trong phiếu mượn và ngày trả",
+            "columns": [
+              {
+                "name": "LoanItemID",
+                "type": "INT",
+                "pk": true,
+                "nullable": false,
+                "fk": null,
+                "note": "Khóa chính"
+              },
+              {
+                "name": "LoanID",
+                "type": "INT",
+                "pk": false,
+                "nullable": false,
+                "fk": "LOAN(LoanID)",
+                "note": "NOT NULL; UPDATE CASCADE"
+              },
+              {
+                "name": "CopyID",
+                "type": "INT",
+                "pk": false,
+                "nullable": false,
+                "fk": "BOOKCOPY(CopyID)",
+                "note": "NOT NULL; tham chiếu BOOKCOPY"
+              },
+              {
+                "name": "ReturnDate",
+                "type": "DATE",
+                "pk": false,
+                "nullable": true,
+                "fk": null,
+                "note": "NULL nếu chưa trả"
+              }
+            ]
+          }
+        ]
+      },
+      "tsql_setup_sql": "CREATE TABLE AUTHOR (\n    AuthorID INT PRIMARY KEY,\n    AuthorName NVARCHAR(50) NOT NULL,\n    Sex NVARCHAR(10),\n    DOB DATE,\n    Email NVARCHAR(50)\n);\nCREATE TABLE GENRE (\n    GenreID INT PRIMARY KEY,\n    GenreName NVARCHAR(50) NOT NULL UNIQUE\n);\nCREATE TABLE BOOK (\n    BookID INT PRIMARY KEY,\n    Title NVARCHAR(50) NOT NULL,\n    AuthorID INT NOT NULL,\n    PublicationYear INT,\n    ISBN NVARCHAR(50),\n    GenreID INT,\n    FOREIGN KEY (AuthorID) REFERENCES AUTHOR(AuthorID),\n    FOREIGN KEY (GenreID) REFERENCES GENRE(GenreID)\n);\nCREATE TABLE BOOKCOPY (\n    CopyID INT PRIMARY KEY,\n    BookID INT NOT NULL,\n    FOREIGN KEY (BookID) REFERENCES BOOK(BookID)\n);\nCREATE TABLE MEMBER (\n    MemberID INT PRIMARY KEY,\n    MemberName NVARCHAR(50) NOT NULL,\n    Address NVARCHAR(200),\n    Email NVARCHAR(50),\n    Sex NVARCHAR(20),\n    DOB DATE\n);\nCREATE TABLE LOAN (\n    LoanID INT PRIMARY KEY,\n    MemberID INT NOT NULL,\n    AuthorID INT,\n    LoanDate DATE,\n    DueDate DATE,\n    FOREIGN KEY (MemberID) REFERENCES MEMBER(MemberID) ON DELETE CASCADE\n);\nCREATE TABLE LOANITEM (\n    LoanItemID INT PRIMARY KEY,\n    LoanID INT NOT NULL,\n    CopyID INT NOT NULL,\n    ReturnDate DATE,\n    FOREIGN KEY (LoanID) REFERENCES LOAN(LoanID) ON UPDATE CASCADE,\n    FOREIGN KEY (CopyID) REFERENCES BOOKCOPY(CopyID)\n);\n\nINSERT INTO AUTHOR (AuthorID, AuthorName, Sex, DOB, Email) VALUES\n(1, N'Alice Nguyen', N'F', '1985-04-12', N'alice@lib.com'),\n(2, N'Nam Le', N'M', '1980-09-21', N'nam@lib.com'),\n(3, N'Nora Tran', N'F', '1990-01-15', N'nora@lib.com'),\n(4, N'Quang Do', N'M', '1978-11-05', N'quang@lib.com'),\n(5, N'Minh Vu', N'M', '1992-06-30', N'minh@lib.com');\n\nINSERT INTO GENRE (GenreID, GenreName) VALUES\n(1, N'Fiction'),\n(2, N'Technology'),\n(3, N'Poetry'),\n(4, N'History'),\n(5, N'Kids'),\n(6, N'Sci-Fi');\n\nINSERT INTO BOOK (BookID, Title, AuthorID, PublicationYear, ISBN, GenreID) VALUES\n(101, N'SQL Mastery', 1, 2021, N'ISBN-101', 2),\n(102, N'Silent River', 1, 2020, N'ISBN-102', 1),\n(103, N'Clean Data', 2, 2022, N'ISBN-103', 2),\n(104, N'Poems for You', 4, 2018, N'ISBN-104', 3),\n(105, N'Autumn Wind', 2, 2019, N'ISBN-105', 1),\n(106, N'Nurturing Kids', 3, 2017, N'ISBN-106', 5),\n(107, N'Future World', 2, 2023, N'ISBN-107', 6),\n(108, N'Ancient Wars', 3, 2016, N'ISBN-108', 4),\n(109, N'Nature Notes', 3, 2015, N'ISBN-109', 3),\n(110, N'Old Tales', 4, 2014, N'ISBN-110', 5),\n(111, N'Space Odyssey', 4, 2021, N'ISBN-111', 6);\n\nINSERT INTO BOOKCOPY (CopyID, BookID) VALUES\n(1001, 101),\n(1002, 102),\n(1003, 103),\n(1004, 104),\n(1005, 108),\n(1006, 106),\n(1007, 105),\n(1008, 101),\n(1009, 109),\n(1010, 110),\n(1011, 103),\n(1012, 102),\n(1013, 111),\n(1014, 107);\n\nINSERT INTO MEMBER (MemberID, MemberName, Address, Email, Sex, DOB) VALUES\n(1, N'Member A', N'Hanoi', N'a@m.com', N'F', '2000-01-01'),\n(2, N'Member B', N'HCM', N'b@m.com', N'M', '1999-02-02'),\n(3, N'Member C', N'Danang', N'c@m.com', N'F', '2001-03-03'),\n(4, N'Member D', N'Hue', N'd@m.com', N'M', '1998-04-04'),\n(5, N'Member E', N'Can Tho', N'e@m.com', N'F', '2002-05-05'),\n(6, N'Member F', N'Hanoi', N'f@m.com', N'M', '2003-06-06'),\n(7, N'Member G', N'HCM', N'g@m.com', N'F', '2004-07-07');\n\nINSERT INTO LOAN (LoanID, MemberID, AuthorID, LoanDate, DueDate) VALUES\n(201, 1, 1, '2024-03-05', '2024-03-25'),\n(202, 2, 1, '2024-04-10', '2024-04-29'),\n(203, 3, 2, '2024-05-05', '2024-05-25'),\n(204, 4, 4, '2021-06-01', '2021-06-15'),\n(205, 5, 2, '2024-02-05', '2024-02-20'),\n(206, 1, 3, '2024-08-01', '2024-08-15'),\n(207, 2, 1, '2024-04-01', '2024-04-20');\n\nINSERT INTO LOANITEM (LoanItemID, LoanID, CopyID, ReturnDate) VALUES\n(3001, 201, 1001, NULL),\n(3002, 201, 1003, '2024-03-20'),\n(3003, 202, 1002, NULL),\n(3004, 202, 1007, '2024-04-28'),\n(3005, 205, 1011, '2024-02-18'),\n(3006, 207, 1008, NULL),\n(3007, 203, 1014, '2024-05-18'),\n(3008, 206, 1005, '2024-08-10'),\n(3009, 204, 1013, '2021-06-10');",
+      "mysql_setup_sql": "CREATE TABLE AUTHOR (\n    AuthorID INT PRIMARY KEY,\n    AuthorName VARCHAR(50) NOT NULL,\n    Sex VARCHAR(10),\n    DOB DATE,\n    Email VARCHAR(50)\n) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\nCREATE TABLE GENRE (\n    GenreID INT PRIMARY KEY,\n    GenreName VARCHAR(50) NOT NULL UNIQUE\n) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\nCREATE TABLE BOOK (\n    BookID INT PRIMARY KEY,\n    Title VARCHAR(50) NOT NULL,\n    AuthorID INT NOT NULL,\n    PublicationYear INT,\n    ISBN VARCHAR(50),\n    GenreID INT,\n    FOREIGN KEY (AuthorID) REFERENCES AUTHOR(AuthorID),\n    FOREIGN KEY (GenreID) REFERENCES GENRE(GenreID)\n) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\nCREATE TABLE BOOKCOPY (\n    CopyID INT PRIMARY KEY,\n    BookID INT NOT NULL,\n    FOREIGN KEY (BookID) REFERENCES BOOK(BookID)\n) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\nCREATE TABLE MEMBER (\n    MemberID INT PRIMARY KEY,\n    MemberName VARCHAR(50) NOT NULL,\n    Address VARCHAR(200),\n    Email VARCHAR(50),\n    Sex VARCHAR(20),\n    DOB DATE\n) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\nCREATE TABLE LOAN (\n    LoanID INT PRIMARY KEY,\n    MemberID INT NOT NULL,\n    AuthorID INT,\n    LoanDate DATE,\n    DueDate DATE,\n    FOREIGN KEY (MemberID) REFERENCES MEMBER(MemberID) ON DELETE CASCADE\n) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\nCREATE TABLE LOANITEM (\n    LoanItemID INT PRIMARY KEY,\n    LoanID INT NOT NULL,\n    CopyID INT NOT NULL,\n    ReturnDate DATE,\n    FOREIGN KEY (LoanID) REFERENCES LOAN(LoanID) ON UPDATE CASCADE,\n    FOREIGN KEY (CopyID) REFERENCES BOOKCOPY(CopyID)\n) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\n\nINSERT INTO AUTHOR (AuthorID, AuthorName, Sex, DOB, Email) VALUES\n(1, 'Alice Nguyen', 'F', '1985-04-12', 'alice@lib.com'),\n(2, 'Nam Le', 'M', '1980-09-21', 'nam@lib.com'),\n(3, 'Nora Tran', 'F', '1990-01-15', 'nora@lib.com'),\n(4, 'Quang Do', 'M', '1978-11-05', 'quang@lib.com'),\n(5, 'Minh Vu', 'M', '1992-06-30', 'minh@lib.com');\n\nINSERT INTO GENRE (GenreID, GenreName) VALUES\n(1, 'Fiction'),\n(2, 'Technology'),\n(3, 'Poetry'),\n(4, 'History'),\n(5, 'Kids'),\n(6, 'Sci-Fi');\n\nINSERT INTO BOOK (BookID, Title, AuthorID, PublicationYear, ISBN, GenreID) VALUES\n(101, 'SQL Mastery', 1, 2021, 'ISBN-101', 2),\n(102, 'Silent River', 1, 2020, 'ISBN-102', 1),\n(103, 'Clean Data', 2, 2022, 'ISBN-103', 2),\n(104, 'Poems for You', 4, 2018, 'ISBN-104', 3),\n(105, 'Autumn Wind', 2, 2019, 'ISBN-105', 1),\n(106, 'Nurturing Kids', 3, 2017, 'ISBN-106', 5),\n(107, 'Future World', 2, 2023, 'ISBN-107', 6),\n(108, 'Ancient Wars', 3, 2016, 'ISBN-108', 4),\n(109, 'Nature Notes', 3, 2015, 'ISBN-109', 3),\n(110, 'Old Tales', 4, 2014, 'ISBN-110', 5),\n(111, 'Space Odyssey', 4, 2021, 'ISBN-111', 6);\n\nINSERT INTO BOOKCOPY (CopyID, BookID) VALUES\n(1001, 101),\n(1002, 102),\n(1003, 103),\n(1004, 104),\n(1005, 108),\n(1006, 106),\n(1007, 105),\n(1008, 101),\n(1009, 109),\n(1010, 110),\n(1011, 103),\n(1012, 102),\n(1013, 111),\n(1014, 107);\n\nINSERT INTO MEMBER (MemberID, MemberName, Address, Email, Sex, DOB) VALUES\n(1, 'Member A', 'Hanoi', 'a@m.com', 'F', '2000-01-01'),\n(2, 'Member B', 'HCM', 'b@m.com', 'M', '1999-02-02'),\n(3, 'Member C', 'Danang', 'c@m.com', 'F', '2001-03-03'),\n(4, 'Member D', 'Hue', 'd@m.com', 'M', '1998-04-04'),\n(5, 'Member E', 'Can Tho', 'e@m.com', 'F', '2002-05-05'),\n(6, 'Member F', 'Hanoi', 'f@m.com', 'M', '2003-06-06'),\n(7, 'Member G', 'HCM', 'g@m.com', 'F', '2004-07-07');\n\nINSERT INTO LOAN (LoanID, MemberID, AuthorID, LoanDate, DueDate) VALUES\n(201, 1, 1, '2024-03-05', '2024-03-25'),\n(202, 2, 1, '2024-04-10', '2024-04-29'),\n(203, 3, 2, '2024-05-05', '2024-05-25'),\n(204, 4, 4, '2021-06-01', '2021-06-15'),\n(205, 5, 2, '2024-02-05', '2024-02-20'),\n(206, 1, 3, '2024-08-01', '2024-08-15'),\n(207, 2, 1, '2024-04-01', '2024-04-20');\n\nINSERT INTO LOANITEM (LoanItemID, LoanID, CopyID, ReturnDate) VALUES\n(3001, 201, 1001, NULL),\n(3002, 201, 1003, '2024-03-20'),\n(3003, 202, 1002, NULL),\n(3004, 202, 1007, '2024-04-28'),\n(3005, 205, 1011, '2024-02-18'),\n(3006, 207, 1008, NULL),\n(3007, 203, 1014, '2024-05-18'),\n(3008, 206, 1005, '2024-08-10'),\n(3009, 204, 1013, '2021-06-10');"
+    },
+    {
+      "slug": "university_ptit",
+      "name": "Quản lý Sinh viên PTIT",
+      "description": "Cơ sở dữ liệu đào tạo đại học PTIT gồm 6 bảng: KHOA, LOP, SINHVIEN, MONHOC, GIANGVIEN, KETQUA. Hỗ trợ luyện tập truy vấn điểm trung bình, lọc sinh viên chưa thi, phân loại học lực, và các bài toán tổng hợp theo khoa/lớp/học kỳ.",
+      "schema_json": {
+        "tables": [
+          {
+            "name": "KHOA",
+            "description": "Danh mục khoa chuyên môn",
+            "columns": [
+              {
+                "name": "MaKhoa",
+                "type": "VARCHAR(10)",
+                "pk": true,
+                "nullable": false,
+                "fk": null,
+                "note": "Khóa chính"
+              },
+              {
+                "name": "TenKhoa",
+                "type": "NVARCHAR(100)",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Tên khoa"
+              },
+              {
+                "name": "NamThanhLap",
+                "type": "INT",
+                "pk": false,
+                "nullable": true,
+                "fk": null,
+                "note": "Năm thành lập"
+              }
+            ]
+          },
+          {
+            "name": "LOP",
+            "description": "Danh sách lớp hành chính",
+            "columns": [
+              {
+                "name": "MaLop",
+                "type": "VARCHAR(15)",
+                "pk": true,
+                "nullable": false,
+                "fk": null,
+                "note": "Khóa chính"
+              },
+              {
+                "name": "TenLop",
+                "type": "NVARCHAR(100)",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Tên lớp"
+              },
+              {
+                "name": "MaKhoa",
+                "type": "VARCHAR(10)",
+                "pk": false,
+                "nullable": false,
+                "fk": "KHOA(MaKhoa)",
+                "note": "Thuộc khoa"
+              },
+              {
+                "name": "KhoaHoc",
+                "type": "INT",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Khóa nhập học (VD: 2022)"
+              }
+            ]
+          },
+          {
+            "name": "SINHVIEN",
+            "description": "Hồ sơ sinh viên PTIT",
+            "columns": [
+              {
+                "name": "MaSV",
+                "type": "VARCHAR(15)",
+                "pk": true,
+                "nullable": false,
+                "fk": null,
+                "note": "Mã sinh viên"
+              },
+              {
+                "name": "HoTen",
+                "type": "NVARCHAR(100)",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Họ và tên"
+              },
+              {
+                "name": "NgaySinh",
+                "type": "DATE",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Ngày sinh"
+              },
+              {
+                "name": "GioiTinh",
+                "type": "NVARCHAR(10)",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Nam / Nu"
+              },
+              {
+                "name": "QueQuan",
+                "type": "NVARCHAR(50)",
+                "pk": false,
+                "nullable": true,
+                "fk": null,
+                "note": "Tỉnh/Thành phố"
+              },
+              {
+                "name": "MaLop",
+                "type": "VARCHAR(15)",
+                "pk": false,
+                "nullable": false,
+                "fk": "LOP(MaLop)",
+                "note": "Mã lớp"
+              },
+              {
+                "name": "DiemRL",
+                "type": "INT",
+                "pk": false,
+                "nullable": true,
+                "fk": null,
+                "note": "Điểm rèn luyện (0-100)"
+              }
+            ]
+          },
+          {
+            "name": "MONHOC",
+            "description": "Danh mục học phần",
+            "columns": [
+              {
+                "name": "MaMH",
+                "type": "VARCHAR(10)",
+                "pk": true,
+                "nullable": false,
+                "fk": null,
+                "note": "Mã môn học"
+              },
+              {
+                "name": "TenMH",
+                "type": "NVARCHAR(100)",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Tên môn học"
+              },
+              {
+                "name": "SoTinChi",
+                "type": "INT",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Số tín chỉ"
+              },
+              {
+                "name": "MaKhoa",
+                "type": "VARCHAR(10)",
+                "pk": false,
+                "nullable": false,
+                "fk": "KHOA(MaKhoa)",
+                "note": "Khoa phụ trách"
+              }
+            ]
+          },
+          {
+            "name": "GIANGVIEN",
+            "description": "Danh sách giảng viên",
+            "columns": [
+              {
+                "name": "MaGV",
+                "type": "VARCHAR(10)",
+                "pk": true,
+                "nullable": false,
+                "fk": null,
+                "note": "Mã giảng viên"
+              },
+              {
+                "name": "HoTen",
+                "type": "NVARCHAR(100)",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Họ tên"
+              },
+              {
+                "name": "HocVi",
+                "type": "NVARCHAR(30)",
+                "pk": false,
+                "nullable": true,
+                "fk": null,
+                "note": "ThS / TS / PGS.TS"
+              },
+              {
+                "name": "MaKhoa",
+                "type": "VARCHAR(10)",
+                "pk": false,
+                "nullable": false,
+                "fk": "KHOA(MaKhoa)",
+                "note": "Khoa công tác"
+              },
+              {
+                "name": "Email",
+                "type": "VARCHAR(100)",
+                "pk": false,
+                "nullable": true,
+                "fk": null,
+                "note": "Email PTIT"
+              }
+            ]
+          },
+          {
+            "name": "KETQUA",
+            "description": "Kết quả học tập của sinh viên theo học phần và học kỳ",
+            "columns": [
+              {
+                "name": "MaSV",
+                "type": "VARCHAR(15)",
+                "pk": true,
+                "nullable": false,
+                "fk": "SINHVIEN(MaSV)",
+                "note": "Khóa chính kết hợp"
+              },
+              {
+                "name": "MaMH",
+                "type": "VARCHAR(10)",
+                "pk": true,
+                "nullable": false,
+                "fk": "MONHOC(MaMH)",
+                "note": "Khóa chính kết hợp"
+              },
+              {
+                "name": "HocKy",
+                "type": "VARCHAR(10)",
+                "pk": true,
+                "nullable": false,
+                "fk": null,
+                "note": "Học kỳ (VD: 20241)"
+              },
+              {
+                "name": "DiemCC",
+                "type": "DECIMAL(4,2)",
+                "pk": false,
+                "nullable": true,
+                "fk": null,
+                "note": "Điểm chuyên cần"
+              },
+              {
+                "name": "DiemKT",
+                "type": "DECIMAL(4,2)",
+                "pk": false,
+                "nullable": true,
+                "fk": null,
+                "note": "Điểm kiểm tra"
+              },
+              {
+                "name": "DiemThi",
+                "type": "DECIMAL(4,2)",
+                "pk": false,
+                "nullable": true,
+                "fk": null,
+                "note": "Điểm thi cuối kỳ (NULL nếu hoãn thi)"
+              },
+              {
+                "name": "DiemTK",
+                "type": "DECIMAL(4,2)",
+                "pk": false,
+                "nullable": true,
+                "fk": null,
+                "note": "Điểm tổng kết hệ 10"
+              },
+              {
+                "name": "MaGV",
+                "type": "VARCHAR(10)",
+                "pk": false,
+                "nullable": true,
+                "fk": "GIANGVIEN(MaGV)",
+                "note": "Giảng viên giảng dạy"
+              }
+            ]
+          }
+        ]
+      },
+      "tsql_setup_sql": "CREATE TABLE KHOA (\n    MaKhoa VARCHAR(10) PRIMARY KEY,\n    TenKhoa NVARCHAR(100) NOT NULL,\n    NamThanhLap INT\n);\nCREATE TABLE LOP (\n    MaLop VARCHAR(15) PRIMARY KEY,\n    TenLop NVARCHAR(100) NOT NULL,\n    MaKhoa VARCHAR(10) NOT NULL,\n    KhoaHoc INT NOT NULL,\n    FOREIGN KEY (MaKhoa) REFERENCES KHOA(MaKhoa)\n);\nCREATE TABLE SINHVIEN (\n    MaSV VARCHAR(15) PRIMARY KEY,\n    HoTen NVARCHAR(100) NOT NULL,\n    NgaySinh DATE NOT NULL,\n    GioiTinh NVARCHAR(10) NOT NULL,\n    QueQuan NVARCHAR(50),\n    MaLop VARCHAR(15) NOT NULL,\n    DiemRL INT,\n    FOREIGN KEY (MaLop) REFERENCES LOP(MaLop)\n);\nCREATE TABLE MONHOC (\n    MaMH VARCHAR(10) PRIMARY KEY,\n    TenMH NVARCHAR(100) NOT NULL,\n    SoTinChi INT NOT NULL,\n    MaKhoa VARCHAR(10) NOT NULL,\n    FOREIGN KEY (MaKhoa) REFERENCES KHOA(MaKhoa)\n);\nCREATE TABLE GIANGVIEN (\n    MaGV VARCHAR(10) PRIMARY KEY,\n    HoTen NVARCHAR(100) NOT NULL,\n    HocVi NVARCHAR(30),\n    MaKhoa VARCHAR(10) NOT NULL,\n    Email VARCHAR(100),\n    FOREIGN KEY (MaKhoa) REFERENCES KHOA(MaKhoa)\n);\nCREATE TABLE KETQUA (\n    MaSV VARCHAR(15) NOT NULL,\n    MaMH VARCHAR(10) NOT NULL,\n    HocKy VARCHAR(10) NOT NULL,\n    DiemCC DECIMAL(4,2),\n    DiemKT DECIMAL(4,2),\n    DiemThi DECIMAL(4,2),\n    DiemTK DECIMAL(4,2),\n    MaGV VARCHAR(10),\n    PRIMARY KEY (MaSV, MaMH, HocKy),\n    FOREIGN KEY (MaSV) REFERENCES SINHVIEN(MaSV),\n    FOREIGN KEY (MaMH) REFERENCES MONHOC(MaMH),\n    FOREIGN KEY (MaGV) REFERENCES GIANGVIEN(MaGV)\n);\n\nINSERT INTO KHOA (MaKhoa, TenKhoa, NamThanhLap) VALUES\n('CNTT', N'Cong nghe Thong tin', 1997),\n('ATTT', N'An toan Thong tin', 2013),\n('DTVT', N'Dien tu Vien thong', 1997),\n('KT', N'Kinh te So', 2005),\n('TTDPT', N'Cong nghe Da phuong tien', 2011);\n\nINSERT INTO LOP (MaLop, TenLop, MaKhoa, KhoaHoc) VALUES\n('D22CQCN01', N'CNTT Chinh quy 01', 'CNTT', 2022),\n('D22CQCN02', N'CNTT Chinh quy 02', 'CNTT', 2022),\n('D22CQAT01', N'An toan Thong tin 01', 'ATTT', 2022),\n('D22CQVT01', N'Vien thong 01', 'DTVT', 2022),\n('D23CQCN01', N'CNTT Chinh quy K23 01', 'CNTT', 2023),\n('D23CQKT01', N'Kinh te So K23 01', 'KT', 2023);\n\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCCN001', N'Nguyen Minh Anh', '2004-02-14', N'Nu', N'Ha Noi', 'D22CQCN01', 92),\n('B22DCCN002', N'Tran Duc Binh', '2004-05-21', N'Nam', N'Hai Phong', 'D22CQCN01', 85),\n('B22DCCN003', N'Le Hoang Cuong', '2004-09-10', N'Nam', N'Ha Noi', 'D22CQCN01', 78),\n('B22DCCN004', N'Pham Thu Dung', '2004-11-03', N'Nu', N'Nam Dinh', 'D22CQCN02', 88),\n('B22DCCN005', N'Hoang Gia Huy', '2004-01-19', N'Nam', N'Nghe An', 'D22CQCN02', 70),\n('B22DCCN006', N'Vu Khanh Linh', '2004-07-28', N'Nu', N'Ha Noi', 'D22CQCN02', 95),\n('B22DCAT001', N'Do Tuan Kiet', '2004-03-11', N'Nam', N'Da Nang', 'D22CQAT01', 84),\n('B22DCAT002', N'Bui Ngoc Mai', '2004-08-22', N'Nu', N'Ha Noi', 'D22CQAT01', 90),\n('B22DCVT001', N'Ngo Quang Nam', '2004-04-05', N'Nam', N'Thanh Hoa', 'D22CQVT01', 76),\n('B22DCVT002', N'Dang Phuong Oanh', '2004-12-17', N'Nu', N'Hai Duong', 'D22CQVT01', 82),\n('B23DCCN001', N'Ly Thanh Phong', '2005-06-09', N'Nam', N'Ha Noi', 'D23CQCN01', 86),\n('B23DCCN002', N'Truong My Quyen', '2005-10-25', N'Nu', N'Bac Ninh', 'D23CQCN01', 91),\n('B23DCKT001', N'Phan Anh Son', '2005-02-08', N'Nam', N'Thai Binh', 'D23CQKT01', 74),\n('B23DCKT002', N'Cao Thu Trang', '2005-07-15', N'Nu', N'Ha Noi', 'D23CQKT01', 80);\n\nINSERT INTO MONHOC (MaMH, TenMH, SoTinChi, MaKhoa) VALUES\n('INT1313', N'Co so du lieu', 3, 'CNTT'),\n('INT1332', N'Lap trinh huong doi tuong', 3, 'CNTT'),\n('INT1306', N'Cau truc du lieu va giai thuat', 3, 'CNTT'),\n('INT1339', N'Lap trinh Python', 3, 'CNTT'),\n('INT1408', N'An toan mang may tinh', 3, 'ATTT'),\n('ELE1301', N'Dien tu so', 2, 'DTVT'),\n('ECO1201', N'Kinh te vi mo', 2, 'KT'),\n('MUL1301', N'Thiet ke do hoa', 2, 'TTDPT');\n\nINSERT INTO GIANGVIEN (MaGV, HoTen, HocVi, MaKhoa, Email) VALUES\n('GV01', N'TS. Nguyen Van Hung', N'TS', 'CNTT', 'hungnv@ptit.edu.vn'),\n('GV02', N'ThS. Tran Thi Lan', N'ThS', 'CNTT', 'lantt@ptit.edu.vn'),\n('GV03', N'PGS.TS. Le Minh Tuan', N'PGS.TS', 'CNTT', 'tuanlm@ptit.edu.vn'),\n('GV04', N'TS. Pham Quoc Bao', N'TS', 'ATTT', 'baopq@ptit.edu.vn'),\n('GV05', N'ThS. Hoang Van Duc', N'ThS', 'DTVT', 'duchv@ptit.edu.vn'),\n('GV06', N'TS. Vu Thi Hoa', N'TS', 'KT', 'hoavt@ptit.edu.vn');\n\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCCN001', 'INT1313', '20241', 10.00, 9.00, 9.50, 9.40, 'GV01'),\n('B22DCCN001', 'INT1332', '20241', 9.50, 8.50, 9.00, 8.95, 'GV02'),\n('B22DCCN001', 'INT1306', '20242', 10.00, 8.00, 8.50, 8.55, 'GV03'),\n('B22DCCN002', 'INT1313', '20241', 9.00, 7.50, 8.00, 8.00, 'GV01'),\n('B22DCCN002', 'INT1332', '20241', 8.50, 8.00, 7.50, 7.75, 'GV02'),\n('B22DCCN002', 'INT1339', '20242', 9.00, 8.50, 8.50, 8.55, 'GV02'),\n('B22DCCN003', 'INT1313', '20241', 7.00, 5.00, 3.00, 3.80, 'GV01'),\n('B22DCCN003', 'INT1332', '20241', 8.00, 6.00, 6.50, 6.55, 'GV02'),\n('B22DCCN004', 'INT1313', '20241', 9.50, 8.50, 8.00, 8.25, 'GV01'),\n('B22DCCN004', 'INT1332', '20241', 9.00, 8.50, 9.00, 8.90, 'GV02'),\n('B22DCCN005', 'INT1313', '20241', 6.00, 4.50, 3.50, 3.95, 'GV01'),\n('B22DCCN005', 'INT1306', '20242', 7.00, 5.50, NULL, NULL, 'GV03'),\n('B22DCCN006', 'INT1313', '20241', 10.00, 9.50, 9.00, 9.20, 'GV01'),\n('B22DCCN006', 'INT1332', '20241', 10.00, 9.00, 9.50, 9.45, 'GV02'),\n('B22DCCN006', 'INT1339', '20242', 9.50, 9.00, 9.00, 9.05, 'GV02'),\n('B22DCAT001', 'INT1313', '20241', 8.50, 7.50, 7.50, 7.60, 'GV01'),\n('B22DCAT001', 'INT1408', '20242', 9.00, 8.50, 8.00, 8.20, 'GV04'),\n('B22DCAT002', 'INT1313', '20241', 9.00, 8.50, 8.50, 8.55, 'GV01'),\n('B22DCAT002', 'INT1408', '20242', 9.50, 9.00, 9.00, 9.05, 'GV04'),\n('B22DCVT001', 'ELE1301', '20241', 8.00, 7.00, 6.50, 6.75, 'GV05'),\n('B22DCVT002', 'ELE1301', '20241', 9.00, 8.00, 8.00, 8.10, 'GV05'),\n('B23DCCN001', 'INT1339', '20242', 8.50, 8.00, 7.50, 7.70, 'GV02'),\n('B23DCCN002', 'INT1339', '20242', 9.50, 9.00, 8.50, 8.70, 'GV02'),\n('B23DCKT001', 'ECO1201', '20242', 7.50, 6.50, 6.00, 6.25, 'GV06');",
+      "mysql_setup_sql": "CREATE TABLE KHOA (\n    MaKhoa VARCHAR(10) PRIMARY KEY,\n    TenKhoa VARCHAR(100) NOT NULL,\n    NamThanhLap INT\n) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\nCREATE TABLE LOP (\n    MaLop VARCHAR(15) PRIMARY KEY,\n    TenLop VARCHAR(100) NOT NULL,\n    MaKhoa VARCHAR(10) NOT NULL,\n    KhoaHoc INT NOT NULL,\n    FOREIGN KEY (MaKhoa) REFERENCES KHOA(MaKhoa)\n) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\nCREATE TABLE SINHVIEN (\n    MaSV VARCHAR(15) PRIMARY KEY,\n    HoTen VARCHAR(100) NOT NULL,\n    NgaySinh DATE NOT NULL,\n    GioiTinh VARCHAR(10) NOT NULL,\n    QueQuan VARCHAR(50),\n    MaLop VARCHAR(15) NOT NULL,\n    DiemRL INT,\n    FOREIGN KEY (MaLop) REFERENCES LOP(MaLop)\n) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\nCREATE TABLE MONHOC (\n    MaMH VARCHAR(10) PRIMARY KEY,\n    TenMH VARCHAR(100) NOT NULL,\n    SoTinChi INT NOT NULL,\n    MaKhoa VARCHAR(10) NOT NULL,\n    FOREIGN KEY (MaKhoa) REFERENCES KHOA(MaKhoa)\n) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\nCREATE TABLE GIANGVIEN (\n    MaGV VARCHAR(10) PRIMARY KEY,\n    HoTen VARCHAR(100) NOT NULL,\n    HocVi VARCHAR(30),\n    MaKhoa VARCHAR(10) NOT NULL,\n    Email VARCHAR(100),\n    FOREIGN KEY (MaKhoa) REFERENCES KHOA(MaKhoa)\n) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\nCREATE TABLE KETQUA (\n    MaSV VARCHAR(15) NOT NULL,\n    MaMH VARCHAR(10) NOT NULL,\n    HocKy VARCHAR(10) NOT NULL,\n    DiemCC DECIMAL(4,2),\n    DiemKT DECIMAL(4,2),\n    DiemThi DECIMAL(4,2),\n    DiemTK DECIMAL(4,2),\n    MaGV VARCHAR(10),\n    PRIMARY KEY (MaSV, MaMH, HocKy),\n    FOREIGN KEY (MaSV) REFERENCES SINHVIEN(MaSV),\n    FOREIGN KEY (MaMH) REFERENCES MONHOC(MaMH),\n    FOREIGN KEY (MaGV) REFERENCES GIANGVIEN(MaGV)\n) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\n\nINSERT INTO KHOA (MaKhoa, TenKhoa, NamThanhLap) VALUES\n('CNTT', 'Cong nghe Thong tin', 1997),\n('ATTT', 'An toan Thong tin', 2013),\n('DTVT', 'Dien tu Vien thong', 1997),\n('KT', 'Kinh te So', 2005),\n('TTDPT', 'Cong nghe Da phuong tien', 2011);\n\nINSERT INTO LOP (MaLop, TenLop, MaKhoa, KhoaHoc) VALUES\n('D22CQCN01', 'CNTT Chinh quy 01', 'CNTT', 2022),\n('D22CQCN02', 'CNTT Chinh quy 02', 'CNTT', 2022),\n('D22CQAT01', 'An toan Thong tin 01', 'ATTT', 2022),\n('D22CQVT01', 'Vien thong 01', 'DTVT', 2022),\n('D23CQCN01', 'CNTT Chinh quy K23 01', 'CNTT', 2023),\n('D23CQKT01', 'Kinh te So K23 01', 'KT', 2023);\n\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCCN001', 'Nguyen Minh Anh', '2004-02-14', 'Nu', 'Ha Noi', 'D22CQCN01', 92),\n('B22DCCN002', 'Tran Duc Binh', '2004-05-21', 'Nam', 'Hai Phong', 'D22CQCN01', 85),\n('B22DCCN003', 'Le Hoang Cuong', '2004-09-10', 'Nam', 'Ha Noi', 'D22CQCN01', 78),\n('B22DCCN004', 'Pham Thu Dung', '2004-11-03', 'Nu', 'Nam Dinh', 'D22CQCN02', 88),\n('B22DCCN005', 'Hoang Gia Huy', '2004-01-19', 'Nam', 'Nghe An', 'D22CQCN02', 70),\n('B22DCCN006', 'Vu Khanh Linh', '2004-07-28', 'Nu', 'Ha Noi', 'D22CQCN02', 95),\n('B22DCAT001', 'Do Tuan Kiet', '2004-03-11', 'Nam', 'Da Nang', 'D22CQAT01', 84),\n('B22DCAT002', 'Bui Ngoc Mai', '2004-08-22', 'Nu', 'Ha Noi', 'D22CQAT01', 90),\n('B22DCVT001', 'Ngo Quang Nam', '2004-04-05', 'Nam', 'Thanh Hoa', 'D22CQVT01', 76),\n('B22DCVT002', 'Dang Phuong Oanh', '2004-12-17', 'Nu', 'Hai Duong', 'D22CQVT01', 82),\n('B23DCCN001', 'Ly Thanh Phong', '2005-06-09', 'Nam', 'Ha Noi', 'D23CQCN01', 86),\n('B23DCCN002', 'Truong My Quyen', '2005-10-25', 'Nu', 'Bac Ninh', 'D23CQCN01', 91),\n('B23DCKT001', 'Phan Anh Son', '2005-02-08', 'Nam', 'Thai Binh', 'D23CQKT01', 74),\n('B23DCKT002', 'Cao Thu Trang', '2005-07-15', 'Nu', 'Ha Noi', 'D23CQKT01', 80);\n\nINSERT INTO MONHOC (MaMH, TenMH, SoTinChi, MaKhoa) VALUES\n('INT1313', 'Co so du lieu', 3, 'CNTT'),\n('INT1332', 'Lap trinh huong doi tuong', 3, 'CNTT'),\n('INT1306', 'Cau truc du lieu va giai thuat', 3, 'CNTT'),\n('INT1339', 'Lap trinh Python', 3, 'CNTT'),\n('INT1408', 'An toan mang may tinh', 3, 'ATTT'),\n('ELE1301', 'Dien tu so', 2, 'DTVT'),\n('ECO1201', 'Kinh te vi mo', 2, 'KT'),\n('MUL1301', 'Thiet ke do hoa', 2, 'TTDPT');\n\nINSERT INTO GIANGVIEN (MaGV, HoTen, HocVi, MaKhoa, Email) VALUES\n('GV01', 'TS. Nguyen Van Hung', 'TS', 'CNTT', 'hungnv@ptit.edu.vn'),\n('GV02', 'ThS. Tran Thi Lan', 'ThS', 'CNTT', 'lantt@ptit.edu.vn'),\n('GV03', 'PGS.TS. Le Minh Tuan', 'PGS.TS', 'CNTT', 'tuanlm@ptit.edu.vn'),\n('GV04', 'TS. Pham Quoc Bao', 'TS', 'ATTT', 'baopq@ptit.edu.vn'),\n('GV05', 'ThS. Hoang Van Duc', 'ThS', 'DTVT', 'duchv@ptit.edu.vn'),\n('GV06', 'TS. Vu Thi Hoa', 'TS', 'KT', 'hoavt@ptit.edu.vn');\n\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCCN001', 'INT1313', '20241', 10.00, 9.00, 9.50, 9.40, 'GV01'),\n('B22DCCN001', 'INT1332', '20241', 9.50, 8.50, 9.00, 8.95, 'GV02'),\n('B22DCCN001', 'INT1306', '20242', 10.00, 8.00, 8.50, 8.55, 'GV03'),\n('B22DCCN002', 'INT1313', '20241', 9.00, 7.50, 8.00, 8.00, 'GV01'),\n('B22DCCN002', 'INT1332', '20241', 8.50, 8.00, 7.50, 7.75, 'GV02'),\n('B22DCCN002', 'INT1339', '20242', 9.00, 8.50, 8.50, 8.55, 'GV02'),\n('B22DCCN003', 'INT1313', '20241', 7.00, 5.00, 3.00, 3.80, 'GV01'),\n('B22DCCN003', 'INT1332', '20241', 8.00, 6.00, 6.50, 6.55, 'GV02'),\n('B22DCCN004', 'INT1313', '20241', 9.50, 8.50, 8.00, 8.25, 'GV01'),\n('B22DCCN004', 'INT1332', '20241', 9.00, 8.50, 9.00, 8.90, 'GV02'),\n('B22DCCN005', 'INT1313', '20241', 6.00, 4.50, 3.50, 3.95, 'GV01'),\n('B22DCCN005', 'INT1306', '20242', 7.00, 5.50, NULL, NULL, 'GV03'),\n('B22DCCN006', 'INT1313', '20241', 10.00, 9.50, 9.00, 9.20, 'GV01'),\n('B22DCCN006', 'INT1332', '20241', 10.00, 9.00, 9.50, 9.45, 'GV02'),\n('B22DCCN006', 'INT1339', '20242', 9.50, 9.00, 9.00, 9.05, 'GV02'),\n('B22DCAT001', 'INT1313', '20241', 8.50, 7.50, 7.50, 7.60, 'GV01'),\n('B22DCAT001', 'INT1408', '20242', 9.00, 8.50, 8.00, 8.20, 'GV04'),\n('B22DCAT002', 'INT1313', '20241', 9.00, 8.50, 8.50, 8.55, 'GV01'),\n('B22DCAT002', 'INT1408', '20242', 9.50, 9.00, 9.00, 9.05, 'GV04'),\n('B22DCVT001', 'ELE1301', '20241', 8.00, 7.00, 6.50, 6.75, 'GV05'),\n('B22DCVT002', 'ELE1301', '20241', 9.00, 8.00, 8.00, 8.10, 'GV05'),\n('B23DCCN001', 'INT1339', '20242', 8.50, 8.00, 7.50, 7.70, 'GV02'),\n('B23DCCN002', 'INT1339', '20242', 9.50, 9.00, 8.50, 8.70, 'GV02'),\n('B23DCKT001', 'ECO1201', '20242', 7.50, 6.50, 6.00, 6.25, 'GV06');"
+    },
+    {
+      "slug": "ecommerce",
+      "name": "Quản lý Bán hàng E-Commerce",
+      "description": "Cơ sở dữ liệu thương mại điện tử gồm 5 bảng: CATEGORIES, PRODUCTS, CUSTOMERS, ORDERS, ORDER_ITEMS. Phù hợp cho các bài toán phân tích doanh thu theo mùa/danh mục, lọc khách hàng VIP, tìm sản phẩm tồn kho chưa bán, và Window Functions.",
+      "schema_json": {
+        "tables": [
+          {
+            "name": "CATEGORIES",
+            "description": "Danh mục sản phẩm",
+            "columns": [
+              {
+                "name": "CategoryID",
+                "type": "INT",
+                "pk": true,
+                "nullable": false,
+                "fk": null,
+                "note": "Khóa chính"
+              },
+              {
+                "name": "CategoryName",
+                "type": "NVARCHAR(50)",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Tên danh mục, UNIQUE"
+              },
+              {
+                "name": "Description",
+                "type": "NVARCHAR(200)",
+                "pk": false,
+                "nullable": true,
+                "fk": null,
+                "note": "Mô tả ngắn"
+              }
+            ]
+          },
+          {
+            "name": "PRODUCTS",
+            "description": "Danh sách sản phẩm kinh doanh",
+            "columns": [
+              {
+                "name": "ProductID",
+                "type": "INT",
+                "pk": true,
+                "nullable": false,
+                "fk": null,
+                "note": "Khóa chính"
+              },
+              {
+                "name": "ProductName",
+                "type": "NVARCHAR(100)",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Tên sản phẩm"
+              },
+              {
+                "name": "CategoryID",
+                "type": "INT",
+                "pk": false,
+                "nullable": false,
+                "fk": "CATEGORIES(CategoryID)",
+                "note": "Thuộc danh mục"
+              },
+              {
+                "name": "Price",
+                "type": "DECIMAL(12,0)",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Đơn giá (VND)"
+              },
+              {
+                "name": "StockQty",
+                "type": "INT",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Số lượng tồn kho"
+              },
+              {
+                "name": "CreatedAt",
+                "type": "DATE",
+                "pk": false,
+                "nullable": true,
+                "fk": null,
+                "note": "Ngày mở bán"
+              }
+            ]
+          },
+          {
+            "name": "CUSTOMERS",
+            "description": "Thông tin khách hàng",
+            "columns": [
+              {
+                "name": "CustomerID",
+                "type": "INT",
+                "pk": true,
+                "nullable": false,
+                "fk": null,
+                "note": "Khóa chính"
+              },
+              {
+                "name": "FullName",
+                "type": "NVARCHAR(100)",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Họ tên khách hàng"
+              },
+              {
+                "name": "Email",
+                "type": "VARCHAR(100)",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "UNIQUE"
+              },
+              {
+                "name": "City",
+                "type": "NVARCHAR(50)",
+                "pk": false,
+                "nullable": true,
+                "fk": null,
+                "note": "Thành phố"
+              },
+              {
+                "name": "Age",
+                "type": "INT",
+                "pk": false,
+                "nullable": true,
+                "fk": null,
+                "note": "Tuổi"
+              },
+              {
+                "name": "Tier",
+                "type": "VARCHAR(20)",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Gold / Silver / Standard"
+              },
+              {
+                "name": "CreatedAt",
+                "type": "DATE",
+                "pk": false,
+                "nullable": true,
+                "fk": null,
+                "note": "Ngày đăng ký"
+              }
+            ]
+          },
+          {
+            "name": "ORDERS",
+            "description": "Đơn hàng bán lẻ",
+            "columns": [
+              {
+                "name": "OrderID",
+                "type": "INT",
+                "pk": true,
+                "nullable": false,
+                "fk": null,
+                "note": "Khóa chính"
+              },
+              {
+                "name": "CustomerID",
+                "type": "INT",
+                "pk": false,
+                "nullable": false,
+                "fk": "CUSTOMERS(CustomerID)",
+                "note": "Khách hàng đặt mua"
+              },
+              {
+                "name": "OrderDate",
+                "type": "DATE",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Ngày đặt hàng"
+              },
+              {
+                "name": "Status",
+                "type": "VARCHAR(20)",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Completed / Pending / Cancelled"
+              },
+              {
+                "name": "TotalAmount",
+                "type": "DECIMAL(14,0)",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Tổng giá trị đơn (VND)"
+              }
+            ]
+          },
+          {
+            "name": "ORDER_ITEMS",
+            "description": "Chi tiết sản phẩm trong từng đơn hàng",
+            "columns": [
+              {
+                "name": "OrderItemID",
+                "type": "INT",
+                "pk": true,
+                "nullable": false,
+                "fk": null,
+                "note": "Khóa chính"
+              },
+              {
+                "name": "OrderID",
+                "type": "INT",
+                "pk": false,
+                "nullable": false,
+                "fk": "ORDERS(OrderID)",
+                "note": "Đơn hàng"
+              },
+              {
+                "name": "ProductID",
+                "type": "INT",
+                "pk": false,
+                "nullable": false,
+                "fk": "PRODUCTS(ProductID)",
+                "note": "Sản phẩm"
+              },
+              {
+                "name": "Quantity",
+                "type": "INT",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Số lượng mua (>0)"
+              },
+              {
+                "name": "UnitPrice",
+                "type": "DECIMAL(12,0)",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Giá bán tại thời điểm đặt"
+              }
+            ]
+          }
+        ]
+      },
+      "tsql_setup_sql": "CREATE TABLE CATEGORIES (\n    CategoryID INT PRIMARY KEY,\n    CategoryName NVARCHAR(50) NOT NULL UNIQUE,\n    Description NVARCHAR(200)\n);\nCREATE TABLE PRODUCTS (\n    ProductID INT PRIMARY KEY,\n    ProductName NVARCHAR(100) NOT NULL,\n    CategoryID INT NOT NULL,\n    Price DECIMAL(12,0) NOT NULL,\n    StockQty INT NOT NULL,\n    CreatedAt DATE,\n    FOREIGN KEY (CategoryID) REFERENCES CATEGORIES(CategoryID)\n);\nCREATE TABLE CUSTOMERS (\n    CustomerID INT PRIMARY KEY,\n    FullName NVARCHAR(100) NOT NULL,\n    Email VARCHAR(100) NOT NULL UNIQUE,\n    City NVARCHAR(50),\n    Age INT,\n    Tier VARCHAR(20) NOT NULL,\n    CreatedAt DATE\n);\nCREATE TABLE ORDERS (\n    OrderID INT PRIMARY KEY,\n    CustomerID INT NOT NULL,\n    OrderDate DATE NOT NULL,\n    Status VARCHAR(20) NOT NULL,\n    TotalAmount DECIMAL(14,0) NOT NULL,\n    FOREIGN KEY (CustomerID) REFERENCES CUSTOMERS(CustomerID)\n);\nCREATE TABLE ORDER_ITEMS (\n    OrderItemID INT PRIMARY KEY,\n    OrderID INT NOT NULL,\n    ProductID INT NOT NULL,\n    Quantity INT NOT NULL,\n    UnitPrice DECIMAL(12,0) NOT NULL,\n    FOREIGN KEY (OrderID) REFERENCES ORDERS(OrderID),\n    FOREIGN KEY (ProductID) REFERENCES PRODUCTS(ProductID)\n);\n\nINSERT INTO CATEGORIES (CategoryID, CategoryName, Description) VALUES\n(1, N'Laptop', N'May tinh xach tay van phong va gaming'),\n(2, N'Phone', N'Dien thoai thong minh'),\n(3, N'Audio', N'Tai nghe va loa Bluetooth'),\n(4, N'Accessory', N'Phu kien ban phim chuot cap sac'),\n(5, N'Monitor', N'Man hinh may tinh do phan giai cao');\n\nINSERT INTO PRODUCTS (ProductID, ProductName, CategoryID, Price, StockQty, CreatedAt) VALUES\n(101, N'ThinkPad X1 Pro', 1, 32000000, 12, '2024-01-10'),\n(102, N'MacBook Air M3', 1, 28000000, 18, '2024-02-15'),\n(103, N'ASUS Zenbook 14', 1, 22000000, 15, '2024-03-01'),\n(104, N'iPhone 16 Pro', 2, 29000000, 25, '2024-09-20'),\n(105, N'Galaxy S24 Ultra', 2, 26000000, 20, '2024-01-25'),\n(106, N'Sony WH-1000XM5', 3, 8500000, 30, '2023-11-10'),\n(107, N'AirPods Pro 2', 3, 6000000, 40, '2023-10-05'),\n(108, N'Keychron K2 Pro', 4, 2400000, 50, '2024-01-05'),\n(109, N'Logitech MX Master 3S', 4, 2200000, 45, '2023-12-01'),\n(110, N'Anker USB-C Hub', 4, 900000, 80, '2024-02-01'),\n(111, N'Dell UltraSharp 27', 5, 13500000, 10, '2024-01-18'),\n(112, N'LG UltraGear 32', 5, 11000000, 8, '2024-04-01');\n\nINSERT INTO CUSTOMERS (CustomerID, FullName, Email, City, Age, Tier, CreatedAt) VALUES\n(1, N'Nguyen Van An', 'an.nv@shop.vn', N'Ha Noi', 26, 'Gold', '2023-05-10'),\n(2, N'Tran Thi Binh', 'binh.tt@shop.vn', N'HCM', 31, 'Gold', '2023-07-12'),\n(3, N'Le Minh Chi', 'chi.lm@shop.vn', N'Da Nang', 24, 'Silver', '2023-09-01'),\n(4, N'Pham Quoc Dung', 'dung.pq@shop.vn', N'Ha Noi', 29, 'Silver', '2024-01-08'),\n(5, N'Vu Hoang Em', 'em.vh@shop.vn', N'Can Tho', 22, 'Standard', '2024-02-14'),\n(6, N'Hoang Thuy Giang', 'giang.ht@shop.vn', N'HCM', 27, 'Gold', '2024-03-05'),\n(7, N'Do Tuan Hai', 'hai.dt@shop.vn', N'Hai Phong', 35, 'Silver', '2024-04-10'),\n(8, N'Bui Ngoc Khanh', 'khanh.bn@shop.vn', N'Ha Noi', 21, 'Standard', '2024-05-20'),\n(9, N'Ngo Gia Lam', 'lam.ng@shop.vn', N'Da Nang', 28, 'Standard', '2024-06-15'),\n(10, N'Dang Mai Nhi', 'nhi.dm@shop.vn', N'HCM', 23, 'Standard', '2024-08-01');\n\nINSERT INTO ORDERS (OrderID, CustomerID, OrderDate, Status, TotalAmount) VALUES\n(1001, 1, '2024-02-12', 'Completed', 34400000),\n(1002, 2, '2024-04-18', 'Completed', 28000000),\n(1003, 3, '2024-05-10', 'Completed', 8500000),\n(1004, 1, '2024-06-22', 'Completed', 29000000),\n(1005, 4, '2024-07-05', 'Completed', 15700000),\n(1006, 2, '2024-08-19', 'Completed', 32000000),\n(1007, 5, '2024-09-14', 'Completed', 6900000),\n(1008, 6, '2024-10-03', 'Completed', 26000000),\n(1009, 4, '2024-11-11', 'Completed', 4600000),\n(1010, 7, '2024-12-20', 'Completed', 22000000),\n(1011, 3, '2025-01-15', 'Pending', 6000000),\n(1012, 8, '2025-02-02', 'Cancelled', 2400000),\n(1013, 6, '2025-02-18', 'Completed', 16500000),\n(1014, 1, '2025-03-08', 'Completed', 22000000);\n\nINSERT INTO ORDER_ITEMS (OrderItemID, OrderID, ProductID, Quantity, UnitPrice) VALUES\n(1, 1001, 101, 1, 32000000),\n(2, 1001, 108, 1, 2400000),\n(3, 1002, 102, 1, 28000000),\n(4, 1003, 106, 1, 8500000),\n(5, 1004, 104, 1, 29000000),\n(6, 1005, 111, 1, 13500000),\n(7, 1005, 109, 1, 2200000),\n(8, 1006, 101, 1, 32000000),\n(9, 1007, 107, 1, 6000000),\n(10, 1007, 110, 1, 900000),\n(11, 1008, 105, 1, 26000000),\n(12, 1009, 108, 1, 2400000),\n(13, 1009, 109, 1, 2200000),\n(14, 1010, 103, 1, 22000000),\n(15, 1011, 107, 1, 6000000),\n(16, 1012, 108, 1, 2400000),\n(17, 1013, 111, 1, 13500000),\n(18, 1013, 110, 2, 900000),\n(19, 1013, 107, 1, 1200000),\n(20, 1014, 103, 1, 22000000);",
+      "mysql_setup_sql": "CREATE TABLE CATEGORIES (\n    CategoryID INT PRIMARY KEY,\n    CategoryName VARCHAR(50) NOT NULL UNIQUE,\n    Description VARCHAR(200)\n) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\nCREATE TABLE PRODUCTS (\n    ProductID INT PRIMARY KEY,\n    ProductName VARCHAR(100) NOT NULL,\n    CategoryID INT NOT NULL,\n    Price DECIMAL(12,0) NOT NULL,\n    StockQty INT NOT NULL,\n    CreatedAt DATE,\n    FOREIGN KEY (CategoryID) REFERENCES CATEGORIES(CategoryID)\n) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\nCREATE TABLE CUSTOMERS (\n    CustomerID INT PRIMARY KEY,\n    FullName VARCHAR(100) NOT NULL,\n    Email VARCHAR(100) NOT NULL UNIQUE,\n    City VARCHAR(50),\n    Age INT,\n    Tier VARCHAR(20) NOT NULL,\n    CreatedAt DATE\n) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\nCREATE TABLE ORDERS (\n    OrderID INT PRIMARY KEY,\n    CustomerID INT NOT NULL,\n    OrderDate DATE NOT NULL,\n    Status VARCHAR(20) NOT NULL,\n    TotalAmount DECIMAL(14,0) NOT NULL,\n    FOREIGN KEY (CustomerID) REFERENCES CUSTOMERS(CustomerID)\n) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\nCREATE TABLE ORDER_ITEMS (\n    OrderItemID INT PRIMARY KEY,\n    OrderID INT NOT NULL,\n    ProductID INT NOT NULL,\n    Quantity INT NOT NULL,\n    UnitPrice DECIMAL(12,0) NOT NULL,\n    FOREIGN KEY (OrderID) REFERENCES ORDERS(OrderID),\n    FOREIGN KEY (ProductID) REFERENCES PRODUCTS(ProductID)\n) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\n\nINSERT INTO CATEGORIES (CategoryID, CategoryName, Description) VALUES\n(1, 'Laptop', 'May tinh xach tay van phong va gaming'),\n(2, 'Phone', 'Dien thoai thong minh'),\n(3, 'Audio', 'Tai nghe va loa Bluetooth'),\n(4, 'Accessory', 'Phu kien ban phim chuot cap sac'),\n(5, 'Monitor', 'Man hinh may tinh do phan giai cao');\n\nINSERT INTO PRODUCTS (ProductID, ProductName, CategoryID, Price, StockQty, CreatedAt) VALUES\n(101, 'ThinkPad X1 Pro', 1, 32000000, 12, '2024-01-10'),\n(102, 'MacBook Air M3', 1, 28000000, 18, '2024-02-15'),\n(103, 'ASUS Zenbook 14', 1, 22000000, 15, '2024-03-01'),\n(104, 'iPhone 16 Pro', 2, 29000000, 25, '2024-09-20'),\n(105, 'Galaxy S24 Ultra', 2, 26000000, 20, '2024-01-25'),\n(106, 'Sony WH-1000XM5', 3, 8500000, 30, '2023-11-10'),\n(107, 'AirPods Pro 2', 3, 6000000, 40, '2023-10-05'),\n(108, 'Keychron K2 Pro', 4, 2400000, 50, '2024-01-05'),\n(109, 'Logitech MX Master 3S', 4, 2200000, 45, '2023-12-01'),\n(110, 'Anker USB-C Hub', 4, 900000, 80, '2024-02-01'),\n(111, 'Dell UltraSharp 27', 5, 13500000, 10, '2024-01-18'),\n(112, 'LG UltraGear 32', 5, 11000000, 8, '2024-04-01');\n\nINSERT INTO CUSTOMERS (CustomerID, FullName, Email, City, Age, Tier, CreatedAt) VALUES\n(1, 'Nguyen Van An', 'an.nv@shop.vn', 'Ha Noi', 26, 'Gold', '2023-05-10'),\n(2, 'Tran Thi Binh', 'binh.tt@shop.vn', 'HCM', 31, 'Gold', '2023-07-12'),\n(3, 'Le Minh Chi', 'chi.lm@shop.vn', 'Da Nang', 24, 'Silver', '2023-09-01'),\n(4, 'Pham Quoc Dung', 'dung.pq@shop.vn', 'Ha Noi', 29, 'Silver', '2024-01-08'),\n(5, 'Vu Hoang Em', 'em.vh@shop.vn', 'Can Tho', 22, 'Standard', '2024-02-14'),\n(6, 'Hoang Thuy Giang', 'giang.ht@shop.vn', 'HCM', 27, 'Gold', '2024-03-05'),\n(7, 'Do Tuan Hai', 'hai.dt@shop.vn', 'Hai Phong', 35, 'Silver', '2024-04-10'),\n(8, 'Bui Ngoc Khanh', 'khanh.bn@shop.vn', 'Ha Noi', 21, 'Standard', '2024-05-20'),\n(9, 'Ngo Gia Lam', 'lam.ng@shop.vn', 'Da Nang', 28, 'Standard', '2024-06-15'),\n(10, 'Dang Mai Nhi', 'nhi.dm@shop.vn', 'HCM', 23, 'Standard', '2024-08-01');\n\nINSERT INTO ORDERS (OrderID, CustomerID, OrderDate, Status, TotalAmount) VALUES\n(1001, 1, '2024-02-12', 'Completed', 34400000),\n(1002, 2, '2024-04-18', 'Completed', 28000000),\n(1003, 3, '2024-05-10', 'Completed', 8500000),\n(1004, 1, '2024-06-22', 'Completed', 29000000),\n(1005, 4, '2024-07-05', 'Completed', 15700000),\n(1006, 2, '2024-08-19', 'Completed', 32000000),\n(1007, 5, '2024-09-14', 'Completed', 6900000),\n(1008, 6, '2024-10-03', 'Completed', 26000000),\n(1009, 4, '2024-11-11', 'Completed', 4600000),\n(1010, 7, '2024-12-20', 'Completed', 22000000),\n(1011, 3, '2025-01-15', 'Pending', 6000000),\n(1012, 8, '2025-02-02', 'Cancelled', 2400000),\n(1013, 6, '2025-02-18', 'Completed', 16500000),\n(1014, 1, '2025-03-08', 'Completed', 22000000);\n\nINSERT INTO ORDER_ITEMS (OrderItemID, OrderID, ProductID, Quantity, UnitPrice) VALUES\n(1, 1001, 101, 1, 32000000),\n(2, 1001, 108, 1, 2400000),\n(3, 1002, 102, 1, 28000000),\n(4, 1003, 106, 1, 8500000),\n(5, 1004, 104, 1, 29000000),\n(6, 1005, 111, 1, 13500000),\n(7, 1005, 109, 1, 2200000),\n(8, 1006, 101, 1, 32000000),\n(9, 1007, 107, 1, 6000000),\n(10, 1007, 110, 1, 900000),\n(11, 1008, 105, 1, 26000000),\n(12, 1009, 108, 1, 2400000),\n(13, 1009, 109, 1, 2200000),\n(14, 1010, 103, 1, 22000000),\n(15, 1011, 107, 1, 6000000),\n(16, 1012, 108, 1, 2400000),\n(17, 1013, 111, 1, 13500000),\n(18, 1013, 110, 2, 900000),\n(19, 1013, 107, 1, 1200000),\n(20, 1014, 103, 1, 22000000);"
+    },
+    {
+      "slug": "hr_company",
+      "name": "Quản lý Nhân sự & Dự án",
+      "description": "Cơ sở dữ liệu doanh nghiệp công nghệ gồm 4 bảng: DEPARTMENTS, EMPLOYEES, PROJECTS, ASSIGNMENTS. Hỗ trợ Self-JOIN (cây quản lý ManagerID), Correlated Subquery, xếp hạng lương (RANK/DENSE_RANK), và tính tỷ lệ giới tính theo phòng ban.",
+      "schema_json": {
+        "tables": [
+          {
+            "name": "DEPARTMENTS",
+            "description": "Các phòng ban trong công ty",
+            "columns": [
+              {
+                "name": "DeptID",
+                "type": "INT",
+                "pk": true,
+                "nullable": false,
+                "fk": null,
+                "note": "Khóa chính"
+              },
+              {
+                "name": "DeptName",
+                "type": "NVARCHAR(60)",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Tên phòng ban"
+              },
+              {
+                "name": "Location",
+                "type": "NVARCHAR(60)",
+                "pk": false,
+                "nullable": true,
+                "fk": null,
+                "note": "Văn phòng"
+              },
+              {
+                "name": "Budget",
+                "type": "DECIMAL(14,0)",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Ngân sách năm (VND)"
+              }
+            ]
+          },
+          {
+            "name": "EMPLOYEES",
+            "description": "Danh sách nhân viên và cấu trúc quản lý",
+            "columns": [
+              {
+                "name": "EmpID",
+                "type": "INT",
+                "pk": true,
+                "nullable": false,
+                "fk": null,
+                "note": "Khóa chính"
+              },
+              {
+                "name": "FullName",
+                "type": "NVARCHAR(100)",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Họ tên nhân viên"
+              },
+              {
+                "name": "Gender",
+                "type": "VARCHAR(10)",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Male / Female"
+              },
+              {
+                "name": "HireDate",
+                "type": "DATE",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Ngày vào công ty"
+              },
+              {
+                "name": "Salary",
+                "type": "DECIMAL(12,0)",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Lương tháng (VND)"
+              },
+              {
+                "name": "DeptID",
+                "type": "INT",
+                "pk": false,
+                "nullable": false,
+                "fk": "DEPARTMENTS(DeptID)",
+                "note": "Phòng ban"
+              },
+              {
+                "name": "ManagerID",
+                "type": "INT",
+                "pk": false,
+                "nullable": true,
+                "fk": "EMPLOYEES(EmpID)",
+                "note": "Khóa ngoại đệ quy tới quản lý"
+              }
+            ]
+          },
+          {
+            "name": "PROJECTS",
+            "description": "Danh mục dự án công ty",
+            "columns": [
+              {
+                "name": "ProjectID",
+                "type": "INT",
+                "pk": true,
+                "nullable": false,
+                "fk": null,
+                "note": "Khóa chính"
+              },
+              {
+                "name": "ProjectName",
+                "type": "NVARCHAR(100)",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Tên dự án"
+              },
+              {
+                "name": "DeptID",
+                "type": "INT",
+                "pk": false,
+                "nullable": false,
+                "fk": "DEPARTMENTS(DeptID)",
+                "note": "Phòng ban chủ trì"
+              },
+              {
+                "name": "StartDate",
+                "type": "DATE",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Ngày bắt đầu"
+              },
+              {
+                "name": "EndDate",
+                "type": "DATE",
+                "pk": false,
+                "nullable": true,
+                "fk": null,
+                "note": "NULL nếu đang triển khai"
+              },
+              {
+                "name": "Budget",
+                "type": "DECIMAL(14,0)",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Ngân sách dự án"
+              }
+            ]
+          },
+          {
+            "name": "ASSIGNMENTS",
+            "description": "Phân công nhân viên tham gia dự án",
+            "columns": [
+              {
+                "name": "EmpID",
+                "type": "INT",
+                "pk": true,
+                "nullable": false,
+                "fk": "EMPLOYEES(EmpID)",
+                "note": "Khóa chính kết hợp"
+              },
+              {
+                "name": "ProjectID",
+                "type": "INT",
+                "pk": true,
+                "nullable": false,
+                "fk": "PROJECTS(ProjectID)",
+                "note": "Khóa chính kết hợp"
+              },
+              {
+                "name": "Role",
+                "type": "NVARCHAR(50)",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Vai trò trong dự án"
+              },
+              {
+                "name": "HoursWorked",
+                "type": "INT",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Tổng giờ công"
+              }
+            ]
+          }
+        ]
+      },
+      "tsql_setup_sql": "CREATE TABLE DEPARTMENTS (\n    DeptID INT PRIMARY KEY,\n    DeptName NVARCHAR(60) NOT NULL,\n    Location NVARCHAR(60),\n    Budget DECIMAL(14,0) NOT NULL\n);\nCREATE TABLE EMPLOYEES (\n    EmpID INT PRIMARY KEY,\n    FullName NVARCHAR(100) NOT NULL,\n    Gender VARCHAR(10) NOT NULL,\n    HireDate DATE NOT NULL,\n    Salary DECIMAL(12,0) NOT NULL,\n    DeptID INT NOT NULL,\n    ManagerID INT NULL,\n    FOREIGN KEY (DeptID) REFERENCES DEPARTMENTS(DeptID),\n    FOREIGN KEY (ManagerID) REFERENCES EMPLOYEES(EmpID)\n);\nCREATE TABLE PROJECTS (\n    ProjectID INT PRIMARY KEY,\n    ProjectName NVARCHAR(100) NOT NULL,\n    DeptID INT NOT NULL,\n    StartDate DATE NOT NULL,\n    EndDate DATE NULL,\n    Budget DECIMAL(14,0) NOT NULL,\n    FOREIGN KEY (DeptID) REFERENCES DEPARTMENTS(DeptID)\n);\nCREATE TABLE ASSIGNMENTS (\n    EmpID INT NOT NULL,\n    ProjectID INT NOT NULL,\n    Role NVARCHAR(50) NOT NULL,\n    HoursWorked INT NOT NULL,\n    PRIMARY KEY (EmpID, ProjectID),\n    FOREIGN KEY (EmpID) REFERENCES EMPLOYEES(EmpID),\n    FOREIGN KEY (ProjectID) REFERENCES PROJECTS(ProjectID)\n);\n\nINSERT INTO DEPARTMENTS (DeptID, DeptName, Location, Budget) VALUES\n(10, N'Engineering', N'Ha Noi', 5000000000),\n(20, N'Data & AI', N'Ha Noi', 4200000000),\n(30, N'Product', N'HCM', 2800000000),\n(40, N'Finance', N'HCM', 1900000000),\n(50, N'HR', N'Ha Noi', 1200000000);\n\nINSERT INTO EMPLOYEES (EmpID, FullName, Gender, HireDate, Salary, DeptID, ManagerID) VALUES\n(1, N'Nguyen Minh Quan', 'Male', '2019-03-01', 55000000, 10, NULL),\n(2, N'Tran Thu Huong', 'Female', '2020-06-15', 42000000, 20, 1),\n(3, N'Le Hoang Nam', 'Male', '2020-09-10', 38000000, 30, 1),\n(4, N'Pham Lan Anh', 'Female', '2021-01-20', 34000000, 40, 1),\n(5, N'Vu Duc Thang', 'Male', '2021-04-12', 32000000, 10, 1),\n(6, N'Hoang My Linh', 'Female', '2021-08-05', 28000000, 10, 5),\n(7, N'Do Gia Bao', 'Male', '2022-02-14', 26000000, 10, 5),\n(8, N'Bui Khanh Van', 'Female', '2022-05-01', 30000000, 20, 2),\n(9, N'Ngo Tuan Anh', 'Male', '2022-07-19', 27000000, 20, 2),\n(10, N'Dang Quynh Chi', 'Female', '2023-01-10', 24000000, 20, 2),\n(11, N'Ly Thanh Tung', 'Male', '2023-03-15', 25000000, 30, 3),\n(12, N'Phan Thu Ha', 'Female', '2023-06-01', 22000000, 30, 3),\n(13, N'Truong Cong Minh', 'Male', '2023-09-12', 20000000, 40, 4),\n(14, N'Cao Ngoc Diep', 'Female', '2024-01-08', 18000000, 50, 1);\n\nINSERT INTO PROJECTS (ProjectID, ProjectName, DeptID, StartDate, EndDate, Budget) VALUES\n(101, N'Core Platform v2', 10, '2024-01-15', '2024-12-31', 1500000000),\n(102, N'Fraud Detection AI', 20, '2024-03-01', NULL, 1800000000),\n(103, N'Mobile Checkout UX', 30, '2024-04-10', '2024-10-30', 700000000),\n(104, N'Cloud Cost Optimizer', 10, '2024-06-01', NULL, 900000000),\n(105, N'ERP Audit 2025', 40, '2025-01-05', NULL, 600000000),\n(106, N'Talent Portal', 50, '2025-02-01', NULL, 400000000);\n\nINSERT INTO ASSIGNMENTS (EmpID, ProjectID, Role, HoursWorked) VALUES\n(1, 101, N'Sponsor', 40),\n(5, 101, N'Tech Lead', 120),\n(6, 101, N'Backend Dev', 140),\n(7, 101, N'Backend Dev', 110),\n(5, 104, N'Architect', 60),\n(6, 104, N'DevOps', 80),\n(2, 102, N'ML Lead', 100),\n(8, 102, N'Data Scientist', 130),\n(9, 102, N'Data Engineer', 115),\n(10, 102, N'Data Analyst', 90),\n(3, 103, N'Product Manager', 95),\n(11, 103, N'UX Designer', 110),\n(12, 103, N'QA Engineer', 85),\n(7, 103, N'API Support', 45),\n(4, 105, N'Finance Lead', 75),\n(13, 105, N'Accountant', 105),\n(8, 104, N'Metrics Advisor', 35);",
+      "mysql_setup_sql": "CREATE TABLE DEPARTMENTS (\n    DeptID INT PRIMARY KEY,\n    DeptName VARCHAR(60) NOT NULL,\n    Location VARCHAR(60),\n    Budget DECIMAL(14,0) NOT NULL\n) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\nCREATE TABLE EMPLOYEES (\n    EmpID INT PRIMARY KEY,\n    FullName VARCHAR(100) NOT NULL,\n    Gender VARCHAR(10) NOT NULL,\n    HireDate DATE NOT NULL,\n    Salary DECIMAL(12,0) NOT NULL,\n    DeptID INT NOT NULL,\n    ManagerID INT NULL,\n    FOREIGN KEY (DeptID) REFERENCES DEPARTMENTS(DeptID),\n    FOREIGN KEY (ManagerID) REFERENCES EMPLOYEES(EmpID)\n) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\nCREATE TABLE PROJECTS (\n    ProjectID INT PRIMARY KEY,\n    ProjectName VARCHAR(100) NOT NULL,\n    DeptID INT NOT NULL,\n    StartDate DATE NOT NULL,\n    EndDate DATE NULL,\n    Budget DECIMAL(14,0) NOT NULL,\n    FOREIGN KEY (DeptID) REFERENCES DEPARTMENTS(DeptID)\n) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\nCREATE TABLE ASSIGNMENTS (\n    EmpID INT NOT NULL,\n    ProjectID INT NOT NULL,\n    Role VARCHAR(50) NOT NULL,\n    HoursWorked INT NOT NULL,\n    PRIMARY KEY (EmpID, ProjectID),\n    FOREIGN KEY (EmpID) REFERENCES EMPLOYEES(EmpID),\n    FOREIGN KEY (ProjectID) REFERENCES PROJECTS(ProjectID)\n) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\n\nINSERT INTO DEPARTMENTS (DeptID, DeptName, Location, Budget) VALUES\n(10, 'Engineering', 'Ha Noi', 5000000000),\n(20, 'Data & AI', 'Ha Noi', 4200000000),\n(30, 'Product', 'HCM', 2800000000),\n(40, 'Finance', 'HCM', 1900000000),\n(50, 'HR', 'Ha Noi', 1200000000);\n\nINSERT INTO EMPLOYEES (EmpID, FullName, Gender, HireDate, Salary, DeptID, ManagerID) VALUES\n(1, 'Nguyen Minh Quan', 'Male', '2019-03-01', 55000000, 10, NULL),\n(2, 'Tran Thu Huong', 'Female', '2020-06-15', 42000000, 20, 1),\n(3, 'Le Hoang Nam', 'Male', '2020-09-10', 38000000, 30, 1),\n(4, 'Pham Lan Anh', 'Female', '2021-01-20', 34000000, 40, 1),\n(5, 'Vu Duc Thang', 'Male', '2021-04-12', 32000000, 10, 1),\n(6, 'Hoang My Linh', 'Female', '2021-08-05', 28000000, 10, 5),\n(7, 'Do Gia Bao', 'Male', '2022-02-14', 26000000, 10, 5),\n(8, 'Bui Khanh Van', 'Female', '2022-05-01', 30000000, 20, 2),\n(9, 'Ngo Tuan Anh', 'Male', '2022-07-19', 27000000, 20, 2),\n(10, 'Dang Quynh Chi', 'Female', '2023-01-10', 24000000, 20, 2),\n(11, 'Ly Thanh Tung', 'Male', '2023-03-15', 25000000, 30, 3),\n(12, 'Phan Thu Ha', 'Female', '2023-06-01', 22000000, 30, 3),\n(13, 'Truong Cong Minh', 'Male', '2023-09-12', 20000000, 40, 4),\n(14, 'Cao Ngoc Diep', 'Female', '2024-01-08', 18000000, 50, 1);\n\nINSERT INTO PROJECTS (ProjectID, ProjectName, DeptID, StartDate, EndDate, Budget) VALUES\n(101, 'Core Platform v2', 10, '2024-01-15', '2024-12-31', 1500000000),\n(102, 'Fraud Detection AI', 20, '2024-03-01', NULL, 1800000000),\n(103, 'Mobile Checkout UX', 30, '2024-04-10', '2024-10-30', 700000000),\n(104, 'Cloud Cost Optimizer', 10, '2024-06-01', NULL, 900000000),\n(105, 'ERP Audit 2025', 40, '2025-01-05', NULL, 600000000),\n(106, 'Talent Portal', 50, '2025-02-01', NULL, 400000000);\n\nINSERT INTO ASSIGNMENTS (EmpID, ProjectID, Role, HoursWorked) VALUES\n(1, 101, 'Sponsor', 40),\n(5, 101, 'Tech Lead', 120),\n(6, 101, 'Backend Dev', 140),\n(7, 101, 'Backend Dev', 110),\n(5, 104, 'Architect', 60),\n(6, 104, 'DevOps', 80),\n(2, 102, 'ML Lead', 100),\n(8, 102, 'Data Scientist', 130),\n(9, 102, 'Data Engineer', 115),\n(10, 102, 'Data Analyst', 90),\n(3, 103, 'Product Manager', 95),\n(11, 103, 'UX Designer', 110),\n(12, 103, 'QA Engineer', 85),\n(7, 103, 'API Support', 45),\n(4, 105, 'Finance Lead', 75),\n(13, 105, 'Accountant', 105),\n(8, 104, 'Metrics Advisor', 35);"
+    },
+    {
+      "slug": "hotel_management",
+      "name": "Quản lý Khách sạn",
+      "description": "Cơ sở dữ liệu nghiệp vụ khách sạn gồm 5 bảng: ROOM_TYPES, ROOMS, GUESTS, BOOKINGS, INVOICES. Bao gồm đặt phòng hoàn thành, đang ở, bị hủy, và hóa đơn theo nhiều phương thức thanh toán phục vụ truy vấn doanh thu, Running Total và DML.",
+      "schema_json": {
+        "tables": [
+          {
+            "name": "ROOM_TYPES",
+            "description": "Danh mục hạng phòng khách sạn",
+            "columns": [
+              {
+                "name": "TypeID",
+                "type": "INT",
+                "pk": true,
+                "nullable": false,
+                "fk": null,
+                "note": "Khóa chính"
+              },
+              {
+                "name": "TypeName",
+                "type": "NVARCHAR(50)",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Standard / Deluxe / Suite / Family"
+              },
+              {
+                "name": "Capacity",
+                "type": "INT",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Số khách tối đa"
+              },
+              {
+                "name": "BasePrice",
+                "type": "DECIMAL(12,0)",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Giá phòng 1 đêm (VND)"
+              }
+            ]
+          },
+          {
+            "name": "ROOMS",
+            "description": "Danh sách phòng thực tế",
+            "columns": [
+              {
+                "name": "RoomID",
+                "type": "INT",
+                "pk": true,
+                "nullable": false,
+                "fk": null,
+                "note": "Khóa chính"
+              },
+              {
+                "name": "RoomNumber",
+                "type": "VARCHAR(10)",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "UNIQUE (VD: 101, 202)"
+              },
+              {
+                "name": "Floor",
+                "type": "INT",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Tầng"
+              },
+              {
+                "name": "TypeID",
+                "type": "INT",
+                "pk": false,
+                "nullable": false,
+                "fk": "ROOM_TYPES(TypeID)",
+                "note": "Loại phòng"
+              },
+              {
+                "name": "Status",
+                "type": "VARCHAR(20)",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Available / Occupied / Maintenance"
+              }
+            ]
+          },
+          {
+            "name": "GUESTS",
+            "description": "Thông tin khách lưu trú",
+            "columns": [
+              {
+                "name": "GuestID",
+                "type": "INT",
+                "pk": true,
+                "nullable": false,
+                "fk": null,
+                "note": "Khóa chính"
+              },
+              {
+                "name": "FullName",
+                "type": "NVARCHAR(100)",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Họ tên khách"
+              },
+              {
+                "name": "Phone",
+                "type": "VARCHAR(20)",
+                "pk": false,
+                "nullable": true,
+                "fk": null,
+                "note": "Số điện thoại"
+              },
+              {
+                "name": "Email",
+                "type": "VARCHAR(100)",
+                "pk": false,
+                "nullable": true,
+                "fk": null,
+                "note": "Email"
+              },
+              {
+                "name": "Nationality",
+                "type": "NVARCHAR(50)",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Quốc tịch"
+              },
+              {
+                "name": "Gender",
+                "type": "VARCHAR(10)",
+                "pk": false,
+                "nullable": true,
+                "fk": null,
+                "note": "Male / Female"
+              }
+            ]
+          },
+          {
+            "name": "BOOKINGS",
+            "description": "Thông tin đặt phòng",
+            "columns": [
+              {
+                "name": "BookingID",
+                "type": "INT",
+                "pk": true,
+                "nullable": false,
+                "fk": null,
+                "note": "Khóa chính"
+              },
+              {
+                "name": "GuestID",
+                "type": "INT",
+                "pk": false,
+                "nullable": false,
+                "fk": "GUESTS(GuestID)",
+                "note": "Khách đặt"
+              },
+              {
+                "name": "RoomID",
+                "type": "INT",
+                "pk": false,
+                "nullable": false,
+                "fk": "ROOMS(RoomID)",
+                "note": "Phòng được đặt"
+              },
+              {
+                "name": "CheckInDate",
+                "type": "DATE",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Ngày nhận phòng"
+              },
+              {
+                "name": "CheckOutDate",
+                "type": "DATE",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Ngày trả phòng"
+              },
+              {
+                "name": "Status",
+                "type": "VARCHAR(20)",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Completed / CheckedIn / Confirmed / Cancelled"
+              },
+              {
+                "name": "TotalPrice",
+                "type": "DECIMAL(12,0)",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Tổng tiền phòng dự kiến"
+              }
+            ]
+          },
+          {
+            "name": "INVOICES",
+            "description": "Hóa đơn thanh toán lưu trú và dịch vụ",
+            "columns": [
+              {
+                "name": "InvoiceID",
+                "type": "INT",
+                "pk": true,
+                "nullable": false,
+                "fk": null,
+                "note": "Khóa chính"
+              },
+              {
+                "name": "BookingID",
+                "type": "INT",
+                "pk": false,
+                "nullable": false,
+                "fk": "BOOKINGS(BookingID)",
+                "note": "UNIQUE; gắn với 1 booking"
+              },
+              {
+                "name": "IssuedDate",
+                "type": "DATE",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Ngày lập hóa đơn"
+              },
+              {
+                "name": "RoomCharge",
+                "type": "DECIMAL(12,0)",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Tiền phòng"
+              },
+              {
+                "name": "ServiceCharge",
+                "type": "DECIMAL(12,0)",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Tiền dịch vụ"
+              },
+              {
+                "name": "Discount",
+                "type": "DECIMAL(12,0)",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Giảm giá"
+              },
+              {
+                "name": "PaymentMethod",
+                "type": "VARCHAR(20)",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Cash / Card / Transfer"
+              },
+              {
+                "name": "PaidStatus",
+                "type": "VARCHAR(20)",
+                "pk": false,
+                "nullable": false,
+                "fk": null,
+                "note": "Paid / Unpaid"
+              }
+            ]
+          }
+        ]
+      },
+      "tsql_setup_sql": "CREATE TABLE ROOM_TYPES (\n    TypeID INT PRIMARY KEY,\n    TypeName NVARCHAR(50) NOT NULL UNIQUE,\n    Capacity INT NOT NULL,\n    BasePrice DECIMAL(12,0) NOT NULL\n);\nCREATE TABLE ROOMS (\n    RoomID INT PRIMARY KEY,\n    RoomNumber VARCHAR(10) NOT NULL UNIQUE,\n    Floor INT NOT NULL,\n    TypeID INT NOT NULL,\n    Status VARCHAR(20) NOT NULL,\n    FOREIGN KEY (TypeID) REFERENCES ROOM_TYPES(TypeID)\n);\nCREATE TABLE GUESTS (\n    GuestID INT PRIMARY KEY,\n    FullName NVARCHAR(100) NOT NULL,\n    Phone VARCHAR(20),\n    Email VARCHAR(100),\n    Nationality NVARCHAR(50) NOT NULL,\n    Gender VARCHAR(10)\n);\nCREATE TABLE BOOKINGS (\n    BookingID INT PRIMARY KEY,\n    GuestID INT NOT NULL,\n    RoomID INT NOT NULL,\n    CheckInDate DATE NOT NULL,\n    CheckOutDate DATE NOT NULL,\n    Status VARCHAR(20) NOT NULL,\n    TotalPrice DECIMAL(12,0) NOT NULL,\n    FOREIGN KEY (GuestID) REFERENCES GUESTS(GuestID),\n    FOREIGN KEY (RoomID) REFERENCES ROOMS(RoomID)\n);\nCREATE TABLE INVOICES (\n    InvoiceID INT PRIMARY KEY,\n    BookingID INT NOT NULL UNIQUE,\n    IssuedDate DATE NOT NULL,\n    RoomCharge DECIMAL(12,0) NOT NULL,\n    ServiceCharge DECIMAL(12,0) NOT NULL,\n    Discount DECIMAL(12,0) NOT NULL,\n    PaymentMethod VARCHAR(20) NOT NULL,\n    PaidStatus VARCHAR(20) NOT NULL,\n    FOREIGN KEY (BookingID) REFERENCES BOOKINGS(BookingID)\n);\n\nINSERT INTO ROOM_TYPES (TypeID, TypeName, Capacity, BasePrice) VALUES\n(1, N'Standard', 2, 900000),\n(2, N'Deluxe', 2, 1500000),\n(3, N'Suite', 3, 2800000),\n(4, N'Family', 4, 2200000);\n\nINSERT INTO ROOMS (RoomID, RoomNumber, Floor, TypeID, Status) VALUES\n(1, '101', 1, 1, 'Available'),\n(2, '102', 1, 1, 'Occupied'),\n(3, '201', 2, 2, 'Available'),\n(4, '202', 2, 2, 'Occupied'),\n(5, '203', 2, 1, 'Maintenance'),\n(6, '301', 3, 3, 'Available'),\n(7, '302', 3, 3, 'Occupied'),\n(8, '401', 4, 2, 'Available'),\n(9, '402', 4, 3, 'Available');\n\nINSERT INTO GUESTS (GuestID, FullName, Phone, Email, Nationality, Gender) VALUES\n(1, N'Nguyen Thanh Long', '0901112233', 'long.nt@mail.com', N'Vietnam', 'Male'),\n(2, N'Tran Mai Huong', '0902223344', 'huong.tm@mail.com', N'Vietnam', 'Female'),\n(3, N'Kenji Sato', '+8190123456', 'kenji@jp.com', N'Japan', 'Male'),\n(4, N'Emma Wilson', '+4479111234', 'emma@uk.com', N'UK', 'Female'),\n(5, N'Min-Jun Kim', '+8210123456', 'minjun@kr.com', N'South Korea', 'Male'),\n(6, N'Le Minh Duc', '0913334455', 'duc.lm@mail.com', N'Vietnam', 'Male'),\n(7, N'Sophia Martin', '+3361234567', 'sophia@fr.com', N'France', 'Female'),\n(8, N'Pham Ngoc Anh', '0984445566', 'anh.pn@mail.com', N'Vietnam', 'Female'),\n(9, N'Liam Brown', '+1415555019', 'liam@us.com', N'USA', 'Male');\n\nINSERT INTO BOOKINGS (BookingID, GuestID, RoomID, CheckInDate, CheckOutDate, Status, TotalPrice) VALUES\n(501, 1, 1, '2024-11-01', '2024-11-03', 'Completed', 1800000),\n(502, 3, 6, '2024-12-10', '2024-12-13', 'Completed', 8400000),\n(503, 2, 3, '2025-01-05', '2025-01-07', 'Completed', 3000000),\n(504, 4, 7, '2025-02-14', '2025-02-17', 'Completed', 8400000),\n(505, 5, 4, '2025-03-02', '2025-03-05', 'Completed', 4500000),\n(506, 1, 8, '2025-03-10', '2025-03-12', 'Completed', 3000000),\n(507, 6, 2, '2025-03-15', '2025-03-18', 'Completed', 2700000),\n(508, 7, 9, '2025-03-20', '2025-03-22', 'CheckedIn', 5600000),\n(509, 3, 3, '2025-03-22', '2025-03-25', 'Confirmed', 4500000),\n(510, 8, 1, '2025-02-01', '2025-02-03', 'Cancelled', 1800000),\n(511, 2, 6, '2025-03-01', '2025-03-04', 'Cancelled', 8400000),\n(512, 4, 4, '2025-03-25', '2025-03-28', 'CheckedIn', 4500000);\n\nINSERT INTO INVOICES (InvoiceID, BookingID, IssuedDate, RoomCharge, ServiceCharge, Discount, PaymentMethod, PaidStatus) VALUES\n(901, 501, '2024-11-03', 1800000, 300000, 0, 'Cash', 'Paid'),\n(902, 502, '2024-12-13', 8400000, 1200000, 500000, 'Card', 'Paid'),\n(903, 503, '2025-01-07', 3000000, 450000, 150000, 'Transfer', 'Paid'),\n(904, 504, '2025-02-17', 8400000, 900000, 300000, 'Card', 'Paid'),\n(905, 505, '2025-03-05', 4500000, 600000, 100000, 'Card', 'Paid'),\n(906, 506, '2025-03-12', 3000000, 350000, 0, 'Transfer', 'Paid'),\n(907, 507, '2025-03-18', 2700000, 200000, 100000, 'Cash', 'Paid'),\n(908, 508, '2025-03-22', 5600000, 800000, 0, 'Card', 'Unpaid'),\n(909, 512, '2025-03-28', 4500000, 500000, 0, 'Transfer', 'Unpaid');",
+      "mysql_setup_sql": "CREATE TABLE ROOM_TYPES (\n    TypeID INT PRIMARY KEY,\n    TypeName VARCHAR(50) NOT NULL UNIQUE,\n    Capacity INT NOT NULL,\n    BasePrice DECIMAL(12,0) NOT NULL\n) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\nCREATE TABLE ROOMS (\n    RoomID INT PRIMARY KEY,\n    RoomNumber VARCHAR(10) NOT NULL UNIQUE,\n    Floor INT NOT NULL,\n    TypeID INT NOT NULL,\n    Status VARCHAR(20) NOT NULL,\n    FOREIGN KEY (TypeID) REFERENCES ROOM_TYPES(TypeID)\n) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\nCREATE TABLE GUESTS (\n    GuestID INT PRIMARY KEY,\n    FullName VARCHAR(100) NOT NULL,\n    Phone VARCHAR(20),\n    Email VARCHAR(100),\n    Nationality VARCHAR(50) NOT NULL,\n    Gender VARCHAR(10)\n) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\nCREATE TABLE BOOKINGS (\n    BookingID INT PRIMARY KEY,\n    GuestID INT NOT NULL,\n    RoomID INT NOT NULL,\n    CheckInDate DATE NOT NULL,\n    CheckOutDate DATE NOT NULL,\n    Status VARCHAR(20) NOT NULL,\n    TotalPrice DECIMAL(12,0) NOT NULL,\n    FOREIGN KEY (GuestID) REFERENCES GUESTS(GuestID),\n    FOREIGN KEY (RoomID) REFERENCES ROOMS(RoomID)\n) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\nCREATE TABLE INVOICES (\n    InvoiceID INT PRIMARY KEY,\n    BookingID INT NOT NULL UNIQUE,\n    IssuedDate DATE NOT NULL,\n    RoomCharge DECIMAL(12,0) NOT NULL,\n    ServiceCharge DECIMAL(12,0) NOT NULL,\n    Discount DECIMAL(12,0) NOT NULL,\n    PaymentMethod VARCHAR(20) NOT NULL,\n    PaidStatus VARCHAR(20) NOT NULL,\n    FOREIGN KEY (BookingID) REFERENCES BOOKINGS(BookingID)\n) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\n\nINSERT INTO ROOM_TYPES (TypeID, TypeName, Capacity, BasePrice) VALUES\n(1, 'Standard', 2, 900000),\n(2, 'Deluxe', 2, 1500000),\n(3, 'Suite', 3, 2800000),\n(4, 'Family', 4, 2200000);\n\nINSERT INTO ROOMS (RoomID, RoomNumber, Floor, TypeID, Status) VALUES\n(1, '101', 1, 1, 'Available'),\n(2, '102', 1, 1, 'Occupied'),\n(3, '201', 2, 2, 'Available'),\n(4, '202', 2, 2, 'Occupied'),\n(5, '203', 2, 1, 'Maintenance'),\n(6, '301', 3, 3, 'Available'),\n(7, '302', 3, 3, 'Occupied'),\n(8, '401', 4, 2, 'Available'),\n(9, '402', 4, 3, 'Available');\n\nINSERT INTO GUESTS (GuestID, FullName, Phone, Email, Nationality, Gender) VALUES\n(1, 'Nguyen Thanh Long', '0901112233', 'long.nt@mail.com', 'Vietnam', 'Male'),\n(2, 'Tran Mai Huong', '0902223344', 'huong.tm@mail.com', 'Vietnam', 'Female'),\n(3, 'Kenji Sato', '+8190123456', 'kenji@jp.com', 'Japan', 'Male'),\n(4, 'Emma Wilson', '+4479111234', 'emma@uk.com', 'UK', 'Female'),\n(5, 'Min-Jun Kim', '+8210123456', 'minjun@kr.com', 'South Korea', 'Male'),\n(6, 'Le Minh Duc', '0913334455', 'duc.lm@mail.com', 'Vietnam', 'Male'),\n(7, 'Sophia Martin', '+3361234567', 'sophia@fr.com', 'France', 'Female'),\n(8, 'Pham Ngoc Anh', '0984445566', 'anh.pn@mail.com', 'Vietnam', 'Female'),\n(9, 'Liam Brown', '+1415555019', 'liam@us.com', 'USA', 'Male');\n\nINSERT INTO BOOKINGS (BookingID, GuestID, RoomID, CheckInDate, CheckOutDate, Status, TotalPrice) VALUES\n(501, 1, 1, '2024-11-01', '2024-11-03', 'Completed', 1800000),\n(502, 3, 6, '2024-12-10', '2024-12-13', 'Completed', 8400000),\n(503, 2, 3, '2025-01-05', '2025-01-07', 'Completed', 3000000),\n(504, 4, 7, '2025-02-14', '2025-02-17', 'Completed', 8400000),\n(505, 5, 4, '2025-03-02', '2025-03-05', 'Completed', 4500000),\n(506, 1, 8, '2025-03-10', '2025-03-12', 'Completed', 3000000),\n(507, 6, 2, '2025-03-15', '2025-03-18', 'Completed', 2700000),\n(508, 7, 9, '2025-03-20', '2025-03-22', 'CheckedIn', 5600000),\n(509, 3, 3, '2025-03-22', '2025-03-25', 'Confirmed', 4500000),\n(510, 8, 1, '2025-02-01', '2025-02-03', 'Cancelled', 1800000),\n(511, 2, 6, '2025-03-01', '2025-03-04', 'Cancelled', 8400000),\n(512, 4, 4, '2025-03-25', '2025-03-28', 'CheckedIn', 4500000);\n\nINSERT INTO INVOICES (InvoiceID, BookingID, IssuedDate, RoomCharge, ServiceCharge, Discount, PaymentMethod, PaidStatus) VALUES\n(901, 501, '2024-11-03', 1800000, 300000, 0, 'Cash', 'Paid'),\n(902, 502, '2024-12-13', 8400000, 1200000, 500000, 'Card', 'Paid'),\n(903, 503, '2025-01-07', 3000000, 450000, 150000, 'Transfer', 'Paid'),\n(904, 504, '2025-02-17', 8400000, 900000, 300000, 'Card', 'Paid'),\n(905, 505, '2025-03-05', 4500000, 600000, 100000, 'Card', 'Paid'),\n(906, 506, '2025-03-12', 3000000, 350000, 0, 'Transfer', 'Paid'),\n(907, 507, '2025-03-18', 2700000, 200000, 100000, 'Cash', 'Paid'),\n(908, 508, '2025-03-22', 5600000, 800000, 0, 'Card', 'Unpaid'),\n(909, 512, '2025-03-28', 4500000, 500000, 0, 'Transfer', 'Unpaid');"
+    }
+  ]
+}

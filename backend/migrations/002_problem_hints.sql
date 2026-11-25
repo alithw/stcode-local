@@ -1,0 +1,1 @@
+ALTER TABLE problems ADD COLUMN hints_json TEXT NOT NULL DEFAULT '[]';

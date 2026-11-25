@@ -1,0 +1,4340 @@
+{
+  "version": "1.0",
+  "quiz_questions": [
+    {
+      "question_code": "PY-CK-01-01-01",
+      "subject": "python",
+      "chapter": "Chương 1: Cơ bản & I/O nhanh trên CodePTIT",
+      "difficulty": "easy",
+      "prompt_md": "Hàm `input()` trong Python 3 trả về giá trị thuộc kiểu dữ liệu nào khi người dùng nhập `2025`?",
+      "code_snippet": "x = input()\nprint(type(x))",
+      "options": [
+        "str",
+        "int",
+        "float",
+        "bytes"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "Trong Python 3, `input()` luôn đọc một dòng từ `stdin` và trả về kiểu `str`, kể cả khi nội dung nhập vào chỉ gồm chữ số. Muốn tính toán số học phải ép kiểu bằng `int(x)` hoặc `float(x)`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-01-01-02",
+      "subject": "python",
+      "chapter": "Chương 1: Cơ bản & I/O nhanh trên CodePTIT",
+      "difficulty": "medium",
+      "prompt_md": "Đoạn mã sau in ra kết quả gì?",
+      "code_snippet": "a = [1, 2, 3]\nprint(*a, sep='-', end='!')\nprint('OK')",
+      "options": [
+        "1-2-3!\nOK",
+        "1-2-3!OK",
+        "[1, 2, 3]!OK",
+        "1 2 3!OK"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "Toán tử `*a` giải nén 3 phần tử `1, 2, 3` làm 3 đối số cho `print()`. `sep='-'` nối chúng thành `1-2-3`, và `end='!'` thay ký tự xuống dòng mặc định bằng `!`, nên lệnh `print('OK')` tiếp theo in ngay trên cùng dòng: `1-2-3!OK`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-01-01-03",
+      "subject": "python",
+      "chapter": "Chương 1: Cơ bản & I/O nhanh trên CodePTIT",
+      "difficulty": "medium",
+      "prompt_md": "Vì sao trên CodePTIT nên dùng `input().split()` thay vì `input().split(' ')` khi đọc các số trên một dòng?",
+      "code_snippet": "line = '10   20 '\n# Cách A: line.split()\n# Cách B: line.split(' ')",
+      "options": [
+        "Vì `split(' ')` chậm hơn $O(N^2)$ so với `split()`.",
+        "Vì `split(' ')` không hoạt động trên Python 3.10 trở lên.",
+        "Vì `split()` tự bỏ khoảng trắng đầu/cuối và gom nhiều khoảng trắng liên tiếp, tránh sinh chuỗi rỗng `''` gây lỗi `int('')`.",
+        "Vì `split()` tự động ép kiểu các phần tử sang `int`."
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "`'10   20 '.split(' ')` trả về `['10', '', '', '20', '']`, khi truyền vào `map(int, ...)` sẽ phát sinh `ValueError`. Trong khi đó `split()` không đối số trả về đúng `['10', '20']`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-01-01-04",
+      "subject": "python",
+      "chapter": "Chương 1: Cơ bản & I/O nhanh trên CodePTIT",
+      "difficulty": "medium",
+      "prompt_md": "Lỗi nào thường khiến bài nộp đúng thuật toán nhưng vẫn bị chấm **WA (Wrong Answer)** trên CodePTIT?",
+      "code_snippet": null,
+      "options": [
+        "Dùng `f-string` thay vì `format()`.",
+        "Dùng `int(input().strip())`.",
+        "Đặt tên biến ngắn như `a`, `b`, `n`.",
+        "Viết thông báo nhắc trong lệnh nhập như `n = int(input('Nhap n: '))`."
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "Chuỗi truyền vào `input('Nhap n: ')` được in thẳng ra `stdout` và bị máy chấm so sánh với output mẫu, gây sai lệch định dạng dẫn đến WA.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-01-02-01",
+      "subject": "python",
+      "chapter": "Chương 1: Cơ bản & I/O nhanh trên CodePTIT",
+      "difficulty": "easy",
+      "prompt_md": "Tại sao kỹ thuật `it = iter(sys.stdin.read().split())` đặc biệt an toàn trên CodePTIT khi đọc mảng $N$ số nguyên?",
+      "code_snippet": "it = iter(sys.stdin.read().split())\nn = int(next(it))\narr = [int(next(it)) for _ in range(n)]",
+      "options": [
+        "Vì nó đọc đúng $N$ token bất kể dữ liệu có dòng trống xen giữa hay bị ngắt thành nhiều dòng.",
+        "Vì nó dùng ít bộ nhớ hơn `input()` trong mọi trường hợp.",
+        "Vì nó tự động sắp xếp mảng ngay khi đọc.",
+        "Vì nó tự động chuyển mọi ký tự chữ thành số 0."
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "`sys.stdin.read().split()` tách toàn bộ input theo mọi loại khoảng trắng và xuống dòng, nên `next(it)` luôn lấy đúng token tiếp theo mà không bị vỡ khi mảng bị ngắt dòng hoặc có dòng trống.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-01-02-02",
+      "subject": "python",
+      "chapter": "Chương 1: Cơ bản & I/O nhanh trên CodePTIT",
+      "difficulty": "easy",
+      "prompt_md": "Trường hợp nào dưới đây KHÔNG phù hợp để dùng `sys.stdin.read().split()` trực tiếp?",
+      "code_snippet": null,
+      "options": [
+        "Đọc $T$ bộ test, mỗi test gồm $N$ và $N$ số nguyên.",
+        "Đọc danh sách sinh viên mà mỗi dòng chứa họ tên có nhiều từ cách nhau bởi dấu cách cần giữ nguyên cả dòng.",
+        "Đọc ma trận kích thước $N \\times M$ gồm các số nguyên.",
+        "Đọc hai số nguyên lớn $A, B$ có thể nằm trên 1 hoặc 2 dòng."
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "`split()` sẽ phá vỡ ranh giới dòng và tách luôn các từ trong họ tên thành từng token riêng lẻ. Khi cần giữ nguyên nội dung từng dòng (như họ tên, địa chỉ), phải dùng `splitlines()` hoặc `readline()`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-01-02-03",
+      "subject": "python",
+      "chapter": "Chương 1: Cơ bản & I/O nhanh trên CodePTIT",
+      "difficulty": "easy",
+      "prompt_md": "Với bài toán không cho trước số bộ test $T$ (đọc đến hết dữ liệu EOF), cách viết nào chuẩn và gọn nhất trong Python?",
+      "code_snippet": null,
+      "options": [
+        "`while input() != None:`",
+        "`for i in range(100000): s = input()` không có `try/except`",
+        "`for line in sys.stdin:` kết hợp `line.strip()`",
+        "`sys.stdin.seek(0)`"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "Duyệt trực tiếp `for line in sys.stdin:` sẽ dừng sạch sẽ khi chạm EOF mà không phát sinh `EOFError`. Cách `range(100000)` sẽ ném `EOFError` ngay khi hết dữ liệu.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-01-02-04",
+      "subject": "python",
+      "chapter": "Chương 1: Cơ bản & I/O nhanh trên CodePTIT",
+      "difficulty": "medium",
+      "prompt_md": "Cho dòng input `\"4 + 5 = 9\"`. Chỉ số nào của `parts = line.split()` tương ứng với `a`, `b`, `c`?",
+      "code_snippet": "line = '4 + 5 = 9'\nparts = line.split()",
+      "options": [
+        "`parts[0]`, `parts[1]`, `parts[2]`",
+        "`parts[0]`, `parts[2]`, `parts[3]`",
+        "`parts[1]`, `parts[3]`, `parts[5]`",
+        "`parts[0]`, `parts[2]`, `parts[4]`"
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "`line.split()` tạo danh sách `['4', '+', '5', '=', '9']`. Do đó chỉ số 0-based của `a`, `b`, `c` lần lượt là `0`, `2`, `4`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-01-03-01",
+      "subject": "python",
+      "chapter": "Chương 1: Cơ bản & I/O nhanh trên CodePTIT",
+      "difficulty": "easy",
+      "prompt_md": "Kết quả của `print(round(2.5), round(3.5))` trong Python 3 là gì?",
+      "code_snippet": "print(round(2.5), round(3.5))",
+      "options": [
+        "2 4",
+        "2 3",
+        "3 4",
+        "3 3"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "Python 3 áp dụng Banker's Rounding (làm tròn về số chẵn gần nhất khi đúng ở giữa `.5`). Vì vậy `round(2.5)` cho `2` và `round(3.5)` cho `4`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-01-03-02",
+      "subject": "python",
+      "chapter": "Chương 1: Cơ bản & I/O nhanh trên CodePTIT",
+      "difficulty": "medium",
+      "prompt_md": "Đề bài yêu cầu in điểm trung bình `x = 8.5` với đúng 2 chữ số sau dấu thập phân (`8.50`). Cách nào cho kết quả đúng?",
+      "code_snippet": "x = 8.5",
+      "options": [
+        "`print(round(x, 2))`",
+        "`print(f'{x:.2f}')`",
+        "`print(f'{x:02d}')`",
+        "`print(int(x * 100) / 100)`"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "`round(8.5, 2)` và `int(x * 100) / 100` đều ra float `8.5` khi in không có số `0` ở cuối. `:02d` chỉ dùng cho số nguyên và sẽ báo lỗi `ValueError` với float. Chỉ `f'{x:.2f}'` luôn giữ đủ 2 chữ số thập phân (`8.50`).",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-01-03-03",
+      "subject": "python",
+      "chapter": "Chương 1: Cơ bản & I/O nhanh trên CodePTIT",
+      "difficulty": "easy",
+      "prompt_md": "Với quy tắc làm tròn liên tiếp từng hàng từ phải sang trái (bài `PY01003`: chữ số $\\ge 5$ làm tròn lên), số `445` sau khi làm tròn sẽ thành bao nhiêu?",
+      "code_snippet": null,
+      "options": [
+        "400",
+        "450",
+        "500",
+        "440"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "Bước 1 (hàng đơn vị `5 >= 5`): `445` làm tròn thành `450`. Bước 2 (hàng chục `5 >= 5`): `450` làm tròn tiếp thành `500`. Đây là lý do phải duyệt từ phải sang trái và cộng nhớ ngay lập tức.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-01-03-04",
+      "subject": "python",
+      "chapter": "Chương 1: Cơ bản & I/O nhanh trên CodePTIT",
+      "difficulty": "medium",
+      "prompt_md": "Biểu thức f-string nào tạo ra chuỗi mã thí sinh `'TS07'` từ biến số nguyên `i = 7`?",
+      "code_snippet": "i = 7",
+      "options": [
+        "`f'TS{i:02s}'`",
+        "`f'TS{i:.2f}'`",
+        "`f'TS{i:2d}'`",
+        "`f'TS{i:02d}'`"
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "Định dạng `:02d` in số nguyên với độ rộng tối thiểu 2 ký tự và đệm số `0` bên trái (`TS07`). `:2d` sẽ đệm dấu cách (`TS 7`), còn `:.2f` và `:02s` sai kiểu.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-02-01-01",
+      "subject": "python",
+      "chapter": "Chương 2: Biến, Kiểu dữ liệu & Số học lớn",
+      "difficulty": "easy",
+      "prompt_md": "Kết quả của hai biểu thức `-7 // 3` và `-7 % 3` trong Python 3 lần lượt là bao nhiêu?",
+      "code_snippet": "print(-7 // 3, -7 % 3)",
+      "options": [
+        "-3 2",
+        "-2 -1",
+        "-2 2",
+        "-3 -1"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "Python thực hiện floor division (làm tròn xuống $-\\infty$): $-7 / 3 \\approx -2.333 \\Rightarrow -7 // 3 = -3$. Khi đó $-7 = (-3)\\times 3 + 2$, nên `-7 % 3 == 2`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-02-01-02",
+      "subject": "python",
+      "chapter": "Chương 2: Biến, Kiểu dữ liệu & Số học lớn",
+      "difficulty": "medium",
+      "prompt_md": "Tại sao không nên viết `int((10**20 + 6) / 2)` trong Python?",
+      "code_snippet": "n = 10**20 + 6\nprint(int(n / 2))\nprint(n // 2)",
+      "options": [
+        "Vì Python cấm dùng `/` trên số lớn hơn $10^{18}$.",
+        "Vì toán tử `/` chuyển số sang `float` 64-bit (chỉ chính xác ~15-17 chữ số thập phân), làm mất các chữ số cuối.",
+        "Vì `int()` luôn làm tròn lên.",
+        "Vì `n / 2` chậm hơn `n // 2` theo cấp số nhân."
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "Toán tử `/` luôn ép sang `float` IEEE 754 (53 bit mantissa $\\approx 15.9$ chữ số thập phân), làm sai lệch kết quả với số nguyên lớn. Toán tử `//` giữ nguyên tính toán trên `int` chính xác tuyệt đối.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-02-01-03",
+      "subject": "python",
+      "chapter": "Chương 2: Biến, Kiểu dữ liệu & Số học lớn",
+      "difficulty": "easy",
+      "prompt_md": "Hàm nào trong thư viện chuẩn `math` tính $\\lfloor \\sqrt{n} \\rfloor$ chính xác tuyệt đối ngay cả khi $n = 10^{30} - 1$?",
+      "code_snippet": null,
+      "options": [
+        "`int(math.sqrt(n))`",
+        "`int(n ** 0.5)`",
+        "`math.isqrt(n)`",
+        "`math.floor(math.pow(n, 0.5))`"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "`math.sqrt(n)`, `n ** 0.5`, và `math.pow` đều chuyển sang `float` nên bị sai số với $n > 2^{53}$. `math.isqrt(n)` (có từ Python 3.8) tính căn nguyên hoàn toàn bằng số nguyên nên chính xác 100%.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-02-01-04",
+      "subject": "python",
+      "chapter": "Chương 2: Biến, Kiểu dữ liệu & Số học lớn",
+      "difficulty": "medium",
+      "prompt_md": "Trong Python 3.11+, khi đọc một số nguyên có 10.000 chữ số bằng `int(input())`, điều gì xảy ra nếu không cấu hình gì thêm?",
+      "code_snippet": null,
+      "options": [
+        "Tràn số thành số âm giống `int` trong C++.",
+        "Tự động cắt bỏ các chữ số vượt quá 4300.",
+        "Chạy bình thường không có giới hạn nào.",
+        "Phát sinh `ValueError` do vượt giới hạn mặc định 4300 chữ số khi chuyển `str <-> int`."
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "Từ Python 3.11 (CVE-2020-10735), giới hạn mặc định chuyển đổi chuỗi-số nguyên là 4300 chữ số. Nếu gặp bài số cực lớn, cần gọi `sys.set_int_max_str_digits(0)` hoặc xử lý dưới dạng chuỗi.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-02-02-01",
+      "subject": "python",
+      "chapter": "Chương 2: Biến, Kiểu dữ liệu & Số học lớn",
+      "difficulty": "easy",
+      "prompt_md": "Cách khởi tạo `Decimal` nào đảm bảo biểu diễn chính xác tuyệt đối giá trị thập phân `0.1`?",
+      "code_snippet": "from decimal import Decimal",
+      "options": [
+        "`Decimal('0.1')`",
+        "`Decimal(0.1)`",
+        "`Decimal(float('0.1'))`",
+        "`Decimal(1 / 10)`"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "`0.1`, `float('0.1')`, và `1 / 10` đều đi qua biểu diễn nhị phân `float` trước khi truyền vào `Decimal`, nên mang theo sai số nhị phân. Chỉ truyền chuỗi `'0.1'` (hoặc `Decimal(1) / Decimal(10)`) mới giữ đúng giá trị thập phân chính xác.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-02-02-02",
+      "subject": "python",
+      "chapter": "Chương 2: Biến, Kiểu dữ liệu & Số học lớn",
+      "difficulty": "easy",
+      "prompt_md": "Để so sánh chính xác hai phân số dương $\\frac{a}{b}$ và $\\frac{c}{d}$ với $a, b, c, d$ có thể lên tới $10^{18}$, cách nào an toàn và nhanh nhất trong Python?",
+      "code_snippet": null,
+      "options": [
+        "`a / b < c / d`",
+        "`a * d < c * b`",
+        "`round(a / b, 10) < round(c / d, 10)`",
+        "`float(a) / float(b) < float(c) / float(d)`"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "Vì Python có `int` vô hạn, nhân chéo `a * d < c * b` không bao giờ tràn số và không có bất kỳ sai số dấu phẩy động nào, lại chạy nhanh hơn nhiều so với tạo `Decimal` hay `Fraction`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-02-02-03",
+      "subject": "python",
+      "chapter": "Chương 2: Biến, Kiểu dữ liệu & Số học lớn",
+      "difficulty": "easy",
+      "prompt_md": "Hàm nào sau đây KHÔNG tồn tại trong module `math` chuẩn của Python 3.13?",
+      "code_snippet": null,
+      "options": [
+        "`math.gcd(12, 18, 30)`",
+        "`math.lcm(4, 6, 8)`",
+        "`math.isprime(17)`",
+        "`math.comb(10, 3)`"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "Thư viện `math` chuẩn có `gcd`, `lcm`, `comb`, `perm`, `isqrt`, `hypot`, `factorial`, nhưng KHÔNG có hàm `isprime` (đó là hàm trong thư viện ngoài như `sympy`).",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-02-02-04",
+      "subject": "python",
+      "chapter": "Chương 2: Biến, Kiểu dữ liệu & Số học lớn",
+      "difficulty": "medium",
+      "prompt_md": "Khi tính số năm tối thiểu $k$ bằng `math.ceil(math.log(m / n) / math.log(1 + x / 100))`, rủi ro nào có thể xảy ra ở test biên?",
+      "code_snippet": null,
+      "options": [
+        "`math.log` trả về số phức khi `m > n`.",
+        "`math.log` không nhận số `float`.",
+        "`math.ceil` làm tròn về số chẵn gần nhất.",
+        "Sai số dấu phẩy động có thể biến một nghiệm nguyên đúng $k = 5$ thành $5.000000000000001$, khiến `math.ceil` làm tròn vọt lên `6`."
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "Ví dụ kinh điển: `math.log(1000) / math.log(10)` trong `float` có thể ra `2.9999999999999996` hoặc `3.0000000000000004`, dẫn đến `math.ceil` sai lệch 1 đơn vị. Luôn kiểm chứng lại kết quả biên hoặc dùng `Decimal`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-02-03-01",
+      "subject": "python",
+      "chapter": "Chương 2: Biến, Kiểu dữ liệu & Số học lớn",
+      "difficulty": "easy",
+      "prompt_md": "Cách tính $3^{10^{18}} \\bmod (10^9 + 7)$ nào dưới đây chạy nhanh nhất và không bị TLE/MLE?",
+      "code_snippet": "MOD = 10**9 + 7",
+      "options": [
+        "`pow(3, 10**18, MOD)`",
+        "`math.pow(3, 10**18) % MOD`",
+        "`(3 ** (10**18)) % MOD`",
+        "`int(3 ** 1e18) % MOD`"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "Hàm dựng sẵn `pow(3, 10**18, MOD)` dùng lũy thừa nhị phân $O(\\log b)$ với số trung gian luôn nhỏ hơn `MOD`. Các cách còn lại hoặc cố tạo số có hàng tỉ tỉ chữ số (MLE/TLE) hoặc tràn `float` (`OverflowError`).",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-02-03-02",
+      "subject": "python",
+      "chapter": "Chương 2: Biến, Kiểu dữ liệu & Số học lớn",
+      "difficulty": "medium",
+      "prompt_md": "Trong Python 3.8+, lời gọi `pow(a, -1, m)` thực hiện phép toán gì?",
+      "code_snippet": "print(pow(3, -1, 11))",
+      "options": [
+        "Tính số thực $1 / a$ rồi lấy phần dư cho $m$.",
+        "Tính nghịch đảo modulo $a^{-1} \\bmod m$ (trả về `4` vì $3 \\times 4 = 12 \\equiv 1 \\pmod{11}$).",
+        "Luôn phát sinh `TypeError` vì số mũ phải không âm.",
+        "Tính $a^{m-1} \\bmod m$ kể cả khi $m$ là hợp số."
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "Từ Python 3.8, `pow(a, -1, m)` tính nghịch đảo modulo bằng thuật toán Euclid mở rộng, hoạt động với mọi $m$ (kể cả hợp số) miễn $\\gcd(a, m) = 1$. Ở đây $3 \\times 4 \\equiv 1 \\pmod{11}$ nên kết quả là `4`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-02-03-03",
+      "subject": "python",
+      "chapter": "Chương 2: Biến, Kiểu dữ liệu & Số học lớn",
+      "difficulty": "medium",
+      "prompt_md": "Đoạn mã sau in ra gì với đầu vào `s = \"123412\"`?",
+      "code_snippet": "s = '123412'\nprint(s[:2] == s[-2:])",
+      "options": [
+        "12",
+        "False",
+        "True",
+        "Lỗi IndexError"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "`s[:2]` lấy 2 ký tự đầu là `'12'`, `s[-2:]` lấy 2 ký tự cuối là `'12'`, so sánh bằng nhau cho kết quả `True`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-02-03-04",
+      "subject": "python",
+      "chapter": "Chương 2: Biến, Kiểu dữ liệu & Số học lớn",
+      "difficulty": "medium",
+      "prompt_md": "Biểu thức `int('1A', 16)` và `bin(10)[2:]` trả về lần lượt giá trị nào?",
+      "code_snippet": "print(int('1A', 16), bin(10)[2:])",
+      "options": [
+        "`16` và `'1010'`",
+        "`26` và `'0b1010'`",
+        "`27` và `'1010'`",
+        "`26` và `'1010'`"
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "Trong hệ 16, `1A` $= 1 \\times 16 + 10 = 26$. `bin(10)` trả về `'0b1010'`, cắt từ vị trí `[2:]` bỏ tiền tố `'0b'` thu được `'1010'`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-03-01-01",
+      "subject": "python",
+      "chapter": "Chương 3: Cấu trúc điều kiện & Vòng lặp",
+      "difficulty": "easy",
+      "prompt_md": "Khối `else:` gắn với vòng lặp `for` trong Python được thực thi khi nào?",
+      "code_snippet": "for x in [2, 4, 6]:\n    if x % 2 == 1:\n        break\nelse:\n    print('ALL EVEN')",
+      "options": [
+        "Khi vòng lặp kết thúc bình thường mà KHÔNG bị thoát bởi lệnh `break`.",
+        "Chỉ khi vòng lặp không chạy lần nào (iterable rỗng).",
+        "Khi vòng lặp bị thoát bởi lệnh `break`.",
+        "Luôn luôn thực thi sau vòng lặp bất kể có `break` hay không."
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "Trong Python, mệnh đề `else` của `for`/`while` chạy khi vòng lặp hoàn tất tự nhiên mà không gặp `break`. Trong đoạn mã trên, không có số lẻ nên không `break`, kết quả in ra `'ALL EVEN'`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-03-01-02",
+      "subject": "python",
+      "chapter": "Chương 3: Cấu trúc điều kiện & Vòng lặp",
+      "difficulty": "easy",
+      "prompt_md": "Cho $a = 10, K = 6$. Bội số nhỏ nhất của $K$ lớn hơn hẳn $a$ được tính bằng công thức nào sau đây?",
+      "code_snippet": null,
+      "options": [
+        "`(a // K) * K`",
+        "`(a // K + 1) * K`",
+        "`a + (a % K)`",
+        "`(a + K) // K`"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "Với $a = 10, K = 6$: `a // K` là $1$, nên `(a // K + 1) * K = 2 * 6 = 12`, là bội nhỏ nhất của $6$ lớn hơn hẳn $10$. Công thức này cũng đúng ngay cả khi $a$ đã chia hết cho $K$ (ví dụ $a = 12 \\Rightarrow 18$).",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-03-01-03",
+      "subject": "python",
+      "chapter": "Chương 3: Cấu trúc điều kiện & Vòng lặp",
+      "difficulty": "easy",
+      "prompt_md": "Khi đếm số ước của $N = 36$ bằng vòng lặp `d` từ `1` đến `math.isqrt(N)`, nếu viết `cnt += 2` mỗi khi `N % d == 0` mà không kiểm tra gì thêm, kết quả sai như thế nào?",
+      "code_snippet": null,
+      "options": [
+        "Thiếu 1 ước (ra 8 thay vì 9).",
+        "Đúng hoàn toàn (ra 9).",
+        "Đếm thừa 1 ước (ra 10 thay vì 9) vì ước $d = 6$ trùng với $N // d = 6$.",
+        "Bị lỗi chia cho 0."
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "36 là số chính phương có 9 ước: `{1, 2, 3, 4, 6, 9, 12, 18, 36}`. Khi `d = 6`, cặp `(d, N // d)` là `(6, 6)` trùng nhau nên chỉ được cộng `1` chứ không phải `2`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-03-01-04",
+      "subject": "python",
+      "chapter": "Chương 3: Cấu trúc điều kiện & Vòng lặp",
+      "difficulty": "hard",
+      "prompt_md": "Đoạn mã sau in ra giá trị gì?",
+      "code_snippet": "import math\nn = 123\nrev_n = int(str(n)[::-1])\nprint(math.gcd(n, rev_n))",
+      "options": [
+        "1",
+        "123",
+        "9",
+        "3"
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "`rev_n = 321`. Cả `123` và `321` đều có tổng chữ số bằng `6` nên chia hết cho `3`: $123 = 3 \\times 41$, $321 = 3 \\times 107$ (41 và 107 nguyên tố khác nhau). Vậy `gcd(123, 321) == 3`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-03-02-01",
+      "subject": "python",
+      "chapter": "Chương 3: Cấu trúc điều kiện & Vòng lặp",
+      "difficulty": "easy",
+      "prompt_md": "Trong Sàng Eratosthenes, tại sao khi gặp số nguyên tố $p$, ta có thể bắt đầu đánh dấu các bội từ $p^2$ thay vì $2p$?",
+      "code_snippet": "for p in range(2, math.isqrt(limit) + 1):\n    if sieve[p]:\n        sieve[p*p : limit+1 : p] = ...",
+      "options": [
+        "Vì mọi bội $k \\cdot p$ với $2 \\le k < p$ đều đã có ước nguyên tố $\\le k < p$ và đã bị đánh dấu ở các bước trước.",
+        "Vì mọi bội nhỏ hơn $p^2$ đều là số nguyên tố.",
+        "Vì Python không hỗ trợ slice từ `2*p`.",
+        "Vì $p^2$ luôn là số lẻ."
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "Nếu $2 \\le k < p$, thì $k$ có ít nhất một ước nguyên tố $q \\le k < p$, do đó $k \\cdot p$ đã bị loại bỏ khi sàng tới $q$. Bắt đầu từ $p^2$ giúp loại bỏ các phép đánh dấu trùng lặp.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-03-02-02",
+      "subject": "python",
+      "chapter": "Chương 3: Cấu trúc điều kiện & Vòng lặp",
+      "difficulty": "medium",
+      "prompt_md": "Khi phân tích $N = 26$ bằng vòng lặp `while d * d <= n`, nếu lập trình viên quên đoạn `if n > 1:` sau vòng lặp thì kết quả bị thiếu thừa số nào?",
+      "code_snippet": "n = 26\nd = 2\nfactors = []\nwhile d * d <= n:\n    while n % d == 0:\n        factors.append(d)\n        n //= d\n    d += 1\n# Quên if n > 1: factors.append(n)",
+      "options": [
+        "Thiếu `2`",
+        "Thiếu `13`",
+        "Không thiếu gì",
+        "Thiếu cả `2` và `13`"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "Tại `d = 2`, chia hết cho 2 nên `n` giảm còn `13`. Sang `d = 3`, $3^2 = 9 \\le 13$ không chia hết; sang `d = 4`, $4^2 = 16 > 13$ vòng lặp dừng. Phần còn lại `n = 13` chính là thừa số nguyên tố bị sót.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-03-02-03",
+      "subject": "python",
+      "chapter": "Chương 3: Cấu trúc điều kiện & Vòng lặp",
+      "difficulty": "easy",
+      "prompt_md": "Độ phức tạp thời gian của Sàng Eratosthenes để tìm tất cả các số nguyên tố không vượt quá $N$ là bao nhiêu?",
+      "code_snippet": null,
+      "options": [
+        "$O(N)$",
+        "$O(N \\sqrt{N})$",
+        "$O(N \\log \\log N)$",
+        "$O(N^2)$"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "Tổng số phép đánh dấu xấp xỉ $\\sum_{p \\le N} \\frac{N}{p} = N \\sum_{p \\le N} \\frac{1}{p} \\approx N \\log \\log N$ theo định lý Mertens.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-03-02-04",
+      "subject": "python",
+      "chapter": "Chương 3: Cấu trúc điều kiện & Vòng lặp",
+      "difficulty": "hard",
+      "prompt_md": "Biểu thức `all(a <= b for a, b in zip(s, s[1:]))` trả về `True` cho chuỗi nào sau đây?",
+      "code_snippet": "def check(s):\n    return all(a <= b for a, b in zip(s, s[1:]))",
+      "options": [
+        "'12354'",
+        "'1204'",
+        "'9876'",
+        "'112359'"
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "`zip(s, s[1:])` ghép từng cặp ký tự liền kề `(s[i], s[i+1])`. Chuỗi `'112359'` thỏa mãn mọi cặp ký tự đứng trước nhỏ hơn hoặc bằng ký tự đứng sau (số không giảm).",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-03-03-01",
+      "subject": "python",
+      "chapter": "Chương 3: Cấu trúc điều kiện & Vòng lặp",
+      "difficulty": "easy",
+      "prompt_md": "Đoạn mã tính Fibonacci dưới đây có lỗi sai logic gì?",
+      "code_snippet": "a, b = 0, 1\nfor _ in range(5):\n    a = b\n    b = a + b\nprint(a)",
+      "options": [
+        "Do ghi đè `a = b` trước, dòng `b = a + b` trở thành `b = 2 * b`, nên sinh ra lũy thừa của 2 thay vì Fibonacci.",
+        "In ra `5` (đúng số Fibonacci thứ 5).",
+        "Phát sinh `NameError`.",
+        "Bị vòng lặp vô hạn."
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "Khi viết tách 2 dòng, sau `a = b`, `a` đã bằng `b`, nên `b = a + b` thành nhân đôi `b` (`1, 2, 4, 8, 16, 32`). Phải viết đồng thời `a, b = b, a + b`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-03-03-02",
+      "subject": "python",
+      "chapter": "Chương 3: Cấu trúc điều kiện & Vòng lặp",
+      "difficulty": "medium",
+      "prompt_md": "Đoạn mã giải mã RLE sau trả về kết quả gì?",
+      "code_snippet": "s = 'P2T1I1T2'\nprint(''.join(s[i] * int(s[i+1]) for i in range(0, len(s), 2)))",
+      "options": [
+        "PPTTIT",
+        "PPTITT",
+        "P2T1I1T2",
+        "PTIT"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "Các cặp `(ký tự, số lần)` lần lượt là `('P', 2) -> 'PP'`, `('T', 1) -> 'T'`, `('I', 1) -> 'I'`, `('T', 2) -> 'TT'`. Nối lại được `'PPTITT'`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-03-03-03",
+      "subject": "python",
+      "chapter": "Chương 3: Cấu trúc điều kiện & Vòng lặp",
+      "difficulty": "easy",
+      "prompt_md": "Với hàm `check_py01024` (tổng chữ số chia hết cho 10 và hai chữ số liền kề lệch nhau đúng 2), số nào sau đây cho kết quả `YES`?",
+      "code_snippet": null,
+      "options": [
+        "1351",
+        "24680",
+        "4646",
+        "24642"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "Số `4646` có tổng chữ số $4+6+4+6 = 20 \\equiv 0 \\pmod{10}$ và các hiệu liên tiếp $|4-6|=2, |6-4|=2, |4-6|=2$. Các số khác: `1351` có $|5-1|=4$, `24680` có $|8-0|=8$, `24642` có tổng $=18$.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-03-03-04",
+      "subject": "python",
+      "chapter": "Chương 3: Cấu trúc điều kiện & Vòng lặp",
+      "difficulty": "medium",
+      "prompt_md": "Trong Python, muốn kiểm tra nhanh $T = 10^5$ truy vấn xem một số $N \\le 10^{18}$ có thuộc dãy Fibonacci hay không, cách nào tối ưu nhất?",
+      "code_snippet": null,
+      "options": [
+        "Mỗi truy vấn gọi lại hàm đệ quy `fib(k)`.",
+        "Tạo mảng kích thước $10^{18}$ đánh dấu True/False.",
+        "Tính căn bậc hai `math.sqrt(5*n*n + 4)` trực tiếp bằng `float`.",
+        "Tiền xử lý 93 số Fibonacci đầu tiên (vượt $10^{18}$) lưu vào một `set`, rồi kiểm tra `n in fib_set` trong $O(1)$."
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "Chỉ cần 93 phần tử là dãy Fibonacci đã vượt $10^{18}$ ($F_{93} > 1.2 \\times 10^{19}$). Đưa 93 số này vào `set` tốn bộ nhớ không đáng kể và tra cứu mỗi test trong $O(1)$ không có sai số float.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-04-01-01",
+      "subject": "python",
+      "chapter": "Chương 4: Xâu ký tự, Slicing & Regex",
+      "difficulty": "medium",
+      "prompt_md": "Kết quả khi chạy đoạn mã sau là gì?",
+      "code_snippet": "s = 'python'\ns[0] = 'P'\nprint(s)",
+      "options": [
+        "Phát sinh `TypeError: 'str' object does not support item assignment`",
+        "'Ppython'",
+        "'Python'",
+        "Phát sinh `IndexError`"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "Kiểu `str` trong Python là bất biến (immutable), không thể gán lại từng ký tự bằng `s[0] = ...`. Muốn tạo chuỗi mới phải viết `'P' + s[1:]` hoặc `s.capitalize()`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-04-01-02",
+      "subject": "python",
+      "chapter": "Chương 4: Xâu ký tự, Slicing & Regex",
+      "difficulty": "medium",
+      "prompt_md": "Biểu thức `'ABCDEFG'[1:6:2]` trả về chuỗi nào?",
+      "code_snippet": "print('ABCDEFG'[1:6:2])",
+      "options": [
+        "'ACE'",
+        "'BDF'",
+        "'BDFG'",
+        "'BCE'"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "Lấy từ chỉ số `1` (`'B'`), nhảy bước `2`, dừng trước chỉ số `6`: các chỉ số được chọn là `1` (`'B'`), `3` (`'D'`), `5` (`'F'`) $\\to$ `'BDF'`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-04-01-03",
+      "subject": "python",
+      "chapter": "Chương 4: Xâu ký tự, Slicing & Regex",
+      "difficulty": "medium",
+      "prompt_md": "Đoạn mã `while s: process(s[0]); s = s[1:]` có độ phức tạp thời gian là bao nhiêu đối với chuỗi `s` độ dài $N$ (giả sử `process` mất $O(1)$)?",
+      "code_snippet": null,
+      "options": [
+        "$O(1)$",
+        "$O(N)$",
+        "$O(N^2)$",
+        "$O(N \\log N)$"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "Mỗi bước `s = s[1:]` tạo một bản sao chuỗi mới có độ dài $N-1, N-2, \\dots, 1$. Tổng số ký tự sao chép là $\\frac{N(N-1)}{2} = O(N^2)$.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-04-01-04",
+      "subject": "python",
+      "chapter": "Chương 4: Xâu ký tự, Slicing & Regex",
+      "difficulty": "hard",
+      "prompt_md": "Với điều kiện kiểm tra số đẹp `PY01039`: `len(set(s)) == 2 and len(set(s[::2])) == 1 and len(set(s[1::2])) == 1`, chuỗi nào trả về `True`?",
+      "code_snippet": null,
+      "options": [
+        "'2222'",
+        "'123123'",
+        "'2552'",
+        "'25252'"
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "`'25252'` có `set(s) == {'2', '5'}` (kích thước 2), vị trí chẵn `s[::2] == '222'` (1 loại ký tự), vị trí lẻ `s[1::2] == '55'` (1 loại ký tự). `'2222'` chỉ có 1 loại ký tự; `'2552'` có vị trí chẵn `'25'`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-04-02-01",
+      "subject": "python",
+      "chapter": "Chương 4: Xâu ký tự, Slicing & Regex",
+      "difficulty": "medium",
+      "prompt_md": "Kết quả của `' '.join(w.capitalize() for w in '  pTiT   hA  nOi  '.split())` là gì?",
+      "code_snippet": "s = '  pTiT   hA  nOi  '\nprint(' '.join(w.capitalize() for w in s.split()))",
+      "options": [
+        "'Ptit Ha Noi'",
+        "'PTIT HA NOI'",
+        "'  Ptit   Ha  Noi  '",
+        "'ptit ha noi'"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "`s.split()` loại bỏ toàn bộ khoảng trắng thừa và tách thành `['pTiT', 'hA', 'nOi']`. `w.capitalize()` viết hoa ký tự đầu và viết thường các ký tự sau, rồi `' '.join(...)` ghép lại thành `'Ptit Ha Noi'`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-04-02-02",
+      "subject": "python",
+      "chapter": "Chương 4: Xâu ký tự, Slicing & Regex",
+      "difficulty": "medium",
+      "prompt_md": "Trong bài `PY01051` (kiểm tra tổng chữ số của $N$ có phải số thuận nghịch hay không), với $N = 123$, đáp án đúng trên CodePTIT là gì?",
+      "code_snippet": null,
+      "options": [
+        "`YES` vì tổng bằng 6 và `'6' == '6'[::-1]`.",
+        "`NO` vì theo quy ước bài toán, số thuận nghịch phải có ít nhất 2 chữ số.",
+        "`YES` vì 123 có 3 chữ số.",
+        "`NO` vì 6 không phải số nguyên tố."
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "Tổng chữ số của 123 là `6` (chỉ có 1 chữ số). Quy ước của đề bài `PY01051` là số có 1 chữ số không được tính là số thuận nghịch, nên phải in `NO`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-04-02-03",
+      "subject": "python",
+      "chapter": "Chương 4: Xâu ký tự, Slicing & Regex",
+      "difficulty": "medium",
+      "prompt_md": "Đoạn mã `chr((ord('Y') - ord('A') + 3) % 26 + ord('A'))` trả về ký tự nào?",
+      "code_snippet": "print(chr((ord('Y') - ord('A') + 3) % 26 + ord('A')))",
+      "options": [
+        "'A'",
+        "'C'",
+        "'B'",
+        "'Z'"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "`ord('Y') - ord('A') = 24`. `(24 + 3) % 26 = 1`, cộng lại `ord('A')` cho mã của `'B'`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-04-02-04",
+      "subject": "python",
+      "chapter": "Chương 4: Xâu ký tự, Slicing & Regex",
+      "difficulty": "hard",
+      "prompt_md": "Trong hàm kiểm tra số tăng giảm `PY01041`, chuỗi nào dưới đây trả về `NO`?",
+      "code_snippet": null,
+      "options": [
+        "'13542'",
+        "'19870'",
+        "'251'",
+        "'12345'"
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "Số tăng giảm phải có ít nhất 1 bước tăng chặt ở đầu và 1 bước giảm chặt ở sau (đỉnh không nằm ở đầu hay cuối). `'12345'` chỉ tăng mà không giảm nên trả về `NO`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-04-03-01",
+      "subject": "python",
+      "chapter": "Chương 4: Xâu ký tự, Slicing & Regex",
+      "difficulty": "medium",
+      "prompt_md": "Kết quả của `re.findall(r'\\d+', 'PY01061-test2025v3')` là gì?",
+      "code_snippet": "import re\nprint(re.findall(r'\\d+', 'PY01061-test2025v3'))",
+      "options": [
+        "`['01061', '2025', '3']`",
+        "`['0', '1', '0', '6', '1', '2', '0', '2', '5', '3']`",
+        "`[1061, 2025, 3]`",
+        "`['PY01061', 'test2025', 'v3']`"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "`\\d+` khớp từng cụm một hoặc nhiều chữ số liên tiếp và `re.findall` luôn trả về danh sách các chuỗi (`str`), nên giữ nguyên chữ số `'0'` đầu: `['01061', '2025', '3']`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-04-03-02",
+      "subject": "python",
+      "chapter": "Chương 4: Xâu ký tự, Slicing & Regex",
+      "difficulty": "medium",
+      "prompt_md": "Sự khác nhau giữa `re.match(pat, s)` và `re.fullmatch(pat, s)` là gì?",
+      "code_snippet": "import re\nprint(bool(re.match(r'\\d+', '123abc')))\nprint(bool(re.fullmatch(r'\\d+', '123abc')))",
+      "options": [
+        "Cả hai đều trả về `True`.",
+        "`re.match` khớp ở đầu chuỗi (trả về `True`), còn `re.fullmatch` yêu cầu toàn bộ chuỗi khớp mẫu (trả về `False`).",
+        "`re.match` tìm ở mọi vị trí trong chuỗi, còn `re.fullmatch` chỉ tìm ở đầu.",
+        "Cả hai đều trả về `False`."
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "`re.match(r'\\d+', '123abc')` khớp phần đầu `'123'` nên trả về Match object (`True`). `re.fullmatch` yêu cầu cả chuỗi `'123abc'` chỉ gồm chữ số nên trả về `None` (`False`).",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-04-03-03",
+      "subject": "python",
+      "chapter": "Chương 4: Xâu ký tự, Slicing & Regex",
+      "difficulty": "medium",
+      "prompt_md": "Với bài xâu thăng bằng `PY01066`, xâu nào sau đây là xâu thăng bằng?",
+      "code_snippet": null,
+      "options": [
+        "'bcxz'",
+        "'abdf'",
+        "'acxz'",
+        "'abcdg'"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "Với `'acxz'`, các hiệu mã ASCII liên tiếp là `|a-c|=2, |c-x|=21, |x-z|=2`. Dãy hiệu `[2, 21, 2]` đối xứng nên khớp hoàn toàn với xâu đảo `'zxca'`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-04-03-04",
+      "subject": "python",
+      "chapter": "Chương 4: Xâu ký tự, Slicing & Regex",
+      "difficulty": "hard",
+      "prompt_md": "Tại sao khi viết regex trong Python ta nên dùng raw string `r'\\d+'` thay vì `'\\d+'`?",
+      "code_snippet": null,
+      "options": [
+        "Để tự động bỏ qua chữ hoa/chữ thường.",
+        "Vì raw string chạy nhanh gấp 10 lần chuỗi thường.",
+        "Vì module `re` sẽ báo `TypeError` nếu không dùng `r'...'`.",
+        "Để Python không diễn giải dấu gạch chéo ngược `\\` như escape sequence của chuỗi (như `\\b`, `\\n`, `\\t`) trước khi truyền cho bộ máy regex."
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "Trong chuỗi thường, `'\\b'` bị biến thành ký tự Backspace (ASCII 8) thay vì ranh giới từ word-boundary của regex. Raw string `r'\\b'` giữ nguyên hai ký tự `\\` và `b` cho bộ máy regex.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-05-01-01",
+      "subject": "python",
+      "chapter": "Chương 5: List, Tuple, Set & Dict",
+      "difficulty": "medium",
+      "prompt_md": "Đoạn mã sau in ra gì?",
+      "code_snippet": "a = [3, 1, 2]\nb = a.sort()\nprint(b)",
+      "options": [
+        "None",
+        "[1, 2, 3]",
+        "[3, 1, 2]",
+        "Lỗi TypeError"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "Phương thức `list.sort()` sắp xếp danh sách tại chỗ (in-place) và luôn trả về `None`. Nếu muốn lấy danh sách mới đã sắp xếp, phải dùng `sorted(a)`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-05-01-02",
+      "subject": "python",
+      "chapter": "Chương 5: List, Tuple, Set & Dict",
+      "difficulty": "hard",
+      "prompt_md": "Thao tác nào trên một `list` kích thước $N$ có độ phức tạp thời gian là $O(N)$ thay vì $O(1)$? (Chọn tất cả đáp án đúng)",
+      "code_snippet": null,
+      "options": [
+        "`a.append(x)`",
+        "`a.pop(0)`",
+        "`x in a`",
+        "`a[i]`"
+      ],
+      "correct_answers": [
+        1,
+        2
+      ],
+      "explanation_md": "`a.pop(0)` phải dịch toàn bộ $N - 1$ phần tử còn lại sang trái ($O(N)$), và `x in a` phải duyệt tuyến tính ($O(N)$). Trong khi đó `a.append(x)` và `a[i]` là $O(1)$.",
+      "multi_select": true
+    },
+    {
+      "question_code": "PY-CK-05-01-03",
+      "subject": "python",
+      "chapter": "Chương 5: List, Tuple, Set & Dict",
+      "difficulty": "medium",
+      "prompt_md": "Biểu thức nào tạo ra một `tuple` gồm đúng 1 phần tử là số nguyên `42`?",
+      "code_snippet": null,
+      "options": [
+        "`(42)`",
+        "`(42,)`",
+        "`[42]`",
+        "`tuple(42)`"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "`(42)` chỉ là dấu ngoặc nhóm số học (kiểu `int`). `tuple(42)` báo `TypeError` vì `int` không iterable. Dấu phẩy sau phần tử `(42,)` mới định nghĩa tuple 1 phần tử.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-05-01-04",
+      "subject": "python",
+      "chapter": "Chương 5: List, Tuple, Set & Dict",
+      "difficulty": "hard",
+      "prompt_md": "Trong bài `PY02006` (cho hai dãy $A, B$ cùng độ dài $N$, hỏi có tồn tại cách hoán vị sao cho $A_i \\le B_i$ với mọi $i$), chiến lược đúng là gì?",
+      "code_snippet": null,
+      "options": [
+        "Chỉ cần kiểm tra `sum(A) <= sum(B)`.",
+        "Kiểm tra `max(A) <= max(B)`.",
+        "Sắp xếp cả $A$ và $B$ tăng dần, rồi kiểm tra `all(x <= y for x, y in zip(A, B))`.",
+        "Sắp xếp $A$ tăng dần, $B$ giảm dần rồi so sánh từng cặp."
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "Theo lập luận tham lam (exchange argument), ghép phần tử nhỏ nhất của $A$ với phần tử nhỏ nhất của $B$, lớn thứ nhì với lớn thứ nhì... luôn là cách ghép tối ưu nhất để thỏa mãn $A_i \\le B_i$ cho mọi $i$.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-05-02-01",
+      "subject": "python",
+      "chapter": "Chương 5: List, Tuple, Set & Dict",
+      "difficulty": "medium",
+      "prompt_md": "Trong Python 3.13, lệnh `x = {}` tạo ra đối tượng thuộc kiểu dữ liệu nào?",
+      "code_snippet": "x = {}\nprint(type(x).__name__)",
+      "options": [
+        "set",
+        "frozenset",
+        "list",
+        "dict"
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "Cặp ngoặc nhọn rỗng `{}` luôn tạo một `dict` rỗng. Để tạo một `set` rỗng, phải gọi hàm khởi tạo `set()`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-05-02-02",
+      "subject": "python",
+      "chapter": "Chương 5: List, Tuple, Set & Dict",
+      "difficulty": "medium",
+      "prompt_md": "Cho danh sách `arr = [4, 2, 4, 1, 2, 3]`. Cách nào sau đây loại bỏ phần tử trùng lặp nhưng vẫn **giữ nguyên thứ tự xuất hiện đầu tiên** (`[4, 2, 1, 3]`) trong $O(N)$?",
+      "code_snippet": null,
+      "options": [
+        "`list(dict.fromkeys(arr))`",
+        "`sorted(set(arr))`",
+        "`list(set(arr))`",
+        "`arr.sort()`"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "Từ Python 3.7+, `dict` bảo toàn thứ tự chèn khóa. `dict.fromkeys(arr)` thêm từng phần tử làm khóa trong $O(N)$ (bỏ qua khóa đã có), nên `list(dict.fromkeys(arr))` trả về đúng `[4, 2, 1, 3]`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-05-02-03",
+      "subject": "python",
+      "chapter": "Chương 5: List, Tuple, Set & Dict",
+      "difficulty": "medium",
+      "prompt_md": "Đoạn mã sau in ra giá trị nào?",
+      "code_snippet": "from collections import Counter\nc = Counter('codeptit')\nprint(c['t'], c['z'])",
+      "options": [
+        "2 None",
+        "2 0",
+        "Lỗi KeyError ở `c['z']`",
+        "1 0"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "Khác với `dict` thường, `Counter` trả về `0` khi truy cập khóa chưa tồn tại thay vì ném `KeyError`. Ký tự `'t'` xuất hiện 2 lần, `'z'` xuất hiện 0 lần.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-05-02-04",
+      "subject": "python",
+      "chapter": "Chương 5: List, Tuple, Set & Dict",
+      "difficulty": "hard",
+      "prompt_md": "Với hai tập hợp `A = {1, 2, 3}` và `B = {2, 3, 4}`, biểu thức `A ^ B` trả về gì?",
+      "code_snippet": "print({1, 2, 3} ^ {2, 3, 4})",
+      "options": [
+        "`{2, 3}`",
+        "`{1, 2, 3, 4}`",
+        "`{1, 4}`",
+        "`{1}`"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "Toán tử `^` là hiệu đối xứng (symmetric difference): gồm các phần tử thuộc đúng một trong hai tập hợp `A` hoặc `B` (tức `(A - B) | (B - A)`), kết quả là `{1, 4}`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-05-03-01",
+      "subject": "python",
+      "chapter": "Chương 5: List, Tuple, Set & Dict",
+      "difficulty": "medium",
+      "prompt_md": "Kết quả in ra của đoạn mã sau là gì?",
+      "code_snippet": "m = [[0] * 2] * 3\nm[1][0] = 5\nprint(m)",
+      "options": [
+        "`[[0, 0], [5, 0], [0, 0]]`",
+        "`[[5, 5], [5, 5], [5, 5]]`",
+        "`[[0, 0], [0, 5], [0, 0]]`",
+        "`[[5, 0], [5, 0], [5, 0]]`"
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "`[[0] * 2] * 3` tạo danh sách gồm 3 tham chiếu cùng trỏ tới một list `[0, 0]`. Sửa `m[1][0] = 5` sẽ làm cột 0 của cả 3 hàng đều đổi thành `5`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-05-03-02",
+      "subject": "python",
+      "chapter": "Chương 5: List, Tuple, Set & Dict",
+      "difficulty": "medium",
+      "prompt_md": "Muốn sắp xếp danh sách sinh viên `ds` gồm các tuple `(ma_sv, diem)` theo **điểm giảm dần**, nếu điểm bằng nhau thì **mã sinh viên tăng dần**, biểu thức `key` nào đúng?",
+      "code_snippet": "ds = [('B02', 8.5), ('B01', 9.0), ('B03', 8.5)]",
+      "options": [
+        "`key=lambda x: (-x[1], x[0])`",
+        "`key=lambda x: (x[1], x[0])`",
+        "`key=lambda x: (x[1], -x[0])`",
+        "`key=lambda x: (x[0], -x[1])`"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "Đảo dấu `-x[1]` giúp điểm lớn hơn có giá trị khóa nhỏ hơn nên đứng trước (giảm dần). Khi `-x[1]` bằng nhau, Python so tiếp `x[0]` tăng dần theo thứ tự từ điển.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-05-03-03",
+      "subject": "python",
+      "chapter": "Chương 5: List, Tuple, Set & Dict",
+      "difficulty": "medium",
+      "prompt_md": "Cho ma trận `A = [[1, 2, 3], [4, 5, 6]]`. Biểu thức `[list(col) for col in zip(*A)]` trả về kết quả nào?",
+      "code_snippet": "A = [[1, 2, 3], [4, 5, 6]]\nprint([list(col) for col in zip(*A)])",
+      "options": [
+        "`[[4, 5, 6], [1, 2, 3]]`",
+        "`[[1, 4], [2, 5], [3, 6]]`",
+        "`[[3, 2, 1], [6, 5, 4]]`",
+        "`[[1, 2], [3, 4], [5, 6]]`"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "`zip(*A)` giải nén hai hàng thành `zip([1, 2, 3], [4, 5, 6])`, ghép từng cột tương ứng tạo ra ma trận chuyển vị $3 \\times 2$: `[[1, 4], [2, 5], [3, 6]]`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-05-03-04",
+      "subject": "python",
+      "chapter": "Chương 5: List, Tuple, Set & Dict",
+      "difficulty": "hard",
+      "prompt_md": "Trong `arr.sort(key=f)` với mảng `arr` có $N$ phần tử, hàm `f` được Python gọi bao nhiêu lần?",
+      "code_snippet": null,
+      "options": [
+        "Khoảng $N \\log_2 N$ lần.",
+        "$N^2$ lần.",
+        "Đúng $N$ lần (mỗi phần tử một lần trước khi so sánh).",
+        "Không xác định, phụ thuộc thứ tự ban đầu."
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "Python tính trước khóa `f(x)` đúng một lần cho mỗi phần tử (kỹ thuật Decorate-Sort-Undecorate), rồi mới chạy Timsort trên các khóa đó.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-06-01-01",
+      "subject": "python",
+      "chapter": "Chương 6: Hàm, Lambda, Đệ quy & Quay lui",
+      "difficulty": "medium",
+      "prompt_md": "Hàm sau được gọi hai lần liên tiếp. Kết quả in ra là gì?",
+      "code_snippet": "def f(x, lst=[]):\n    lst.append(x)\n    return lst\n\nprint(f(1))\nprint(f(2))",
+      "options": [
+        "`[1]` rồi `[2]`",
+        "Lỗi `TypeError`",
+        "`[1, 2]` rồi `[1, 2]`",
+        "`[1]` rồi `[1, 2]`"
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "Giá trị mặc định `lst=[]` chỉ được tạo một lần duy nhất lúc hàm `f` được định nghĩa và dùng chung cho mọi lần gọi không truyền `lst`. Do đó lần gọi thứ 2 nối tiếp vào danh sách `[1]` thành `[1, 2]`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-06-01-02",
+      "subject": "python",
+      "chapter": "Chương 6: Hàm, Lambda, Đệ quy & Quay lui",
+      "difficulty": "medium",
+      "prompt_md": "Trong `functools.cmp_to_key(cmp)`, nếu muốn phần tử `a` đứng **trước** phần tử `b` trong kết quả sắp xếp, hàm `cmp(a, b)` cần trả về giá trị như thế nào?",
+      "code_snippet": null,
+      "options": [
+        "Một số âm (`< 0`).",
+        "Số `0`.",
+        "`True`.",
+        "Một số dương (`> 0`)."
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "Theo quy ước comparator chuẩn của `cmp_to_key`: trả về `< 0` nghĩa là `a < b` (`a` đứng trước `b`), `0` nghĩa là bằng nhau, `> 0` nghĩa là `a > b` (`a` đứng sau `b`).",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-06-01-03",
+      "subject": "python",
+      "chapter": "Chương 6: Hàm, Lambda, Đệ quy & Quay lui",
+      "difficulty": "medium",
+      "prompt_md": "Trong bài `PY03012` (sắp xếp theo `ac` giảm dần, `submit` tăng dần, `name` tăng dần), biểu thức nào đúng với tuple `(name, ac, submit)`?",
+      "code_snippet": null,
+      "options": [
+        "`key=lambda s: (s[1], -s[2], s[0])`",
+        "`key=lambda s: (-s[1], s[2], s[0])`",
+        "`key=lambda s: (-s[1], -s[2], s[0])`",
+        "`key=lambda s: (s[0], -s[1], s[2])`"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "Khóa ưu tiên 1 là `-s[1]` (`ac` giảm dần), ưu tiên 2 là `s[2]` (`submit` tăng dần), ưu tiên 3 là `s[0]` (`name` tăng dần theo từ điển).",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-06-01-04",
+      "subject": "python",
+      "chapter": "Chương 6: Hàm, Lambda, Đệ quy & Quay lui",
+      "difficulty": "hard",
+      "prompt_md": "Cho mảng số `[10, 2, 10, 5, 2, 8]`. Nếu loại bỏ toàn bộ phần tử bằng `min` và `max` (bài `PY02020`), các phần tử còn lại là gì?",
+      "code_snippet": null,
+      "options": [
+        "`[10, 5, 2, 8]`",
+        "`[2, 5, 8]`",
+        "`[5, 8]`",
+        "`[5, 8, 10]`"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "Giá trị nhỏ nhất là `2` (loại cả hai số `2`) và lớn nhất là `10` (loại cả hai số `10`), chỉ còn lại `[5, 8]`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-06-02-01",
+      "subject": "python",
+      "chapter": "Chương 6: Hàm, Lambda, Đệ quy & Quay lui",
+      "difficulty": "medium",
+      "prompt_md": "Lệnh `len(list(combinations([1, 2, 3, 4, 5], 3)))` trả về bao nhiêu?",
+      "code_snippet": "from itertools import combinations\nprint(len(list(combinations([1, 2, 3, 4, 5], 3))))",
+      "options": [
+        "125",
+        "15",
+        "60",
+        "10"
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "Số tổ hợp chập 3 của 5 phần tử là $C_5^3 = \\frac{5 \\times 4 \\times 3}{3 \\times 2 \\times 1} = 10$.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-06-02-02",
+      "subject": "python",
+      "chapter": "Chương 6: Hàm, Lambda, Đệ quy & Quay lui",
+      "difficulty": "medium",
+      "prompt_md": "Hàm `itertools` nào phù hợp nhất để sinh tất cả các xâu nhị phân độ dài $N$ (gồm ký tự `'0'` và `'1'`)?",
+      "code_snippet": null,
+      "options": [
+        "`product('01', repeat=N)`",
+        "`combinations('01', N)`",
+        "`permutations('01', N)`",
+        "`combinations_with_replacement('01', N)`"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "Xâu nhị phân độ dài $N$ là chỉnh hợp lặp (mỗi vị trí chọn độc lập `'0'` hoặc `'1'`, tổng $2^N$ xâu), tương ứng chính xác với `itertools.product('01', repeat=N)`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-06-02-03",
+      "subject": "python",
+      "chapter": "Chương 6: Hàm, Lambda, Đệ quy & Quay lui",
+      "difficulty": "medium",
+      "prompt_md": "Điều gì xảy ra khi gọi `list(permutations('AAB'))`?",
+      "code_snippet": "from itertools import permutations\nprint(len(list(permutations('AAB'))))",
+      "options": [
+        "Trả về 3 hoán vị phân biệt: `AAB, ABA, BAA`.",
+        "Trả về 6 tuple (có lặp vì `permutations` phân biệt theo chỉ số vị trí, không lọc trùng giá trị).",
+        "Phát sinh `ValueError` vì có ký tự trùng.",
+        "Trả về danh sách rỗng."
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "`itertools.permutations` coi các phần tử ở chỉ số khác nhau là phân biệt, nên với độ dài 3 nó luôn sinh $3! = 6$ tuple.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-06-02-04",
+      "subject": "python",
+      "chapter": "Chương 6: Hàm, Lambda, Đệ quy & Quay lui",
+      "difficulty": "hard",
+      "prompt_md": "Trong ma trận vuông $N \\times N$ (chỉ số từ $0$ đến $N-1$), điều kiện để ô `(i, j)` nằm **phía trên** đường chéo chính (không tính đường chéo chính) là gì?",
+      "code_snippet": null,
+      "options": [
+        "`i + j < n - 1`",
+        "`i > j`",
+        "`i < j`",
+        "`i == j`"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "Đường chéo chính là tập các ô có `i == j`. Phía trên đường chéo chính có chỉ số cột lớn hơn chỉ số hàng: `i < j` (tức `j` chạy từ `i + 1` đến `n - 1`).",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-06-03-01",
+      "subject": "python",
+      "chapter": "Chương 6: Hàm, Lambda, Đệ quy & Quay lui",
+      "difficulty": "medium",
+      "prompt_md": "Trong hàm quay lui `subset_sum_backtrack`, điều gì xảy ra nếu thay `res.append(path.copy())` bằng `res.append(path)`?",
+      "code_snippet": "if cur_sum == target:\n    res.append(path)  # Quên .copy()\n    return",
+      "options": [
+        "Chương trình chạy nhanh hơn và vẫn cho kết quả đúng.",
+        "Chỉ lưu được nghiệm đầu tiên.",
+        "Phát sinh `RecursionError`.",
+        "Mọi phần tử trong `res` sẽ bị rỗng `[]` sau khi quay lui kết thúc vì chúng cùng tham chiếu tới đối tượng `path` bị `pop()` dần về rỗng."
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "`path` là danh sách mutable được dùng chung xuyên suốt cây đệ quy. Khi kết thúc quay lui, mọi lời gọi `path.pop()` đưa `path` về `[]`, nên toàn bộ tham chiếu đã lưu trong `res` đều trở thành `[]`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-06-03-02",
+      "subject": "python",
+      "chapter": "Chương 6: Hàm, Lambda, Đệ quy & Quay lui",
+      "difficulty": "medium",
+      "prompt_md": "Hàm sau sẽ gặp lỗi gì khi gọi `solve([1, 2, 3])`?",
+      "code_snippet": "from functools import lru_cache\n\n@lru_cache(maxsize=None)\ndef solve(arr):\n    return sum(arr)",
+      "options": [
+        "Lỗi `TypeError: unhashable type: 'list'` vì `lru_cache` dùng dict lưu tham số nên mọi đối số phải hashable.",
+        "Lỗi `RecursionError`.",
+        "Chạy bình thường và trả về `6`.",
+        "Lỗi `MemoryError`."
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "`@lru_cache` lưu bảng đệm dưới dạng bảng băm với khóa là tuple các đối số. Vì `list` không hashable, gọi `solve([1, 2, 3])` phát sinh `TypeError`. Phải truyền `tuple` hoặc chỉ số `int`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-06-03-03",
+      "subject": "python",
+      "chapter": "Chương 6: Hàm, Lambda, Đệ quy & Quay lui",
+      "difficulty": "medium",
+      "prompt_md": "Giới hạn độ sâu đệ quy mặc định (`sys.getrecursionlimit()`) trong CPython là bao nhiêu?",
+      "code_snippet": null,
+      "options": [
+        "100",
+        "1000",
+        "10000",
+        "Không giới hạn"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "CPython đặt mặc định `sys.getrecursionlimit() == 1000`. Khi cài DFS hoặc DP đệ quy sâu hơn, cần gọi `sys.setrecursionlimit(...)` hoặc chuyển sang vòng lặp/stack.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-06-03-04",
+      "subject": "python",
+      "chapter": "Chương 6: Hàm, Lambda, Đệ quy & Quay lui",
+      "difficulty": "hard",
+      "prompt_md": "Trong bài tách câu `PY03007`, khi dùng `re.split(r'[.!?]+', 'Hello!  World?  ')`, vì sao cần kiểm tra `if not words: continue`?",
+      "code_snippet": "import re\nprint(re.split(r'[.!?]+', 'Hello!  World?  '))",
+      "options": [
+        "Vì Python không cho phép gọi `.lower()` trên chuỗi có dấu cách.",
+        "Vì `re.split` tự động sắp xếp lại các câu.",
+        "Vì `re.split` trả về thêm một phần tử khoảng trắng/rỗng ở cuối sau dấu `'?'`, nếu không lọc sẽ gây `IndexError` khi gọi `words[0]`.",
+        "Vì dấu `'!'` không được nhận diện trong `[.!?]+`."
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "`re.split(r'[.!?]+', 'Hello!  World?  ')` trả về `['Hello', '  World', '  ']`. Mảnh cuối `'  '` sau `.split()` cho danh sách rỗng `[]`, nếu không bỏ qua sẽ gây `IndexError` hoặc in dòng trắng thừa.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-07-01-01",
+      "subject": "python",
+      "chapter": "Chương 7: Xử lý File & Dữ liệu thực tế",
+      "difficulty": "easy",
+      "prompt_md": "Lợi ích chính của việc dùng `with open('DATA.in', 'r', encoding='utf-8') as f:` so với `f = open(...)` là gì?",
+      "code_snippet": null,
+      "options": [
+        "Đọc tệp nhanh gấp 10 lần.",
+        "Cho phép đọc tệp nhị phân bằng chế độ `'r'`.",
+        "Tự động tạo tệp nếu tệp chưa tồn tại ở chế độ `'r'`.",
+        "Tự động gọi `f.close()` giải phóng tài nguyên tệp khi rời khối `with`, kể cả khi bên trong phát sinh ngoại lệ."
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "Context Manager (`with`) đảm bảo phương thức `__exit__` luôn đóng tệp sạch sẽ khi thoát khối lệnh, tránh rò rỉ file descriptor kể cả lúc xảy ra lỗi runtime.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-07-01-02",
+      "subject": "python",
+      "chapter": "Chương 7: Xử lý File & Dữ liệu thực tế",
+      "difficulty": "medium",
+      "prompt_md": "Sự khác biệt giữa `f.readlines()` và `f.read().splitlines()` là gì?",
+      "code_snippet": null,
+      "options": [
+        "`readlines()` giữ nguyên ký tự xuống dòng `'\\n'` ở cuối mỗi phần tử, còn `splitlines()` loại bỏ sẵn `'\\n'` và `'\\r\\n'`.",
+        "`splitlines()` trả về một chuỗi đơn, còn `readlines()` trả về danh sách.",
+        "`readlines()` chỉ đọc dòng đầu tiên.",
+        "Không có sự khác biệt nào."
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "`readlines()` giữ lại `'\\n'` ở cuối mỗi dòng (ví dụ `['a\\n', 'b\\n']`), trong khi `f.read().splitlines()` tách sạch thành `['a', 'b']` không còn ký tự xuống dòng.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-07-01-03",
+      "subject": "python",
+      "chapter": "Chương 7: Xử lý File & Dữ liệu thực tế",
+      "difficulty": "medium",
+      "prompt_md": "Vì sao code đọc file `open('data.in')` chạy đúng trên máy Windows nhưng lại bị `FileNotFoundError` khi nộp lên máy chấm Linux yêu cầu tệp `DATA.in`?",
+      "code_snippet": null,
+      "options": [
+        "Vì Linux không hỗ trợ phần mở rộng `.in`.",
+        "Vì hệ thống tệp Linux phân biệt chữ HOA và chữ thường (case-sensitive), trong khi Windows mặc định không phân biệt.",
+        "Vì Python trên Linux bắt buộc truyền đường dẫn tuyệt đối.",
+        "Vì thiếu tham số `mode='r'`."
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "Hệ thống tệp ext4 trên Linux phân biệt hoa/thường: `data.in` và `DATA.in` là hai tệp hoàn toàn khác nhau. Cần ghi chính xác tên tệp như đề quy định.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-07-01-04",
+      "subject": "python",
+      "chapter": "Chương 7: Xử lý File & Dữ liệu thực tế",
+      "difficulty": "hard",
+      "prompt_md": "Để đếm các từ chỉ gồm chữ cái (loại bỏ mọi chữ số và dấu câu, không phân biệt hoa/thường) như trong `PY03006`, biểu thức regex nào chính xác?",
+      "code_snippet": null,
+      "options": [
+        "`re.findall(r'\\w+', text.lower())`",
+        "`re.findall(r'[a-z0-9]+', text.lower())`",
+        "`re.findall(r'[a-z]+', text.lower())`",
+        "`text.lower().split()`"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "`\\w+` khớp cả chữ số và dấu gạch dưới `_`; `[a-z0-9]+` khớp cả chữ số; chỉ `[a-z]+` sau khi `.lower()` mới trích xuất đúng các từ chỉ chứa chữ cái Latin.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-07-02-01",
+      "subject": "python",
+      "chapter": "Chương 7: Xử lý File & Dữ liệu thực tế",
+      "difficulty": "easy",
+      "prompt_md": "Hàm nào dùng để chuyển một **chuỗi JSON** thành đối tượng `dict`/`list` trong Python?",
+      "code_snippet": null,
+      "options": [
+        "`json.load(s)`",
+        "`json.dump(s)`",
+        "`json.dumps(s)`",
+        "`json.loads(s)`"
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "`json.loads(s)` (load string) phân tích chuỗi JSON thành `dict`/`list`. `json.load(f)` nhận file object, còn `dumps`/`dump` dùng để tuần tự hóa ngược lại sang JSON.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-07-02-02",
+      "subject": "python",
+      "chapter": "Chương 7: Xử lý File & Dữ liệu thực tế",
+      "difficulty": "medium",
+      "prompt_md": "Tại sao không nên dùng `line.split(',')` để phân tích tệp CSV thực tế?",
+      "code_snippet": null,
+      "options": [
+        "Vì nếu một ô dữ liệu chứa dấu phẩy bên trong dấu ngoặc kép (như `\"Ha Noi, VN\"`), `split(',')` sẽ tách sai cột.",
+        "Vì `split(',')` không hoạt động với chuỗi UTF-8.",
+        "Vì `split(',')` tốn độ phức tạp $O(N^2)$.",
+        "Vì tệp CSV luôn phân tách bằng dấu chấm phẩy."
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "Chuẩn CSV (RFC 4180) cho phép dấu phẩy nằm bên trong trường được bọc nháy kép. Module `csv` xử lý đúng chuẩn này còn `split(',')` sẽ làm lệch toàn bộ các cột sau đó.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-07-02-03",
+      "subject": "python",
+      "chapter": "Chương 7: Xử lý File & Dữ liệu thực tế",
+      "difficulty": "medium",
+      "prompt_md": "Với biểu thức `'((a+b)*(c+d))'` trong bài `PY03014` (đánh số cặp ngoặc), dãy số thứ tự ngoặc được in ra là gì?",
+      "code_snippet": null,
+      "options": [
+        "`1 2 3 2 3 1`",
+        "`1 2 2 3 3 1`",
+        "`1 2 1 3 3 2`",
+        "`1 1 2 2 3 3`"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "Duyệt từ trái sang phải: `(` #1 -> stack `[1]`; `(` #2 -> stack `[1, 2]`; `)` khớp 2 -> stack `[1]`; `(` #3 -> stack `[1, 3]`; `)` khớp 3 -> stack `[1]`; `)` khớp 1 -> stack `[]`. Kết quả: `1 2 2 3 3 1`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-07-02-04",
+      "subject": "python",
+      "chapter": "Chương 7: Xử lý File & Dữ liệu thực tế",
+      "difficulty": "hard",
+      "prompt_md": "Khi mở tệp để ghi bằng `csv.writer` trên Windows, cần thêm tham số nào vào `open(...)` để không bị sinh dòng trống xen giữa các hàng?",
+      "code_snippet": null,
+      "options": [
+        "`buffering=0`",
+        "`ensure_ascii=False`",
+        "`newline=''`",
+        "`delimiter='\\n'`"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "Module `csv` tự kiểm soát ký tự kết thúc dòng (`\\r\\n`). Nếu không đặt `newline=''`, hệ thống I/O trên Windows dịch `\\n` thành `\\r\\n` thêm một lần nữa, tạo thành `\\r\\r\\n` (dòng trắng xen kẽ).",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-07-03-01",
+      "subject": "python",
+      "chapter": "Chương 7: Xử lý File & Dữ liệu thực tế",
+      "difficulty": "medium",
+      "prompt_md": "Tại sao chỉ dùng `try: val = int(p); 0 <= val <= 255` là CHƯA ĐỦ để kiểm tra một phần của địa chỉ IPv4 hợp lệ trong Python?",
+      "code_snippet": "print(int('+10'), int(' 25 '))",
+      "options": [
+        "Vì `int('0')` trả về `False`.",
+        "Vì `int()` không xử lý được số có 3 chữ số.",
+        "Vì `int()` chỉ nhận số nhỏ hơn 128.",
+        "Vì `int('+10')` và `int(' 25 ')` đều thành công dù dấu `'+'` và khoảng trắng không hợp lệ trong IPv4."
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "Hàm `int()` của Python chấp nhận khoảng trắng hai đầu, dấu `+`/`-` và dấu gạch dưới (`'1_0'`). Do đó cần kiểm tra thêm `p.isascii() and p.isdigit()`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-07-03-02",
+      "subject": "python",
+      "chapter": "Chương 7: Xử lý File & Dữ liệu thực tế",
+      "difficulty": "medium",
+      "prompt_md": "Với mảng đầu vào `[3, 8, 5, 2, 1, 4]` trong bài `PYKT089` (chẵn tăng dần tại vị trí chẵn, lẻ giảm dần tại vị trí lẻ), kết quả sau sắp xếp là gì?",
+      "code_snippet": null,
+      "options": [
+        "`[5, 2, 3, 4, 1, 8]`",
+        "`[2, 4, 8, 5, 3, 1]`",
+        "`[1, 2, 3, 4, 5, 8]`",
+        "`[5, 8, 3, 4, 1, 2]`"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "Các vị trí lẻ ban đầu (0, 2, 4) chứa `[3, 5, 1]` $\\to$ sắp giảm dần thành `[5, 3, 1]`. Các vị trí chẵn (1, 3, 5) chứa `[8, 2, 4]` $\\to$ sắp tăng dần thành `[2, 4, 8]`. Ghép vào đúng vị trí ban đầu được `[5, 2, 3, 4, 1, 8]`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-07-03-03",
+      "subject": "python",
+      "chapter": "Chương 7: Xử lý File & Dữ liệu thực tế",
+      "difficulty": "medium",
+      "prompt_md": "Chuỗi định dạng `datetime.strptime` nào khớp với ngày `'25/11/2026'`?",
+      "code_snippet": null,
+      "options": [
+        "`'%Y/%m/%d'`",
+        "`'%d/%m/%Y'`",
+        "`'%d/%M/%Y'`",
+        "`'%D/%m/%y'`"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "`%d` là ngày (01–31), `%m` là tháng (01–12), `%Y` là năm 4 chữ số. Lưu ý `%M` (chữ hoa) là phút, không phải tháng!",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-07-03-04",
+      "subject": "python",
+      "chapter": "Chương 7: Xử lý File & Dữ liệu thực tế",
+      "difficulty": "hard",
+      "prompt_md": "Trong Python, kết quả của `(-5) % 2` là bao nhiêu?",
+      "code_snippet": "print((-5) % 2)",
+      "options": [
+        "-1",
+        "0",
+        "1",
+        "2"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "Trong Python, với số chia dương `2`, phép chia dư luôn cho kết quả thuộc `{0, 1}`: `-5 = (-3) * 2 + 1`, nên `(-5) % 2 == 1`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-08-01-01",
+      "subject": "python",
+      "chapter": "Chương 8: Lập trình hướng đối tượng (OOP) trong Python",
+      "difficulty": "medium",
+      "prompt_md": "Điều gì xảy ra khi chạy đoạn mã sau?",
+      "code_snippet": "class Box:\n    def __init__(self, v):\n        self.v = v\n    def show():\n        print('Box')\n\nb = Box(5)\nb.show()",
+      "options": [
+        "In ra `'Box'`.",
+        "In ra `5`.",
+        "Phát sinh `SyntaxError`.",
+        "Phát sinh `TypeError` vì phương thức `show()` thiếu tham số `self`."
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "Khi gọi `b.show()`, Python tự động truyền thực thể `b` làm đối số đầu tiên. Vì `def show():` không nhận tham số nào, Python ném `TypeError: Box.show() takes 0 positional arguments but 1 was given`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-08-01-02",
+      "subject": "python",
+      "chapter": "Chương 8: Lập trình hướng đối tượng (OOP) trong Python",
+      "difficulty": "medium",
+      "prompt_md": "Phương thức đặc biệt (dunder method) nào được gọi tự động khi ta thực hiện lệnh `print(obj)`?",
+      "code_snippet": null,
+      "options": [
+        "`__str__`",
+        "`__init__`",
+        "`__call__`",
+        "`__len__`"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "`print(obj)` gọi `str(obj)`, vốn kích hoạt phương thức `__str__(self)` của đối tượng (nếu không định nghĩa `__str__`, Python rơi về `__repr__`).",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-08-01-03",
+      "subject": "python",
+      "chapter": "Chương 8: Lập trình hướng đối tượng (OOP) trong Python",
+      "difficulty": "medium",
+      "prompt_md": "Trong bài `PY04002` (Lớp Rectangle), với đầu vào `10 -2 RED`, chương trình cần in ra gì?",
+      "code_snippet": null,
+      "options": [
+        "`16 -20 Red`",
+        "`INVALID`",
+        "`24 20 Red`",
+        "`0 0 Red`"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "Hình chữ nhật chỉ hợp lệ khi cả chiều dài và chiều rộng đều là số nguyên dương (`> 0`). Khi có cạnh `<= 0`, phải in `INVALID`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-08-01-04",
+      "subject": "python",
+      "chapter": "Chương 8: Lập trình hướng đối tượng (OOP) trong Python",
+      "difficulty": "hard",
+      "prompt_md": "Sự khác biệt giữa thuộc tính khai báo trực tiếp trong thân `class` và thuộc tính gán vào `self.x` trong `__init__` là gì?",
+      "code_snippet": "class CounterObj:\n    shared = []\n    def __init__(self):\n        self.own = []",
+      "options": [
+        "`own` dùng chung cho mọi thực thể, còn `shared` là riêng biệt.",
+        "`shared` chỉ đọc được, không thể sửa đổi.",
+        "`shared` dùng chung cho mọi thực thể của lớp, còn `own` là riêng biệt cho từng đối tượng.",
+        "Không có sự khác biệt nào."
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "`shared` là thuộc tính lớp (class attribute) — mọi thực thể đều trỏ tới cùng danh sách `shared`. `self.own` là thuộc tính thực thể (instance attribute) được tạo mới riêng cho từng đối tượng.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-08-02-01",
+      "subject": "python",
+      "chapter": "Chương 8: Lập trình hướng đối tượng (OOP) trong Python",
+      "difficulty": "medium",
+      "prompt_md": "Để lệnh `ds.sort()` hoạt động trực tiếp trên danh sách các đối tượng `Student` mà không cần truyền `key=`, cần định nghĩa phương thức đặc biệt nào trong lớp `Student`?",
+      "code_snippet": null,
+      "options": [
+        "`__str__`",
+        "`__init__`",
+        "`__add__`",
+        "`__lt__`"
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "Thuật toán Timsort của Python chỉ sử dụng duy nhất phép so sánh nhỏ hơn `<`, tương ứng với phương thức `__lt__(self, other)`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-08-02-02",
+      "subject": "python",
+      "chapter": "Chương 8: Lập trình hướng đối tượng (OOP) trong Python",
+      "difficulty": "hard",
+      "prompt_md": "Trong bài `PY04012` (điểm chuyên cần khởi đầu là `10`, `'v'` trừ 2, `'m'` trừ 1, tối thiểu `0`), sinh viên có chuỗi điểm danh `'xxvmvxvvmm'` đạt bao nhiêu điểm?",
+      "code_snippet": "s = 'xxvmvxvvmm'\nscore = max(0, 10 - 2 * s.count('v') - s.count('m'))",
+      "options": [
+        "0",
+        "-1",
+        "1",
+        "2"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "Chuỗi có 4 chữ `'v'` (trừ 8) và 3 chữ `'m'` (trừ 3): $10 - 8 - 3 = -1$, lấy `max(0, -1)` nên điểm chuyên cần là `0` (và ghi chú `KDDK`).",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-08-02-03",
+      "subject": "python",
+      "chapter": "Chương 8: Lập trình hướng đối tượng (OOP) trong Python",
+      "difficulty": "medium",
+      "prompt_md": "Vai trò của decorator `@property` đặt trên phương thức `def total(self):` là gì?",
+      "code_snippet": null,
+      "options": [
+        "Biến phương thức thành phương thức tĩnh không cần `self`.",
+        "Cho phép truy cập phương thức như một thuộc tính đọc (`obj.total`) thay vì gọi hàm (`obj.total()`).",
+        "Khóa đối tượng không cho kế thừa.",
+        "Tự động lưu kết quả vào file."
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "`@property` biến phương thức thành getter dạng thuộc tính, giúp giữ giao diện gọn đẹp `obj.total` trong khi vẫn thực thi logic tính toán ẩn bên dưới.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-08-02-04",
+      "subject": "python",
+      "chapter": "Chương 8: Lập trình hướng đối tượng (OOP) trong Python",
+      "difficulty": "hard",
+      "prompt_md": "Trong bài `PY04005` (kiểm tra 3 điểm tọa độ nguyên có tạo thành tam giác không), cách kiểm tra nào **không bao giờ bị sai số dấu phẩy động**?",
+      "code_snippet": null,
+      "options": [
+        "Tính 3 cạnh bằng `math.sqrt` rồi kiểm tra `a + b > c`.",
+        "Kiểm tra `x1 != x2`.",
+        "Kiểm tra tích có hướng khác 0: `(x2 - x1) * (y3 - y1) != (y2 - y1) * (x3 - x1)`.",
+        "Tính góc bằng `math.acos` rồi kiểm tra khác 180 độ."
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "Ba điểm thẳng hàng khi và chỉ khi hai vectơ $\\vec{P_1P_2}$ và $\\vec{P_1P_3}$ cùng phương, tức tích có hướng bằng 0. Phép toán này thực hiện hoàn toàn trên số nguyên nên chính xác 100%.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-08-03-01",
+      "subject": "python",
+      "chapter": "Chương 8: Lập trình hướng đối tượng (OOP) trong Python",
+      "difficulty": "medium",
+      "prompt_md": "Trong bài `PY04021`, một người chơi từ `08:45` đến `11:20`. Kết quả của `divmod(to_minutes('11:20') - to_minutes('08:45'), 60)` là bao nhiêu?",
+      "code_snippet": null,
+      "options": [
+        "`(3, 35)`",
+        "`(3, 25)`",
+        "`(2, 25)`",
+        "`(2, 35)`"
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "`11:20` = `680` phút, `08:45` = `525` phút. Hiệu = `155` phút. `divmod(155, 60)` trả về `(2, 35)` tức `2 gio 35 phut`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-08-03-02",
+      "subject": "python",
+      "chapter": "Chương 8: Lập trình hướng đối tượng (OOP) trong Python",
+      "difficulty": "medium",
+      "prompt_md": "Trong bài `PY04013` (Tính lượng mưa), nếu trạm `Dong Anh` có 2 cơn mưa: cơn 1 dài 30 phút (lượng mưa 10mm) và cơn 2 dài 90 phút (lượng mưa 50mm), lượng mưa trung bình (mm/giờ) đúng là bao nhiêu?",
+      "code_snippet": null,
+      "options": [
+        "`30.00` mm/giờ",
+        "`26.67` mm/giờ",
+        "`40.00` mm/giờ",
+        "`60.00` mm/giờ"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "Phải cộng dồn tổng lượng mưa `10 + 50 = 60` mm và tổng thời gian `30 + 90 = 120` phút = `2` giờ $\\Rightarrow 60 / 2 = 30.00$ mm/giờ. Nếu lấy trung bình cộng của 2 cường độ `(20 + 33.33)/2 = 26.67` là SAI!",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-08-03-03",
+      "subject": "python",
+      "chapter": "Chương 8: Lập trình hướng đối tượng (OOP) trong Python",
+      "difficulty": "medium",
+      "prompt_md": "Khi sắp xếp danh sách vận động viên theo vận tốc giảm dần (bài `PY04017`) trong đó kết quả in ra phải làm tròn số nguyên, ta nên dùng tiêu chí nào trong `sort(key=...)`?",
+      "code_snippet": null,
+      "options": [
+        "Sắp theo vận tốc đã làm tròn số nguyên giảm dần.",
+        "Sắp theo vận tốc thực chưa làm tròn giảm dần (tương đương thời gian hoàn thành tăng dần).",
+        "Sắp theo mã vận động viên tăng dần trước.",
+        "Sắp theo chuỗi output của `__str__`."
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "Hai vận động viên có vận tốc thực `30.4` và `30.1` cùng làm tròn thành `30`, nhưng người có vận tốc `30.4` (về đích sớm hơn) phải đứng trước. Luôn sắp theo giá trị thực chưa làm tròn.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-08-03-04",
+      "subject": "python",
+      "chapter": "Chương 8: Lập trình hướng đối tượng (OOP) trong Python",
+      "difficulty": "hard",
+      "prompt_md": "Trong bài `PY04019` (chuẩn hóa điểm bị quên dấu thập phân), điều kiện nào chuyển đổi điểm `x` sang thang 10 chính xác?",
+      "code_snippet": null,
+      "options": [
+        "`if x >= 10: x /= 10`",
+        "`if x > 1: x /= 10`",
+        "`if x > 10: x /= 10`",
+        "`x = x / 10` cho mọi điểm"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "Điểm `10` (tối đa thang 10) vẫn hợp lệ nên KHÔNG được chia cho 10! Chỉ khi `x > 10` (ví dụ `45 -> 4.5`, `95 -> 9.5`) mới chia cho 10.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-09-01-01",
+      "subject": "python",
+      "chapter": "Chương 9: Thuật toán Sắp xếp, Tìm kiếm nhị phân, Tham lam & Quy hoạch động căn bản",
+      "difficulty": "medium",
+      "prompt_md": "Cho `a = [10, 20, 20, 20, 30]`. Giá trị của `bisect_left(a, 20)` và `bisect_right(a, 20)` lần lượt là bao nhiêu?",
+      "code_snippet": "from bisect import bisect_left, bisect_right\na = [10, 20, 20, 20, 30]\nprint(bisect_left(a, 20), bisect_right(a, 20))",
+      "options": [
+        "1 3",
+        "2 4",
+        "0 4",
+        "1 4"
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "Phần tử `20` nằm ở các chỉ số `1, 2, 3`. `bisect_left` trả về chỉ số đầu tiên `>= 20` là `1`; `bisect_right` trả về chỉ số đầu tiên `> 20` là `4`. Hiệu `4 - 1 = 3` đúng bằng số lần xuất hiện của `20`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-09-01-02",
+      "subject": "python",
+      "chapter": "Chương 9: Thuật toán Sắp xếp, Tìm kiếm nhị phân, Tham lam & Quy hoạch động căn bản",
+      "difficulty": "medium",
+      "prompt_md": "Khi áp dụng kỹ thuật Sắp xếp + Hai con trỏ cho bài `ICPC0108` (đếm bộ ba tổng bằng 0), độ phức tạp thời gian giảm từ $O(N^3)$ xuống còn bao nhiêu?",
+      "code_snippet": null,
+      "options": [
+        "$O(N^2)$",
+        "$O(N \\log N)$",
+        "$O(N)$",
+        "$O(N^2 \\log N)$"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "Sắp xếp tốn $O(N \\log N)$. Vòng ngoài cố định $i$ ($N$ bước), vòng trong dùng hai con trỏ `l` và `r` đi ngược chiều nhau tổng cộng tối đa $N$ bước $\\Rightarrow$ tổng độ phức tạp là $O(N^2)$.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-09-01-03",
+      "subject": "python",
+      "chapter": "Chương 9: Thuật toán Sắp xếp, Tìm kiếm nhị phân, Tham lam & Quy hoạch động căn bản",
+      "difficulty": "medium",
+      "prompt_md": "Để đổi một xâu nhị phân dài $100{,}000$ bit sang cơ số 8 (`ICPC0106`), phương pháp nào nhanh nhất?",
+      "code_snippet": null,
+      "options": [
+        "Đổi cả xâu sang số thập phân bằng `int(s, 2)` rồi chia lặp cho 8.",
+        "Đệm thêm `'0'` bên trái để độ dài chia hết cho 3, rồi chuyển trực tiếp từng nhóm 3 bit thành 1 chữ số cơ số 8.",
+        "Duyệt quay lui sinh số cơ số 8.",
+        "Chuyển sang `float` rồi lấy logarit cơ số 8."
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "Vì $8 = 2^3$, mỗi nhóm 3 bit tương ứng chính xác 1 chữ số hệ 8 (`0`..`7`). Xử lý trực tiếp theo nhóm 3 bit chạy tuyến tính $O(L)$ thay vì chia số nguyên khổng lồ tốn $O(L^2)$.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-09-01-04",
+      "subject": "python",
+      "chapter": "Chương 9: Thuật toán Sắp xếp, Tìm kiếm nhị phân, Tham lam & Quy hoạch động căn bản",
+      "difficulty": "hard",
+      "prompt_md": "Trong `PYKT037` (đổi số nguyên sang cơ số $B \\le 36$), kết quả của `to_base(31, 16)` là gì?",
+      "code_snippet": null,
+      "options": [
+        "'1E'",
+        "'20'",
+        "'1F'",
+        "'F1'"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "`31 = 1 * 16 + 15`. Chữ số biểu diễn `15` trong hệ thập lục phân là `'F'`, nên kết quả là `'1F'`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-09-02-01",
+      "subject": "python",
+      "chapter": "Chương 9: Thuật toán Sắp xếp, Tìm kiếm nhị phân, Tham lam & Quy hoạch động căn bản",
+      "difficulty": "medium",
+      "prompt_md": "Trong bài `ICPC0101` (liên tục xóa hai phần tử liền kề có tổng chẵn), dãy `[1, 2, 4, 3]` sau khi thu gọn còn lại bao nhiêu phần tử?",
+      "code_snippet": null,
+      "options": [
+        "1",
+        "2",
+        "4",
+        "0"
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "Duyệt bằng stack: đẩy `1` (`[1]`), đẩy `2` (`[1, 2]`), gặp `4` có `2 + 4 = 6` chẵn $\\to$ xóa `2` (`[1]`), gặp `3` có `1 + 3 = 4` chẵn $\\to$ xóa `1` (`[]`). Cuối cùng còn `0` phần tử!",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-09-02-02",
+      "subject": "python",
+      "chapter": "Chương 9: Thuật toán Sắp xếp, Tìm kiếm nhị phân, Tham lam & Quy hoạch động căn bản",
+      "difficulty": "medium",
+      "prompt_md": "Trong Python, `heapq` mặc định là cấu trúc dữ liệu nào và làm sao mô phỏng Max-Heap cho số nguyên?",
+      "code_snippet": null,
+      "options": [
+        "Mặc định là Min-Heap; đẩy `-x` vào heap và lấy `-heappop(h)` để mô phỏng Max-Heap.",
+        "Mặc định là Max-Heap; đảo dấu để làm Min-Heap.",
+        "Mặc định là cây nhị phân tìm kiếm cân bằng AVL.",
+        "Mặc định là hàng đợi FIFO giống `deque`."
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "Thư viện chuẩn `heapq` của Python chỉ cài đặt Min-Heap (đỉnh heap `h[0]` là phần tử nhỏ nhất). Với số, đảo dấu `-x` biến phần tử lớn nhất thành nhỏ nhất ở đỉnh heap.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-09-02-03",
+      "subject": "python",
+      "chapter": "Chương 9: Thuật toán Sắp xếp, Tìm kiếm nhị phân, Tham lam & Quy hoạch động căn bản",
+      "difficulty": "medium",
+      "prompt_md": "Khi cài đặt hàng đợi cho BFS trên đồ thị $10^5$ đỉnh, cấu trúc nào đảm bảo lấy phần tử ở đầu hàng đợi trong $O(1)$?",
+      "code_snippet": null,
+      "options": [
+        "`list` với `q.pop(0)`",
+        "`collections.deque` với `q.popleft()`",
+        "`tuple` với `q = q[1:]`",
+        "`set` với `q.pop()`"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "`collections.deque` được cài bằng danh sách liên kết các khối mảng, nên `popleft()` và `append()` đều là $O(1)$. `list.pop(0)` và slicing `tuple` đều là $O(N)$.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-09-02-04",
+      "subject": "python",
+      "chapter": "Chương 9: Thuật toán Sắp xếp, Tìm kiếm nhị phân, Tham lam & Quy hoạch động căn bản",
+      "difficulty": "hard",
+      "prompt_md": "Trong bài toán Tham lam chọn tối đa các đoạn `[start, end]` không chồng lấn nhau, tiêu chí sắp xếp nào luôn cho nghiệm tối ưu?",
+      "code_snippet": null,
+      "options": [
+        "Sắp theo `start` tăng dần.",
+        "Sắp theo độ dài `end - start` tăng dần.",
+        "Sắp theo `end` tăng dần.",
+        "Sắp theo `start` giảm dần."
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "Chọn đoạn kết thúc sớm nhất (`end` nhỏ nhất) luôn để lại phần thời gian còn lại lớn nhất cho các hoạt động tiếp theo (định lý Activity Selection).",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-09-03-01",
+      "subject": "python",
+      "chapter": "Chương 9: Thuật toán Sắp xếp, Tìm kiếm nhị phân, Tham lam & Quy hoạch động căn bản",
+      "difficulty": "medium",
+      "prompt_md": "Với mảng `a = [2, 5, 3, 7, 1]` và mảng cộng dồn `pref = [0, 2, 7, 10, 17, 18]`, tổng các phần tử từ chỉ số 0-based `L = 1` đến `R = 3` (tức `a[1] + a[2] + a[3]`) được tính bằng biểu thức nào?",
+      "code_snippet": null,
+      "options": [
+        "`pref[3] - pref[1]`",
+        "`pref[4] - pref[2]`",
+        "`pref[3] - pref[0]`",
+        "`pref[4] - pref[1]`"
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "`pref[4] = a[0]+a[1]+a[2]+a[3] = 17`, `pref[1] = a[0] = 2`. Vậy `pref[4] - pref[1] = 17 - 2 = 15 = 5 + 3 + 7`. Công thức tổng quát cho đoạn `[L, R]` 0-based là `pref[R + 1] - pref[L]`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-09-03-02",
+      "subject": "python",
+      "chapter": "Chương 9: Thuật toán Sắp xếp, Tìm kiếm nhị phân, Tham lam & Quy hoạch động căn bản",
+      "difficulty": "hard",
+      "prompt_md": "Trong thuật toán Cái túi 0/1 tối ưu mảng 1 chiều `dp[0..cap]`, vì sao vòng lặp trong phải duyệt **ngược** từ `cap` xuống `w`?",
+      "code_snippet": "for w, v in zip(weights, values):\n    for c in range(cap, w - 1, -1):\n        dp[c] = max(dp[c], dp[c - w] + v)",
+      "options": [
+        "Để đảm bảo `dp[c - w]` là trạng thái từ lớp đồ vật trước đó, ngăn việc chọn cùng một đồ vật nhiều hơn 1 lần.",
+        "Để giảm bộ nhớ từ $O(W)$ xuống $O(1)$.",
+        "Vì Python chạy `range` ngược nhanh hơn `range` xuôi.",
+        "Để tìm giá trị nhỏ nhất thay vì lớn nhất."
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "Nếu duyệt xuôi từ `w` lên `cap`, khi tính `dp[c]` thì `dp[c - w]` đã có thể vừa được cập nhật bằng chính đồ vật hiện tại (thành bài toán Knapsack vô hạn). Duyệt ngược giữ nguyên `dp[c - w]` của vòng lặp đồ vật trước.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-09-03-03",
+      "subject": "python",
+      "chapter": "Chương 9: Thuật toán Sắp xếp, Tìm kiếm nhị phân, Tham lam & Quy hoạch động căn bản",
+      "difficulty": "medium",
+      "prompt_md": "Nếu một hàng trên lưới `PYKT041` có 5 đồng xu `'C'`, số cặp đồng xu nằm trên hàng đó là bao nhiêu?",
+      "code_snippet": null,
+      "options": [
+        "5",
+        "10",
+        "20",
+        "25"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "Số cách chọn 2 đồng xu từ 5 đồng xu là $C_5^2 = \\frac{5 \\times 4}{2} = 10$.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-09-03-04",
+      "subject": "python",
+      "chapter": "Chương 9: Thuật toán Sắp xếp, Tìm kiếm nhị phân, Tham lam & Quy hoạch động căn bản",
+      "difficulty": "hard",
+      "prompt_md": "Trong thuật toán LIS $O(N \\log N)$, nếu muốn tìm dãy con **không giảm** (cho phép các phần tử bằng nhau như `[2, 2, 3]`) thay vì tăng chặt, ta thay `bisect_left` bằng hàm nào?",
+      "code_snippet": null,
+      "options": [
+        "`min`",
+        "`sorted`",
+        "`bisect_right`",
+        "`reversed`"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "`bisect_left` thay thế phần tử `>= x` đầu tiên (yêu cầu tăng chặt `<`). `bisect_right` chỉ thay thế phần tử `> x` đầu tiên, cho phép các phần tử bằng `x` nối tiếp vào dãy (không giảm `<=`).",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-10-01-01",
+      "subject": "python",
+      "chapter": "Chương 10: Kỹ thuật tối ưu hiệu năng Python tránh TLE",
+      "difficulty": "easy",
+      "prompt_md": "Với ràng buộc $N \\le 10^6$ trong bài `ICPC0109` (tìm tổng 3 số nhỏ nhất), cách tiếp cận nào đạt $O(N)$ thời gian và $O(1)$ bộ nhớ phụ?",
+      "code_snippet": null,
+      "options": [
+        "Lưu toàn bộ mảng vào `list` rồi gọi `sorted(a)[:3]`.",
+        "Dùng 3 vòng lặp lồng nhau thử mọi bộ ba `(i, j, k)`.",
+        "Đưa tất cả phần tử vào `set` rồi gọi `min()` 3 lần.",
+        "Duy trì đúng 3 biến `m1 <= m2 <= m3` cập nhật trong một lượt duyệt duy nhất."
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "Duy trì 3 biến `m1, m2, m3` chỉ duyệt qua dữ liệu đúng 1 lần ($O(N)$) và không cần cấp phát mảng $10^6$ phần tử ($O(1)$ bộ nhớ phụ). Lưu ý `set` còn làm sai kết quả nếu có số nhỏ nhất trùng lặp!",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-10-01-02",
+      "subject": "python",
+      "chapter": "Chương 10: Kỹ thuật tối ưu hiệu năng Python tránh TLE",
+      "difficulty": "medium",
+      "prompt_md": "Nếu $N = 2 \\times 10^5$ và giới hạn thời gian là 1 giây trên CPython, thuật toán có độ phức tạp nào sau đây CHẮC CHẮN bị TLE?",
+      "code_snippet": null,
+      "options": [
+        "$O(N^2)$",
+        "$O(N \\log N)$",
+        "$O(N)$",
+        "$O(\\log N)$"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "Với $N = 2 \\times 10^5$, $N^2 = 4 \\times 10^{10}$ phép toán — vượt xa khả năng xử lý ~ $10^7$ vòng lặp/giây của Python (và ngay cả C++ cũng bị TLE).",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-10-01-03",
+      "subject": "python",
+      "chapter": "Chương 10: Kỹ thuật tối ưu hiệu năng Python tránh TLE",
+      "difficulty": "medium",
+      "prompt_md": "Hàm nào trong thư viện chuẩn `time` được khuyến nghị để đo thời gian thực thi chính xác cao (benchmark/profiling) của một đoạn mã Python?",
+      "code_snippet": null,
+      "options": [
+        "`time.sleep()`",
+        "`time.perf_counter()`",
+        "`time.ctime()`",
+        "`time.gmtime()`"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "`time.perf_counter()` trả về đồng hồ đơn điệu (monotonic) có độ phân giải cao nhất của hệ thống, chuyên dùng cho benchmark thời gian chạy.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-10-01-04",
+      "subject": "python",
+      "chapter": "Chương 10: Kỹ thuật tối ưu hiệu năng Python tránh TLE",
+      "difficulty": "hard",
+      "prompt_md": "Số nào sau đây là số Krish (`ICPC0115` — bằng tổng giai thừa các chữ số của chính nó)?",
+      "code_snippet": null,
+      "options": [
+        "125",
+        "154",
+        "145",
+        "245"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "$1! + 4! + 5! = 1 + 24 + 120 = 145$, bằng đúng chính nó! (Thực tế trong toàn bộ tập số nguyên dương chỉ có đúng 4 số Krish: `1`, `2`, `145`, `40585`).",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-10-02-01",
+      "subject": "python",
+      "chapter": "Chương 10: Kỹ thuật tối ưu hiệu năng Python tránh TLE",
+      "difficulty": "medium",
+      "prompt_md": "Tại sao đặt toàn bộ mã giải thuật bên trong hàm `def main():` lại chạy nhanh hơn viết trực tiếp ở cấp độ toàn cục (top-level module) trong CPython?",
+      "code_snippet": null,
+      "options": [
+        "Vì hàm `main()` được biên dịch tự động sang mã máy C++.",
+        "Vì `main()` tự động bật đa luồng trên nhiều nhân CPU.",
+        "Vì biến trong hàm không tốn bộ nhớ RAM.",
+        "Vì biến cục bộ trong hàm truy cập qua mảng chỉ số cố định (`LOAD_FAST`), nhanh hơn tra cứu bảng băm `dict` của biến toàn cục (`LOAD_GLOBAL`)."
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "Trong máy ảo CPython, biến cục bộ của hàm được lưu trong một mảng C tĩnh truy cập bằng chỉ số (`LOAD_FAST`), nhanh hơn đáng kể so với tra cứu tên biến trong từ điển toàn cục (`LOAD_GLOBAL`).",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-10-02-02",
+      "subject": "python",
+      "chapter": "Chương 10: Kỹ thuật tối ưu hiệu năng Python tránh TLE",
+      "difficulty": "hard",
+      "prompt_md": "Những kỹ thuật nào sau đây giúp giảm đáng kể thời gian chạy của chương trình Python trên dữ liệu lớn? (Chọn tất cả đáp án đúng)",
+      "code_snippet": null,
+      "options": [
+        "Dùng `sys.stdin.buffer.read().split()` cho bài thuần số nguyên.",
+        "Gom các dòng kết quả vào `list` và in 1 lần bằng `sys.stdout.write('\\n'.join(out))`.",
+        "Dùng toán tử `res += str(x) + '\\n'` trong vòng lặp $10^5$ lần.",
+        "Chuyển `list` sang `set` trước khi kiểm tra `x in container` lặp đi lặp lại."
+      ],
+      "correct_answers": [
+        0,
+        1,
+        3
+      ],
+      "explanation_md": "Đọc bằng `sys.stdin.buffer`, gom output in một lần bằng `sys.stdout.write`, và tra cứu bằng `set` $O(1)$ đều là kỹ thuật tối ưu chuẩn của CPython. Riêng nối chuỗi bằng `+=` trong vòng lặp $10^5$ lần tạo nhiều bản sao trung gian gây chậm $O(N^2)$ (cần tránh!).",
+      "multi_select": true
+    },
+    {
+      "question_code": "PY-CK-10-02-03",
+      "subject": "python",
+      "chapter": "Chương 10: Kỹ thuật tối ưu hiệu năng Python tránh TLE",
+      "difficulty": "medium",
+      "prompt_md": "Trong mảng Sàng ước nguyên tố nhỏ nhất `SPF` (bài `ICPC0116`), giá trị của `SPF[1]`, `SPF[9]` và `SPF[15]` lần lượt là bao nhiêu?",
+      "code_snippet": null,
+      "options": [
+        "1, 3, 3",
+        "1, 9, 5",
+        "0, 3, 5",
+        "1, 3, 5"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "Quy ước `SPF[1] = 1`. Ước nguyên tố nhỏ nhất của `9` ($3 \\times 3$) là `3`, và ước nguyên tố nhỏ nhất của `15` ($3 \\times 5$) cũng là `3`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-10-02-04",
+      "subject": "python",
+      "chapter": "Chương 10: Kỹ thuật tối ưu hiệu năng Python tránh TLE",
+      "difficulty": "hard",
+      "prompt_md": "Khi cần tạo $500{,}000$ thực thể đối tượng của một lớp `Node(val, nxt)`, khai báo nào giúp giảm mạnh dung lượng RAM của mỗi đối tượng trong Python?",
+      "code_snippet": null,
+      "options": [
+        "Thêm `__str__` vào `class`.",
+        "Thêm `__slots__ = ('val', 'nxt')` trong thân `class` để loại bỏ `__dict__` động của từng thực thể.",
+        "Kế thừa từ `dict`.",
+        "Dùng biến toàn cục trong `__init__`."
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "Mặc định mỗi thực thể lớp Python mang theo một bảng băm `__dict__` tốn thêm hàng trăm byte. Khai báo `__slots__` thay thế `__dict__` bằng cấu trúc cố định nhỏ gọn, tiết kiệm 40%–60% RAM.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-10-03-01",
+      "subject": "python",
+      "chapter": "Chương 10: Kỹ thuật tối ưu hiệu năng Python tránh TLE",
+      "difficulty": "medium",
+      "prompt_md": "Trong phép khử Gauss giải hệ phương trình tuyến tính (`PYKT13008`), kỹ thuật **Partial Pivoting** (chọn hàng có `|mat[r][col]|` lớn nhất làm hàng trụ) có tác dụng gì?",
+      "code_snippet": null,
+      "options": [
+        "Giảm độ phức tạp từ $O(N^3)$ xuống $O(N^2)$.",
+        "Biến ma trận vuông thành ma trận thưa.",
+        "Tránh chia cho `0` khi phần tử trên đường chéo bằng `0` và giảm thiểu sai số làm tròn dấu phẩy động khi chia cho số rất nhỏ.",
+        "Cho phép giải hệ mà không cần biết vế phải `b`."
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "Chọn phần tử trụ có trị tuyệt đối lớn nhất tránh phép chia cho `0` (nếu tồn tại phần tử khác 0 ở cột đó) và đảm bảo hệ số nhân `factor = mat[r][col] / mat[col][col]` có trị tuyệt đối $\\le 1$, hạn chế khuếch đại sai số float.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-10-03-02",
+      "subject": "python",
+      "chapter": "Chương 10: Kỹ thuật tối ưu hiệu năng Python tránh TLE",
+      "difficulty": "medium",
+      "prompt_md": "Khi cài DFS trên cây có $10^5$ đỉnh (trường hợp xấu nhất cây suy biến thành một đường thẳng dài $10^5$), tại sao nên ưu tiên DFS lặp bằng `stack` thay vì DFS đệ quy trong Python?",
+      "code_snippet": null,
+      "options": [
+        "Vì DFS đệ quy không duyệt hết được các đỉnh.",
+        "Vì Python không hỗ trợ hàm tự gọi lại chính nó.",
+        "Vì DFS lặp giảm độ phức tạp từ $O(V + E)$ xuống $O(V)$.",
+        "Vì DFS đệ quy tốn rất nhiều bộ nhớ stack khung gọi hàm và dễ bị `RecursionError` hoặc tràn C-stack gây RE."
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "Mỗi tầng đệ quy trong CPython cấp phát một frame object khá nặng trên call stack. Với độ sâu $10^5$, ngay cả khi tăng `setrecursionlimit`, chương trình vẫn có thể vượt giới hạn stack của OS gây crash (RE).",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-10-03-03",
+      "subject": "python",
+      "chapter": "Chương 10: Kỹ thuật tối ưu hiệu năng Python tránh TLE",
+      "difficulty": "medium",
+      "prompt_md": "Mục đích của kỹ thuật **Stress Testing** khi gặp kết quả WA là gì?",
+      "code_snippet": null,
+      "options": [
+        "Tự động sinh hàng trăm/nghìn test ngẫu nhiên nhỏ để so sánh nghiệm tối ưu với nghiệm vét cạn đúng chắc chắn, nhằm tìm nhanh ca biên gây sai.",
+        "Đo tốc độ tối đa của CPU.",
+        "Nén mã nguồn Python cho ngắn hơn.",
+        "Kiểm tra lỗi cú pháp trước khi chạy."
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "Stress Testing dùng một lời giải vét cạn đơn giản (chắc chắn đúng với $N$ nhỏ) làm chuẩn đối chiếu trên dữ liệu sinh ngẫu nhiên để tự động phát hiện bộ test nhỏ nhất mà lời giải tối ưu bị sai.",
+      "multi_select": false
+    },
+    {
+      "question_code": "PY-CK-10-03-04",
+      "subject": "python",
+      "chapter": "Chương 10: Kỹ thuật tối ưu hiệu năng Python tránh TLE",
+      "difficulty": "hard",
+      "prompt_md": "Thư viện nào sau đây **KHÔNG** thuộc thư viện chuẩn của Python và sẽ gây `ModuleNotFoundError` khi nộp lên máy chấm CodePTIT chuẩn?",
+      "code_snippet": null,
+      "options": [
+        "`collections`",
+        "`numpy`",
+        "`bisect`",
+        "`decimal`"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "`collections`, `bisect`, `decimal`, `heapq`, `itertools`, `functools`, `math`, `re` đều là thư viện chuẩn (standard library) cài sẵn trong mọi bản Python 3. `numpy` là thư viện bên thứ ba không có sẵn trên máy chấm lập trình thi đấu cơ bản.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-01-01-01",
+      "subject": "java",
+      "chapter": "Chương 1: Tổng quan Lập trình hướng đối tượng & Java",
+      "difficulty": "easy",
+      "prompt_md": "Trong lập trình hướng đối tượng, mối quan hệ chính xác giữa **Lớp (Class)** và **Đối tượng (Object)** là gì?",
+      "code_snippet": null,
+      "options": [
+        "Lớp chỉ chứa các phương thức static, còn đối tượng chỉ chứa các biến nguyên thủy.",
+        "Lớp và đối tượng là hai tên gọi đồng nghĩa cho cùng một vùng nhớ trên Stack.",
+        "Lớp là khuôn mẫu trừu tượng mô tả cấu trúc chung, còn đối tượng là một thể hiện cụ thể được tạo ra từ lớp đó.",
+        "Đối tượng là khuôn mẫu định nghĩa sẵn, còn lớp là các biến được tạo ra khi chạy chương trình."
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "Lớp (Class) đóng vai trò như bản thiết kế (blueprint) định nghĩa thuộc tính và phương thức, còn Đối tượng (Object) là thực thể cụ thể (instance) được cấp phát trong bộ nhớ Heap từ lớp đó.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-01-01-02",
+      "subject": "java",
+      "chapter": "Chương 1: Tổng quan Lập trình hướng đối tượng & Java",
+      "difficulty": "medium",
+      "prompt_md": "Khi tạo một đối tượng mới bằng `new Account()` mà chưa gán giá trị cho các thuộc tính `String id;` và `double balance;`, giá trị mặc định của chúng lần lượt là gì?",
+      "code_snippet": "class Account {\n    String id;\n    double balance;\n}\nAccount a = new Account();\nSystem.out.println(a.id + \" | \" + a.balance);",
+      "options": [
+        "`null` và `0.0`",
+        "Lỗi biên dịch vì chưa khởi tạo biến",
+        "Giá trị rác bất kỳ trong bộ nhớ",
+        "Chuỗi rỗng `\"\"` và `0`"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "Trong Java, các thuộc tính (fields) của đối tượng tự động được JVM gán giá trị mặc định khi cấp phát: kiểu tham chiếu (`String`) nhận `null`, còn `double` nhận `0.0`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-01-01-03",
+      "subject": "java",
+      "chapter": "Chương 1: Tổng quan Lập trình hướng đối tượng & Java",
+      "difficulty": "easy",
+      "prompt_md": "Ba thành phần cơ bản cấu thành nên một lớp (Class) trong mô hình hướng đối tượng gồm những gì?",
+      "code_snippet": null,
+      "options": [
+        "Vòng lặp, câu lệnh rẽ nhánh và mảng",
+        "Tên tệp, hàm main và câu lệnh import",
+        "Biến toàn cục, con trỏ và hàm hủy",
+        "Định danh (tên lớp), thuộc tính (dữ liệu) và phương thức (hành vi)"
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "Theo chuẩn UML và bài giảng INT1332, một lớp gồm ba phần chính: Định danh (tên lớp), Thuộc tính (attributes biểu diễn trạng thái) và Phương thức (methods biểu diễn hành vi).",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-01-01-04",
+      "subject": "java",
+      "chapter": "Chương 1: Tổng quan Lập trình hướng đối tượng & Java",
+      "difficulty": "medium",
+      "prompt_md": "Kết quả in ra màn hình của đoạn mã dưới đây là gì?",
+      "code_snippet": "class Box { int v = 10; }\npublic class Demo {\n    public static void main(String[] args) {\n        Box b1 = new Box();\n        Box b2 = new Box();\n        b1.v = 25;\n        System.out.println(b1.v + \" \" + b2.v);\n    }\n}",
+      "options": [
+        "10 25",
+        "25 10",
+        "25 25",
+        "10 10"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "`b1` và `b2` tham chiếu đến hai đối tượng `Box` riêng biệt trên Heap. Thay đổi `b1.v` thành 25 không ảnh hưởng tới `b2.v` (vẫn giữ giá trị 10).",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-01-02-01",
+      "subject": "java",
+      "chapter": "Chương 1: Tổng quan Lập trình hướng đối tượng & Java",
+      "difficulty": "easy",
+      "prompt_md": "Điểm khác biệt cốt lõi về phương pháp tiếp cận giữa OOP và POP là gì?",
+      "code_snippet": null,
+      "options": [
+        "OOP tiếp cận từ trên xuống (top-down), còn POP tiếp cận từ dưới lên (bottom-up).",
+        "OOP không cho phép sử dụng vòng lặp và câu lệnh rẽ nhánh như POP.",
+        "POP luôn chạy chậm hơn OOP trong mọi bài toán thuật toán.",
+        "OOP tiếp cận theo hướng từ dưới lên (bottom-up) xoay quanh đối tượng, còn POP tiếp cận từ trên xuống (top-down) xoay quanh hàm."
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "POP phân rã bài toán lớn thành các hàm con theo kiểu top-down, trong khi OOP xây dựng các lớp/đối tượng độc lập trước rồi ghép nối thành hệ thống (bottom-up).",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-01-02-02",
+      "subject": "java",
+      "chapter": "Chương 1: Tổng quan Lập trình hướng đối tượng & Java",
+      "difficulty": "easy",
+      "prompt_md": "Trong quy trình phát triển phần mềm hướng đối tượng, giai đoạn xác định các lớp đối tượng và mối quan hệ từ mô tả yêu cầu thuộc bước nào?",
+      "code_snippet": null,
+      "options": [
+        "Triển khai lên máy chủ",
+        "Biên dịch sang mã máy",
+        "Phân tích hướng đối tượng (OOA)",
+        "Kiểm thử đơn vị (Unit Testing)"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "Giai đoạn Phân tích hướng đối tượng (Object-Oriented Analysis - OOA) chuyển đặc tả ngôn ngữ tự nhiên thành mô hình các lớp và mối quan hệ nghiệp vụ.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-01-02-03",
+      "subject": "java",
+      "chapter": "Chương 1: Tổng quan Lập trình hướng đối tượng & Java",
+      "difficulty": "easy",
+      "prompt_md": "Tại sao OOP thường bảo vệ dữ liệu tốt hơn POP trong các hệ thống phần mềm lớn?",
+      "code_snippet": null,
+      "options": [
+        "Vì OOP cấm khai báo biến kiểu số nguyên.",
+        "Vì OOP đóng gói dữ liệu bên trong lớp và kiểm soát quyền truy cập qua các access modifier như private/public.",
+        "Vì OOP không cần dùng bộ nhớ Heap.",
+        "Vì OOP tự động mã hóa toàn bộ RAM bằng thuật toán AES."
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "Tính đóng gói (Encapsulation) cho phép ẩn dữ liệu nội bộ bằng `private` và chỉ cho phép tương tác qua các phương thức được kiểm soát chặt chẽ.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-01-02-04",
+      "subject": "java",
+      "chapter": "Chương 1: Tổng quan Lập trình hướng đối tượng & Java",
+      "difficulty": "medium",
+      "prompt_md": "Khi giải bài `J01001` (Hình chữ nhật) với đầu vào là `0 5`, chương trình theo chuẩn CodePTIT cần in ra kết quả nào?",
+      "code_snippet": "if (w <= 0 || h <= 0) {\n    System.out.println(0);\n} else {\n    System.out.println(2 * (w + h) + \" \" + (w * h));\n}",
+      "options": [
+        "`0`",
+        "`10 0`",
+        "`-1`",
+        "`INVALID`"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "Đề bài `J01001` quy định nếu một trong hai cạnh nhỏ hơn hoặc bằng 0 thì hình chữ nhật không hợp lệ và chương trình chỉ in duy nhất giá trị `0`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-01-03-01",
+      "subject": "java",
+      "chapter": "Chương 1: Tổng quan Lập trình hướng đối tượng & Java",
+      "difficulty": "easy",
+      "prompt_md": "Quan hệ bao hàm đúng giữa JDK, JRE và JVM là gì?",
+      "code_snippet": null,
+      "options": [
+        "JDK chứa JRE và các công cụ phát triển (như javac); JRE chứa JVM và các thư viện chuẩn.",
+        "JVM chứa JDK và JRE ở bên trong.",
+        "JRE chứa trình biên dịch javac để dịch mã nguồn sang bytecode.",
+        "JDK chỉ dùng để chạy chương trình, không chứa JRE."
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "JDK (Java Development Kit) là bộ đầy đủ nhất dành cho lập trình viên, bao gồm JRE và bộ công cụ như `javac`. JRE gồm JVM và thư viện lõi để chạy chương trình.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-01-03-02",
+      "subject": "java",
+      "chapter": "Chương 1: Tổng quan Lập trình hướng đối tượng & Java",
+      "difficulty": "easy",
+      "prompt_md": "Trình biên dịch `javac` chuyển file mã nguồn `.java` thành định dạng nào?",
+      "code_snippet": null,
+      "options": [
+        "File `.dll` chỉ chạy được trên CPU Intel",
+        "File mã máy `.exe` chạy trực tiếp trên Windows",
+        "File `.class` chứa Java Bytecode độc lập nền tảng",
+        "File văn bản `.json` lưu cây cú pháp"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "`javac` biên dịch `.java` thành `.class` chứa Bytecode. Nhờ đó, cùng một file `.class` có thể chạy trên bất kỳ hệ điều hành nào có cài JVM.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-01-03-03",
+      "subject": "java",
+      "chapter": "Chương 1: Tổng quan Lập trình hướng đối tượng & Java",
+      "difficulty": "medium",
+      "prompt_md": "Nguyên nhân phổ biến nhất khiến bài nộp Java chạy tốt trên NetBeans/IntelliJ nhưng báo lỗi **Compile Error (CE)** hoặc không chạy được trên CodePTIT là gì?",
+      "code_snippet": "package ptit.oop.bai1;\nimport java.util.Scanner;\npublic class Main { ... }",
+      "options": [
+        "Đặt tên biến ngắn hơn 3 ký tự",
+        "Quên xóa dòng khai báo `package ...;` ở đầu file mã nguồn",
+        "Đóng `Scanner` bằng `sc.close()` ở cuối `main`",
+        "Dùng `System.out.println` thay vì `printf`"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "CodePTIT biên dịch và chạy lớp ở gói mặc định (default package). Nếu giữ dòng `package ptit.oop.bai1;`, máy chấm sẽ không tìm thấy đúng đường dẫn gói hoặc báo lỗi cấu trúc file.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-01-03-04",
+      "subject": "java",
+      "chapter": "Chương 1: Tổng quan Lập trình hướng đối tượng & Java",
+      "difficulty": "medium",
+      "prompt_md": "Với bài `J01002` (tính tổng $1 + 2 + \\dots + N$, với $N \\le 10^9$), cách cài đặt nào vừa tránh tràn số vừa tránh TLE?",
+      "code_snippet": null,
+      "options": [
+        "Dùng vòng lặp `for (int i = 1; i <= n; i++) s += i;` với `int s`",
+        "Dùng công thức `int s = n * (n + 1) / 2;` với `int n`",
+        "Dùng đệ quy `sum(n) = n + sum(n - 1)`",
+        "Dùng kiểu `long n` và công thức `long s = n * (n + 1) / 2;`"
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "Khi $N = 10^9$, vòng lặp mất $10^9$ phép toán mỗi test (TLE), còn `int` bị tràn (tối đa $\\approx 2.14 \\times 10^9$). Công thức Gauss với kiểu `long` chạy trong $O(1)$ và chứa tốt giá trị $5 \\times 10^{17}$.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-02-01-01",
+      "subject": "java",
+      "chapter": "Chương 2: Ngôn ngữ Java cơ bản 1",
+      "difficulty": "easy",
+      "prompt_md": "Định danh (tên biến) nào sau đây **hợp lệ** theo quy tắc cú pháp của ngôn ngữ Java?",
+      "code_snippet": null,
+      "options": [
+        "`total-price`",
+        "`_studentScore2`",
+        "`2ndValue`",
+        "`class`"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "Định danh Java có thể bắt đầu bằng chữ cái, `_` hoặc `$`, không bắt đầu bằng chữ số (`2ndValue` sai), không chứa dấu `-` (`total-price` sai) và không trùng từ khóa (`class` sai).",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-02-01-02",
+      "subject": "java",
+      "chapter": "Chương 2: Ngôn ngữ Java cơ bản 1",
+      "difficulty": "medium",
+      "prompt_md": "Đoạn chương trình dưới đây thuộc loại lỗi nào?",
+      "code_snippet": "int a = 10, b = 0;\nSystem.out.println(a / b);",
+      "options": [
+        "Lỗi định dạng tên biến",
+        "Không có lỗi, in ra Infinity",
+        "Lỗi cú pháp (Syntax Error)",
+        "Lỗi thời gian chạy (Runtime Error)"
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "Phép chia hai số nguyên cho `0` hoàn toàn hợp lệ về cú pháp nên biên dịch thành công, nhưng khi JVM thực thi sẽ ném `ArithmeticException: / by zero` (Runtime Error). Chỉ số thực `double` chia `0.0` mới ra `Infinity`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-02-01-03",
+      "subject": "java",
+      "chapter": "Chương 2: Ngôn ngữ Java cơ bản 1",
+      "difficulty": "medium",
+      "prompt_md": "Khi giải bài `J01003` ($ax + b = 0$) với `double a = 4, b = 0;`, tại sao nên chuẩn hóa `if (x == 0) x = 0;` trước khi gọi `System.out.printf(\"%.2f\", x)`?",
+      "code_snippet": "double a = 4, b = 0;\ndouble x = -b / a;\nSystem.out.printf(\"%.2f\", x);",
+      "options": [
+        "Vì theo chuẩn số thực IEEE-754, `-0.0 / 4.0` tạo ra `-0.0` và in thành `-0.00` gây sai đáp án.",
+        "Vì Java tự động đổi kiểu `double` sang `int` khi kết quả bằng 0.",
+        "Vì `-b / a` sẽ gây lỗi `ArithmeticException`.",
+        "Vì `printf` không hỗ trợ in số 0."
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "Chuẩn dấu phẩy động IEEE-754 phân biệt `+0.0` và `-0.0`. Biểu thức `-0.0 / 4.0` sinh ra `-0.0` nên `printf(\"%.2f\", x)` sẽ xuất chuỗi `-0.00`, dễ gây Wrong Answer trên máy chấm.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-02-01-04",
+      "subject": "java",
+      "chapter": "Chương 2: Ngôn ngữ Java cơ bản 1",
+      "difficulty": "medium",
+      "prompt_md": "Chữ ký phương thức `main` chuẩn để JVM có thể khởi chạy chương trình Java là gì?",
+      "code_snippet": null,
+      "options": [
+        "`public void main(String[] args)`",
+        "`static main(String[] args)`",
+        "`public static void main(String[] args)`",
+        "`void main(String args)`"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "Phương thức `main` phải có đủ `public` (JVM gọi từ bên ngoài), `static` (gọi không cần tạo đối tượng), `void` (không trả giá trị) và tham số mảng chuỗi `String[] args`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-02-02-01",
+      "subject": "java",
+      "chapter": "Chương 2: Ngôn ngữ Java cơ bản 1",
+      "difficulty": "easy",
+      "prompt_md": "Kết quả in ra màn hình của đoạn mã dưới đây là gì?",
+      "code_snippet": "System.out.println(2 + 3 + \"Java\" + 2 + 3);",
+      "options": [
+        "`5Java5`",
+        "`23Java23`",
+        "`5Java23`",
+        "`23Java5`"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "Toán tử `+` kết hợp từ trái sang phải: `2 + 3` là cộng số nguyên được `5`; `5 + \"Java\"` thành `\"5Java\"`; sau đó mọi phép `+` tiếp theo đều là nối chuỗi nên kết quả là `5Java23`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-02-02-02",
+      "subject": "java",
+      "chapter": "Chương 2: Ngôn ngữ Java cơ bản 1",
+      "difficulty": "medium",
+      "prompt_md": "Tại sao đoạn mã tính tích hai số nguyên sau vẫn cho kết quả **sai (tràn số)** dù biến `res` có kiểu `long`?",
+      "code_snippet": "int a = 100000;\nint b = 100000;\nlong res = a * b;\nSystem.out.println(res);",
+      "options": [
+        "Vì biểu thức `a * b` được tính bằng kiểu `int` trước và tràn ngay tại đó, rồi mới mở rộng sang `long`.",
+        "Vì Java không cho phép nhân hai biến `int`.",
+        "Vì `System.out.println` cắt bớt chữ số của kiểu `long`.",
+        "Vì kiểu `long` chỉ chứa được tối đa $10^9$."
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "Hai toán hạng `a` và `b` đều là `int`, nên `a * b` ($10^{10}$) được tính trên 32-bit `int` và bị tràn thành số rác trước khi gán vào `res`. Cách sửa: `(long) a * b`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-02-02-03",
+      "subject": "java",
+      "chapter": "Chương 2: Ngôn ngữ Java cơ bản 1",
+      "difficulty": "easy",
+      "prompt_md": "Trong bài `J01005` (Chia tam giác), biểu thức nào tính đúng $h_i = H \\sqrt{\\frac{i}{N}}$ khi `int i, n, h`?",
+      "code_snippet": null,
+      "options": [
+        "`h * (int) Math.sqrt(i / n)`",
+        "`h * Math.sqrt(i / n)`",
+        "`(double) (h * Math.sqrt(i / n))`",
+        "`h * Math.sqrt((double) i / n)`"
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "Nếu không ép `i` hoặc `n` sang `double` trước khi chia, phép chia nguyên `i / n` luôn bằng `0` với mọi $1 \\le i < n$. Cần ép `(double) i / n` trước khi lấy căn.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-02-02-04",
+      "subject": "java",
+      "chapter": "Chương 2: Ngôn ngữ Java cơ bản 1",
+      "difficulty": "medium",
+      "prompt_md": "Khai báo biến nào sau đây sẽ gây **lỗi biên dịch (Compile Error)** trong Java?",
+      "code_snippet": null,
+      "options": [
+        "`char c = 'A';`",
+        "`float f = 3.14;`",
+        "`double d = 3.14;`",
+        "`long x = 10000000000L;`"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "Hằng số thực `3.14` mặc định có kiểu `double` (8 byte). Gán trực tiếp `double` vào `float` (4 byte) mà không có hậu tố `f`/`F` hoặc ép kiểu tường minh `(float)` sẽ bị trình biên dịch từ chối.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-02-03-01",
+      "subject": "java",
+      "chapter": "Chương 2: Ngôn ngữ Java cơ bản 1",
+      "difficulty": "easy",
+      "prompt_md": "Tại sao gọi `sc.nextLine()` ngay sau `sc.nextInt()` thường trả về chuỗi rỗng `\"\"`?",
+      "code_snippet": "int age = sc.nextInt();\nString name = sc.nextLine();",
+      "options": [
+        "Vì `Scanner` tự động đóng sau khi gọi `nextInt()`.",
+        "Vì `nextLine()` chỉ đọc được dữ liệu từ file chứ không đọc từ bàn phím.",
+        "Vì `nextInt()` xóa toàn bộ dòng văn bản phía sau nó.",
+        "Vì `nextInt()` chỉ đọc token số và để lại ký tự xuống dòng `'\\n'` trong bộ đệm; `nextLine()` gặp ngay `'\\n'` đó và dừng."
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "`nextInt()` đọc các chữ số của token nguyên rồi dừng con trỏ ngay trước `'\\n'`. Do đó `nextLine()` kế tiếp đọc phần còn lại của dòng cũ (rỗng) và tiêu thụ `'\\n'`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-02-03-02",
+      "subject": "java",
+      "chapter": "Chương 2: Ngôn ngữ Java cơ bản 1",
+      "difficulty": "easy",
+      "prompt_md": "Cách nào sau đây xử lý **triệt để nhất** hiện tượng trôi dòng khi đọc xen kẽ số nguyên và chuỗi có khoảng trắng?",
+      "code_snippet": null,
+      "options": [
+        "Thêm `Thread.sleep(100)` giữa hai lệnh nhập",
+        "Dùng `sc.next()` để đọc họ tên nhiều từ",
+        "Đọc số qua `Integer.parseInt(sc.nextLine().trim())` để mỗi lần đọc đều tiêu thụ trọn vẹn một dòng",
+        "Gọi `sc.close()` rồi tạo `new Scanner(System.in)` sau mỗi lần nhập"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "Đọc toàn bộ dòng bằng `sc.nextLine()`, cắt khoảng trắng thừa bằng `.trim()` rồi ép sang số bằng `Integer.parseInt(...)` đảm bảo con trỏ luôn sạch sẽ sang dòng kế tiếp.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-02-03-03",
+      "subject": "java",
+      "chapter": "Chương 2: Ngôn ngữ Java cơ bản 1",
+      "difficulty": "easy",
+      "prompt_md": "Câu lệnh `System.out.printf(\"SV%03d\", 7);` sẽ in ra kết quả nào?",
+      "code_snippet": null,
+      "options": [
+        "`SV 7`",
+        "`SV007`",
+        "`SV0007`",
+        "`SV700`"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "Định dạng `%03d` in số nguyên với độ rộng tối thiểu 3 ký tự và điền số `0` vào bên trái nếu thiếu, nên `7` trở thành `007`, ghép thành `SV007`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-02-03-04",
+      "subject": "java",
+      "chapter": "Chương 2: Ngôn ngữ Java cơ bản 1",
+      "difficulty": "medium",
+      "prompt_md": "Khi làm bài `J01007` (Kiểm tra số Fibonacci với $0 \\le N \\le 10^{18}$), chi tiết biên nào dễ bị bỏ sót dẫn tới WA?",
+      "code_snippet": null,
+      "options": [
+        "Số $0$ ($F_0 = 0$) cũng là một số Fibonacci hợp lệ và phải dùng kiểu `long` cho mảng tới $F_{92}$",
+        "Số 1 không phải số Fibonacci",
+        "Số Fibonacci thứ 10 vượt kiểu `int`",
+        "Cần đọc $N$ bằng kiểu `double`"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "Dãy Fibonacci theo chuẩn đề CodePTIT tính cả $F_0 = 0$, và vì $N$ lên tới $10^{18}$ nên cần dùng `long` (đủ chứa tới $F_{92} \\approx 7.54 \\times 10^{18}$).",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-03-01-01",
+      "subject": "java",
+      "chapter": "Chương 3: Ngôn ngữ Java cơ bản 2",
+      "difficulty": "easy",
+      "prompt_md": "Đoạn mã Java sau sẽ in ra gì khi biên dịch và thực thi?",
+      "code_snippet": "int x = 2;\nswitch (x) {\n    case 1: System.out.print(\"A\");\n    case 2: System.out.print(\"B\");\n    case 3: System.out.print(\"C\"); break;\n    default: System.out.print(\"D\");\n}",
+      "options": [
+        "`BC`",
+        "`B`",
+        "`BCD`",
+        "Lỗi biên dịch vì thiếu `break` ở case 2"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "Trong `switch` cổ điển, khi khớp `case 2` in `B`, do không có `break` nên luồng rơi tiếp (fall-through) xuống `case 3` in `C` rồi mới gặp `break` và thoát.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-03-01-02",
+      "subject": "java",
+      "chapter": "Chương 3: Ngôn ngữ Java cơ bản 2",
+      "difficulty": "easy",
+      "prompt_md": "Điểm khác biệt quan trọng giữa vòng lặp `while` và `do-while` là gì?",
+      "code_snippet": null,
+      "options": [
+        "`do-while` không cần dấu chấm phẩy `;` ở cuối.",
+        "`do-while` luôn chạy nhanh gấp đôi `while`.",
+        "`do-while` thực thi thân vòng lặp ít nhất một lần trước khi kiểm tra điều kiện, còn `while` kiểm tra điều kiện trước.",
+        "`while` không thể dùng với lệnh `continue`."
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "`while` là vòng lặp kiểm tra điều kiện đầu vào (có thể thực thi 0 lần), còn `do-while` kiểm tra ở cuối nên thân vòng lặp luôn chạy tối thiểu 1 lần và kết thúc bằng dấu `;`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-03-01-03",
+      "subject": "java",
+      "chapter": "Chương 3: Ngôn ngữ Java cơ bản 2",
+      "difficulty": "medium",
+      "prompt_md": "Trong thuật toán phân tích thừa số nguyên tố (`J01008`) với vòng lặp `for (long i = 2; i * i <= n; i++)`, dòng `if (n > 1)` sau vòng lặp có ý nghĩa gì?",
+      "code_snippet": "for (long i = 2; i * i <= n; i++) {\n    while (n % i == 0) n /= i;\n}\nif (n > 1) System.out.print(n + \"(1)\");",
+      "options": [
+        "Tránh lỗi chia cho 0.",
+        "Xử lý thừa số nguyên tố duy nhất (nếu có) lớn hơn $\\sqrt{N}$ còn sót lại sau khi đã chia hết các ước nhỏ.",
+        "In lại giá trị ban đầu của $n$.",
+        "Kiểm tra xem $n$ ban đầu có phải số chẵn không."
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "Một số nguyên dương $N$ chỉ có tối đa một thừa số nguyên tố lớn hơn $\\sqrt{N}$. Nếu sau khi chia sạch các ước $\\le \\sqrt{N}$ mà $n > 1$, phần còn lại chắc chắn là số nguyên tố với số mũ 1.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-03-01-04",
+      "subject": "java",
+      "chapter": "Chương 3: Ngôn ngữ Java cơ bản 2",
+      "difficulty": "medium",
+      "prompt_md": "Với bài `J01010` (Cắt đôi), nếu đầu vào là `8090`, kết quả đúng phải là gì?",
+      "code_snippet": null,
+      "options": [
+        "`0000`",
+        "`0`",
+        "`8090`",
+        "`INVALID`"
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "Khi cắt đôi: `8 -> 0`, `0 -> 0`, `9 -> 0`, `0 -> 0`. Toàn bộ chữ số đều biến thành `0` tạo giá trị bằng 0 không hợp lệ theo đề bài `J01010`, nên phải xuất `INVALID`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-03-02-01",
+      "subject": "java",
+      "chapter": "Chương 3: Ngôn ngữ Java cơ bản 2",
+      "difficulty": "easy",
+      "prompt_md": "Kết quả in ra màn hình của đoạn mã dưới đây là gì?",
+      "code_snippet": "static void swap(int a, int b) {\n    int tmp = a; a = b; b = tmp;\n}\npublic static void main(String[] args) {\n    int x = 3, y = 7;\n    swap(x, y);\n    System.out.println(x + \" \" + y);\n}",
+      "options": [
+        "Lỗi biên dịch vì không truyền con trỏ",
+        "`3 7`",
+        "`7 3`",
+        "`7 7`"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "Java truyền tham trị cho kiểu nguyên thủy: `a` và `b` chỉ là bản sao cục bộ của `x` và `y`, nên hoán đổi trong `swap` không tác động đến `x, y` ở `main`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-03-02-02",
+      "subject": "java",
+      "chapter": "Chương 3: Ngôn ngữ Java cơ bản 2",
+      "difficulty": "easy",
+      "prompt_md": "Cặp khai báo phương thức nào sau đây là **Nạp chồng (Method Overloading) hợp lệ** trong cùng một lớp?",
+      "code_snippet": null,
+      "options": [
+        "`int f(int a)` và `int f(int b)`",
+        "`static void f(int a)` và `void f(int a)`",
+        "`int f(int a)` và `double f(int a)`",
+        "`int f(int a)` và `int f(int a, int b)`"
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "Method Overloading yêu cầu cùng tên nhưng khác danh sách tham số (số lượng, kiểu hoặc thứ tự kiểu). Chỉ đổi kiểu trả về, đổi tên tham số, hoặc thêm/bớt `static` đều gây trùng chữ ký và lỗi biên dịch.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-03-02-03",
+      "subject": "java",
+      "chapter": "Chương 3: Ngôn ngữ Java cơ bản 2",
+      "difficulty": "easy",
+      "prompt_md": "Khi tính bội chung nhỏ nhất trong bài `J01011` với `long a, b`, tại sao nên viết `a / gcd(a, b) * b` thay vì `a * b / gcd(a, b)`?",
+      "code_snippet": null,
+      "options": [
+        "Vì chia trước giúp giảm giá trị trung gian, hạn chế nguy cơ tràn kiểu `long` khi tích `a * b` vượt $2^{63}-1$.",
+        "Vì thứ tự ưu tiên của phép `/` thấp hơn `*`.",
+        "Vì phép chia nhanh hơn phép nhân.",
+        "Vì `a * b` không chia hết cho `gcd(a, b)`."
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "Vì `gcd(a, b)` luôn là ước của `a`, phép `a / gcd(a, b)` chia hết hoàn toàn và giảm biên độ số trước khi nhân với `b`, tránh tràn số trung gian.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-03-02-04",
+      "subject": "java",
+      "chapter": "Chương 3: Ngôn ngữ Java cơ bản 2",
+      "difficulty": "medium",
+      "prompt_md": "Trong bài `J01012` (Đếm ước số chia hết cho 2 của $N$), nếu quên kiểm tra điều kiện `other != i` khi duyệt $i$ tới $\\sqrt{N}$, trường hợp nào sẽ cho kết quả sai?",
+      "code_snippet": null,
+      "options": [
+        "Khi $N$ là số lẻ bất kỳ",
+        "Khi $N = 2$",
+        "Khi $N$ là số chính phương chẵn (ví dụ $N = 4, 16, 36$)",
+        "Khi $N$ là số nguyên tố lẻ"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "Khi $N$ là số chính phương chẵn (như $16 = 4 \\times 4$), tại $i = 4$ ta có $other = 16 / 4 = 4 = i$. Nếu không kiểm tra `other != i`, ước chẵn $4$ sẽ bị đếm hai lần.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-03-03-01",
+      "subject": "java",
+      "chapter": "Chương 3: Ngôn ngữ Java cơ bản 2",
+      "difficulty": "easy",
+      "prompt_md": "Kết quả in ra màn hình của đoạn mã dưới đây là gì?",
+      "code_snippet": "Integer a = 127, b = 127;\nInteger c = 200, d = 200;\nSystem.out.println((a == b) + \" \" + (c == d));",
+      "options": [
+        "`false false`",
+        "`false true`",
+        "`true false`",
+        "`true true`"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "JVM lưu cache các đối tượng `Integer` trong khoảng $[-128, 127]$ nên `a` và `b` trỏ cùng một đối tượng (`true`). Với `200` nằm ngoài vùng cache, `c` và `d` là hai đối tượng khác nhau trên Heap (`false`).",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-03-03-02",
+      "subject": "java",
+      "chapter": "Chương 3: Ngôn ngữ Java cơ bản 2",
+      "difficulty": "easy",
+      "prompt_md": "Công thức chuẩn để sinh một số nguyên ngẫu nhiên nằm trong đoạn $[10, 50]$ (bao gồm cả 10 và 50) bằng `Random rand = new Random();` là gì?",
+      "code_snippet": null,
+      "options": [
+        "`rand.nextInt(41) + 10`",
+        "`rand.nextInt(40) + 10`",
+        "`rand.nextInt(51)`",
+        "`rand.nextInt(50) + 10`"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "`rand.nextInt(k)` sinh số nguyên trong $[0, k-1]$. Theo công thức `rand.nextInt(b - a + 1) + a`, với $a=10, b=50$ ta có `b - a + 1 = 41`, sinh ra $[0, 40]$ rồi cộng 10 được $[10, 50]$.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-03-03-03",
+      "subject": "java",
+      "chapter": "Chương 3: Ngôn ngữ Java cơ bản 2",
+      "difficulty": "easy",
+      "prompt_md": "Cách kiểm tra số nguyên dương `long n` ($n \\le 10^9$) có phải là số chính phương hay không (bài `J01026`) nào sau đây chính xác và an toàn nhất?",
+      "code_snippet": null,
+      "options": [
+        "`(int) n == Math.sqrt(n)`",
+        "`Math.sqrt(n) % 1 == 0.0`",
+        "`Math.pow(Math.sqrt(n), 2) == n`",
+        "`long r = (long) Math.sqrt(n); return r * r == n;`"
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "Ép căn bậc hai về kiểu nguyên `long r` rồi nhân lại `r * r == n` kiểm chứng hoàn toàn trên miền số nguyên, loại bỏ sai số biểu diễn số thực dấu phẩy động.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-03-03-04",
+      "subject": "java",
+      "chapter": "Chương 3: Ngôn ngữ Java cơ bản 2",
+      "difficulty": "medium",
+      "prompt_md": "Trong Java, tại sao `Math.abs(-5)` có thể gọi trực tiếp mà không cần viết dòng `import java.lang.Math;`?",
+      "code_snippet": null,
+      "options": [
+        "Vì trình biên dịch tự động tìm kiếm mọi lớp trên ổ đĩa.",
+        "Vì gói `java.lang` (chứa `Math`, `String`, `System`, Wrapper classes) luôn được Java tự động import vào mọi file mã nguồn.",
+        "Vì `Math` là một từ khóa nguyên thủy của Java.",
+        "Vì `Math` nằm trong gói `java.util`."
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "Mọi lớp thuộc gói lõi `java.lang` đều được trình biên dịch Java mặc định nạp sẵn mà không cần khai báo `import` tường minh.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-04-01-01",
+      "subject": "java",
+      "chapter": "Chương 4: Mảng, Xâu ký tự, StringBuilder, Regex & BigInteger",
+      "difficulty": "medium",
+      "prompt_md": "Kết quả của biểu thức `a == b` và `Arrays.equals(a, b)` trong đoạn mã dưới đây lần lượt là gì?",
+      "code_snippet": "int[] a = {1, 2, 3};\nint[] b = {1, 2, 3};\nSystem.out.println((a == b) + \" \" + Arrays.equals(a, b));",
+      "options": [
+        "`true true`",
+        "`false false`",
+        "`true false`",
+        "`false true`"
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "`a` và `b` là hai đối tượng mảng riêng biệt trên Heap nên `a == b` (so sánh địa chỉ) là `false`. `Arrays.equals(a, b)` so sánh từng cặp phần tử nên trả về `true`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-04-01-02",
+      "subject": "java",
+      "chapter": "Chương 4: Mảng, Xâu ký tự, StringBuilder, Regex & BigInteger",
+      "difficulty": "medium",
+      "prompt_md": "Gọi `Arrays.sort(a, 1, 4)` trên mảng `int[] a = {9, 7, 5, 3, 1};` sẽ cho mảng kết quả nào?",
+      "code_snippet": "int[] a = {9, 7, 5, 3, 1};\nArrays.sort(a, 1, 4);",
+      "options": [
+        "`[1, 3, 5, 7, 9]`",
+        "`[9, 1, 3, 5, 7]`",
+        "`[9, 3, 5, 7, 1]`",
+        "`[5, 7, 9, 3, 1]`"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "Tham số `(fromIndex, toIndex)` của `Arrays.sort` là nửa mở $[1, 4)$, nghĩa là chỉ sắp xếp các chỉ số `1, 2, 3` (`7, 5, 3` thành `3, 5, 7`), giữ nguyên chỉ số `0` và `4`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-04-01-03",
+      "subject": "java",
+      "chapter": "Chương 4: Mảng, Xâu ký tự, StringBuilder, Regex & BigInteger",
+      "difficulty": "medium",
+      "prompt_md": "Điều kiện tiên quyết để `Arrays.binarySearch(arr, key)` trả về kết quả đúng là gì?",
+      "code_snippet": null,
+      "options": [
+        "Các phần tử trong mảng phải là số dương.",
+        "Mảng phải được sắp xếp tăng dần trước khi tìm kiếm.",
+        "Mảng phải là mảng hai chiều.",
+        "Mảng phải có độ dài là lũy thừa của 2."
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "Tìm kiếm nhị phân dựa trên tính đơn điệu để loại bỏ một nửa không gian tìm kiếm ở mỗi bước ($O(\\log n)$); nếu mảng chưa sắp xếp tăng dần, kết quả là không xác định.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-04-01-04",
+      "subject": "java",
+      "chapter": "Chương 4: Mảng, Xâu ký tự, StringBuilder, Regex & BigInteger",
+      "difficulty": "hard",
+      "prompt_md": "Với ma trận vuông `int[][] a = new int[n][n]`, biểu thức nào lấy đúng số hàng và số cột của hàng thứ 0?",
+      "code_snippet": null,
+      "options": [
+        "`a.length` và `a[0].length`",
+        "`a.size()` và `a[0].size()`",
+        "`a.length()` và `a[0].length()`",
+        "`a.rows` và `a.cols`"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "Trong Java, `length` là thuộc tính (field) của mảng, không có dấu ngoặc đơn `()`. `a.length` là số hàng, còn `a[0].length` là độ dài hàng đầu tiên.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-04-02-01",
+      "subject": "java",
+      "chapter": "Chương 4: Mảng, Xâu ký tự, StringBuilder, Regex & BigInteger",
+      "difficulty": "medium",
+      "prompt_md": "Tại sao không nên dùng toán tử `+` nối `String` bên trong vòng lặp chạy $10^5$ lần?",
+      "code_snippet": "String s = \"\";\nfor (int i = 0; i < 100000; i++) s += \"a\";",
+      "options": [
+        "Vì `String` bất biến nên mỗi phép nối tạo chuỗi mới và chép lại toàn bộ dữ liệu cũ, gây độ phức tạp $O(N^2)$ và dễ TLE.",
+        "Vì `String` chỉ chứa tối đa 256 ký tự.",
+        "Vì toán tử `+` không hoạt động bên trong vòng lặp `for`.",
+        "Vì Java sẽ ném `StackOverflowError`."
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "Do tính bất biến của `String`, nối liên tiếp trong vòng lặp tạo ra $O(N)$ bản sao có tổng độ dài $1 + 2 + \\dots + N = O(N^2)$. Hãy dùng `StringBuilder.append()` để đạt $O(N)$.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-04-02-02",
+      "subject": "java",
+      "chapter": "Chương 4: Mảng, Xâu ký tự, StringBuilder, Regex & BigInteger",
+      "difficulty": "medium",
+      "prompt_md": "Để tách xâu `\"  Lap   trinh   Java  \"` thành mảng gồm đúng 3 từ `[\"Lap\", \"trinh\", \"Java\"]`, lệnh nào sau đây chính xác?",
+      "code_snippet": null,
+      "options": [
+        "`s.trim().split(\"s+\")`",
+        "`s.split(\" \")`",
+        "`s.trim().split(\"\\\\s+\")`",
+        "`s.split(\".\")`"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "`trim()` loại bỏ khoảng trắng đầu/cuối chuỗi (tránh sinh phần tử rỗng `\"\"` ở đầu mảng), còn Regex `\\\\s+` tách theo một hoặc nhiều ký tự khoảng trắng liên tiếp.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-04-02-03",
+      "subject": "java",
+      "chapter": "Chương 4: Mảng, Xâu ký tự, StringBuilder, Regex & BigInteger",
+      "difficulty": "medium",
+      "prompt_md": "Trong bài `J03025` (Xâu đối xứng — bắt buộc thay đổi **đúng 1 ký tự** để thành xâu đối xứng), kết quả với hai xâu `\"abba\"` và `\"abcba\"` lần lượt là gì?",
+      "code_snippet": null,
+      "options": [
+        "`YES` và `NO`",
+        "`NO` và `YES`",
+        "`NO` và `NO`",
+        "`YES` và `YES`"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "`\"abba\"` có độ dài chẵn và đã đối xứng (`diff = 0`); đổi bất kỳ 1 ký tự nào cũng phá vỡ đối xứng nên kết quả là `NO`. `\"abcba\"` có độ dài lẻ nên đổi ký tự chính giữa `'c'` thành ký tự khác vẫn đối xứng (`YES`).",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-04-02-04",
+      "subject": "java",
+      "chapter": "Chương 4: Mảng, Xâu ký tự, StringBuilder, Regex & BigInteger",
+      "difficulty": "hard",
+      "prompt_md": "Kết quả của câu lệnh `\"a.b.c\".split(\".\").length` trong Java là bao nhiêu?",
+      "code_snippet": "System.out.println(\"a.b.c\".split(\".\").length);",
+      "options": [
+        "`3`",
+        "`5`",
+        "`1`",
+        "`0`"
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "Trong Regex, dấu `.` khớp với mọi ký tự, nên mọi ký tự đều trở thành dấu phân cách và `split` loại bỏ các chuỗi rỗng ở cuối, trả về mảng độ dài `0`! Muốn tách theo dấu chấm thật phải viết `split(\"\\\\.\")`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-04-03-01",
+      "subject": "java",
+      "chapter": "Chương 4: Mảng, Xâu ký tự, StringBuilder, Regex & BigInteger",
+      "difficulty": "medium",
+      "prompt_md": "Kết quả in ra màn hình của đoạn mã dưới đây là gì?",
+      "code_snippet": "BigInteger a = new BigInteger(\"100\");\nBigInteger b = new BigInteger(\"50\");\na.add(b);\nSystem.out.println(a);",
+      "options": [
+        "Lỗi biên dịch vì không có toán tử `+`",
+        "`100`",
+        "`150`",
+        "`50`"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "`BigInteger` là lớp bất biến (immutable). Lời gọi `a.add(b)` tạo ra một đối tượng mới mang giá trị `150` nhưng không được gán lại cho `a`, nên `a` vẫn giữ nguyên `100`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-04-03-02",
+      "subject": "java",
+      "chapter": "Chương 4: Mảng, Xâu ký tự, StringBuilder, Regex & BigInteger",
+      "difficulty": "medium",
+      "prompt_md": "Phương thức nào của lớp `BigInteger` tính trực tiếp ước chung lớn nhất cho bài `J03011`?",
+      "code_snippet": null,
+      "options": [
+        "`a.lcm(b)`",
+        "`Math.gcd(a, b)`",
+        "`BigInteger.uscln(a, b)`",
+        "`a.gcd(b)`"
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "`java.math.BigInteger` tích hợp sẵn phương thức thể hiện `a.gcd(b)` trả về ước chung lớn nhất không âm của `a` và `b`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-04-03-03",
+      "subject": "java",
+      "chapter": "Chương 4: Mảng, Xâu ký tự, StringBuilder, Regex & BigInteger",
+      "difficulty": "medium",
+      "prompt_md": "Khi truyền chuỗi có nhiều số 0 đứng đầu vào `new BigInteger(\"00045\")`, giá trị chuỗi khi gọi `.toString()` là gì?",
+      "code_snippet": null,
+      "options": [
+        "`\"45\"`",
+        "`\"0\"`",
+        "`\"00045\"`",
+        "Ném `NumberFormatException`"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "`BigInteger` tự động bỏ qua các chữ số `0` vô nghĩa ở đầu khi phân tích chuỗi số hệ thập phân và biểu diễn lại thành `\"45\"`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-04-03-04",
+      "subject": "java",
+      "chapter": "Chương 4: Mảng, Xâu ký tự, StringBuilder, Regex & BigInteger",
+      "difficulty": "hard",
+      "prompt_md": "Sự khác biệt giữa `a.mod(b)` và `a.remainder(b)` trong `BigInteger` khi `a` là số âm (ví dụ `a = -7, b = 3`) là gì?",
+      "code_snippet": null,
+      "options": [
+        "Cả hai đều ném ngoại lệ.",
+        "`remainder` trả về `2`, còn `mod` trả về `-1`.",
+        "`mod` luôn trả về số dư không âm (`2`), còn `remainder` giữ dấu của số bị chia (`-1`).",
+        "Cả hai đều trả về `-1`."
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "`a.mod(b)` tính đồng dư toán học luôn trong đoạn $[0, b-1]$ (với $-7 \\equiv 2 \\pmod 3$), còn `a.remainder(b)` tương đương phép `%` của Java nên cho `-1`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-05-01-01",
+      "subject": "java",
+      "chapter": "Chương 5: Lớp, Đối tượng & 4 trụ cột OOP",
+      "difficulty": "medium",
+      "prompt_md": "Điều gì xảy ra nếu một lớp chỉ định nghĩa constructor có tham số `public Point(int x, int y)` và ta gọi `new Point()`?",
+      "code_snippet": "class Point {\n    int x, y;\n    Point(int x, int y) { this.x = x; this.y = y; }\n}\nPoint p = new Point();",
+      "options": [
+        "Ném `NullPointerException` lúc chạy.",
+        "Tự động gọi `Point(0, 0)`.",
+        "Lỗi biên dịch vì Java không tự sinh constructor mặc định khi lớp đã có constructor tường minh.",
+        "Chạy bình thường với `x = 0, y = 0`."
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "Trình biên dịch chỉ sinh constructor mặc định không tham số khi lập trình viên không khai báo bất kỳ constructor nào. Khi đã có `Point(int, int)`, lệnh `new Point()` bị báo lỗi biên dịch.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-05-01-02",
+      "subject": "java",
+      "chapter": "Chương 5: Lớp, Đối tượng & 4 trụ cột OOP",
+      "difficulty": "medium",
+      "prompt_md": "Phạm vi truy cập nào cho phép **lớp con ở khác package** truy cập vào thuộc tính/phương thức của lớp cha nhưng vẫn ẩn với các lớp ngoài không kế thừa?",
+      "code_snippet": null,
+      "options": [
+        "`protected`",
+        "`default` (không ghi từ khóa)",
+        "`static`",
+        "`private`"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "`protected` mở rộng hơn `default`: cho phép truy cập trong cùng package VÀ từ các lớp con (subclass) dù nằm ở package khác.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-05-01-03",
+      "subject": "java",
+      "chapter": "Chương 5: Lớp, Đối tượng & 4 trụ cột OOP",
+      "difficulty": "medium",
+      "prompt_md": "Vì sao khi tạo biến đếm mã sinh viên tự động tăng (`SV001`, `SV002`...) trong lớp `SinhVien`, ta cần khai báo `private static int counter = 1;`?",
+      "code_snippet": null,
+      "options": [
+        "Vì Java cấm dùng biến `int` thông thường trong constructor.",
+        "Vì biến `static` không thể thay đổi giá trị.",
+        "Vì biến `static` chỉ tồn tại trong phương thức `main`.",
+        "Vì biến `static` thuộc về lớp và được dùng chung bởi mọi đối tượng `SinhVien`, giúp giá trị tăng liên tục sau mỗi lần gọi `new`."
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "Nếu không có `static`, mỗi đối tượng `SinhVien` mới sẽ có bản sao `counter` riêng bắt đầu lại từ `1`, dẫn tới mọi sinh viên đều bị trùng mã `SV001`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-05-01-04",
+      "subject": "java",
+      "chapter": "Chương 5: Lớp, Đối tượng & 4 trụ cột OOP",
+      "difficulty": "hard",
+      "prompt_md": "Khi gọi `System.out.println(sv);` với `sv` là một đối tượng của lớp `SinhVien`, Java ngầm thực thi phương thức nào?",
+      "code_snippet": null,
+      "options": [
+        "`sv.valueOf()`",
+        "`sv.toString()`",
+        "`sv.print()`",
+        "`sv.display()`"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "`println(Object)` tự động gọi `String.valueOf(obj)`, và bên trong đó gọi `obj.toString()` (nếu `obj != null`). Nếu không ghi đè `toString()`, Java sẽ in tên lớp kèm mã băm dạng `SinhVien@1b6d3586`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-05-02-01",
+      "subject": "java",
+      "chapter": "Chương 5: Lớp, Đối tượng & 4 trụ cột OOP",
+      "difficulty": "medium",
+      "prompt_md": "Đoạn mã kế thừa dưới đây gặp lỗi gì khi biên dịch?",
+      "code_snippet": "class Animal {\n    Animal(String name) {}\n}\nclass Dog extends Animal {\n    Dog() {}\n}",
+      "options": [
+        "Chạy bình thường và `name` nhận `null`.",
+        "Lỗi runtime `NullPointerException`.",
+        "Lỗi biên dịch vì `Dog` không có từ khóa `public`.",
+        "Lỗi biên dịch vì `Dog()` ngầm gọi `super()`, nhưng lớp `Animal` không có constructor không tham số."
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "Constructor lớp con luôn gọi `super()` mặc định ở dòng đầu nếu lập trình viên không chỉ định `super(...)`. Vì `Animal` chỉ có `Animal(String)`, trình biên dịch không tìm thấy `Animal()` nên báo lỗi.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-05-02-02",
+      "subject": "java",
+      "chapter": "Chương 5: Lớp, Đối tượng & 4 trụ cột OOP",
+      "difficulty": "medium",
+      "prompt_md": "Quy tắc nào sau đây là **ĐÚNG** khi ghi đè phương thức (`@Override`) ở lớp con?",
+      "code_snippet": null,
+      "options": [
+        "Java cho phép một lớp `extends` đồng thời hai lớp cha.",
+        "Có thể ghi đè phương thức được khai báo `final` của lớp cha.",
+        "Phạm vi truy cập của phương thức ở lớp con phải bằng hoặc rộng hơn lớp cha (không được thu hẹp).",
+        "Phương thức ghi đè bắt buộc phải thay đổi danh sách tham số."
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "Ghi đè yêu cầu giữ nguyên chữ ký (tên + tham số), không thể ghi đè `final`/`private`/`static`, và không được thu hẹp access modifier (ví dụ `protected` không thể hạ xuống `private`).",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-05-02-03",
+      "subject": "java",
+      "chapter": "Chương 5: Lớp, Đối tượng & 4 trụ cột OOP",
+      "difficulty": "medium",
+      "prompt_md": "Mục đích chính của việc viết chú thích `@Override` trên phương thức lớp con là gì?",
+      "code_snippet": null,
+      "options": [
+        "Bắt buộc JVM cấp phát thêm bộ nhớ cho lớp con.",
+        "Nhờ trình biên dịch xác nhận phương thức này thực sự ghi đè một phương thức hợp lệ của lớp cha, phát hiện sớm lỗi gõ sai tên hoặc sai tham số.",
+        "Cho phép lớp con truy cập trực tiếp biến `private` của lớp cha.",
+        "Tăng tốc độ thực thi chương trình lên gấp đôi."
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "Nếu bạn viết nhầm `public String tostring()` có gắn `@Override`, `javac` sẽ báo lỗi ngay lập tức thay vì âm thầm tạo ra một phương thức mới hoàn toàn.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-05-02-04",
+      "subject": "java",
+      "chapter": "Chương 5: Lớp, Đối tượng & 4 trụ cột OOP",
+      "difficulty": "hard",
+      "prompt_md": "Kết quả in ra của đoạn mã khởi tạo đối tượng kế thừa sau là gì?",
+      "code_snippet": "class A { A() { System.out.print(\"A\"); } }\nclass B extends A { B() { System.out.print(\"B\"); } }\nclass C extends B { C() { System.out.print(\"C\"); } }\n// Trong main:\nnew C();",
+      "options": [
+        "`ABC`",
+        "`CBA`",
+        "`C`",
+        "`ACB`"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "Chuỗi lời gọi `super()` ngầm đi ngược từ `C -> B -> A`, sau đó thân constructor thực thi từ lớp cha cao nhất xuống lớp con: `A`, rồi `B`, rồi `C`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-05-03-01",
+      "subject": "java",
+      "chapter": "Chương 5: Lớp, Đối tượng & 4 trụ cột OOP",
+      "difficulty": "medium",
+      "prompt_md": "Kết quả in ra màn hình của đoạn mã minh họa tính đa hình dưới đây là gì?",
+      "code_snippet": "class Shape {\n    void draw() { System.out.print(\"Shape\"); }\n}\nclass Circle extends Shape {\n    @Override\n    void draw() { System.out.print(\"Circle\"); }\n}\n// Trong main:\nShape s = new Circle();\ns.draw();",
+      "options": [
+        "`Circle`",
+        "`Shape`",
+        "`ShapeCircle`",
+        "Lỗi biên dịch vì không thể gán `Circle` cho biến kiểu `Shape`"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "Nhờ cơ chế liên kết động (dynamic binding) của đa hình, phương thức được gọi phụ thuộc vào kiểu đối tượng thực tế trên Heap (`Circle`), không phải kiểu khai báo của biến (`Shape`).",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-05-03-02",
+      "subject": "java",
+      "chapter": "Chương 5: Lớp, Đối tượng & 4 trụ cột OOP",
+      "difficulty": "medium",
+      "prompt_md": "Sự khác biệt đúng giữa `abstract class` và `interface` trong Java là gì?",
+      "code_snippet": null,
+      "options": [
+        "`interface` có thể khai báo constructor có tham số.",
+        "`interface` có thể khởi tạo trực tiếp bằng `new InterfaceName()`.",
+        "Một lớp chỉ `extends` được 1 `abstract class` nhưng có thể `implements` nhiều `interface` cùng lúc.",
+        "`abstract class` không được phép có thuộc tính hay phương thức bình thường."
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "Java hỗ trợ đơn kế thừa cho lớp (`extends`) nhưng hỗ trợ đa cài đặt cho giao diện (`implements`), giúp khắc phục hạn chế của đơn kế thừa mà vẫn an toàn.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-05-03-03",
+      "subject": "java",
+      "chapter": "Chương 5: Lớp, Đối tượng & 4 trụ cột OOP",
+      "difficulty": "medium",
+      "prompt_md": "Ngoại lệ nào sẽ xảy ra khi ép kiểu (downcasting) sai đối tượng như đoạn mã dưới đây?",
+      "code_snippet": "Object obj = \"PTIT\";\nInteger num = (Integer) obj;",
+      "options": [
+        "`NumberFormatException`",
+        "`ClassCastException`",
+        "`ArrayIndexOutOfBoundsException`",
+        "`NullPointerException`"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "`obj` thực tế trỏ tới một `String`, không phải `Integer`. Khi ép kiểu tường minh sang `Integer` lúc chạy, JVM sẽ ném `ClassCastException`. Cần kiểm tra `if (obj instanceof Integer)` trước.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-05-03-04",
+      "subject": "java",
+      "chapter": "Chương 5: Lớp, Đối tượng & 4 trụ cột OOP",
+      "difficulty": "hard",
+      "prompt_md": "Trong bài `J05007` (Sắp xếp danh sách nhân viên theo tuổi từ **già nhất đến trẻ nhất**), hai nhân viên sinh ngày `01/05/1990` và `20/12/1988` thì ai phải đứng trước?",
+      "code_snippet": null,
+      "options": [
+        "`01/05/1990` đứng trước vì chuỗi `\"01/...\" < \"20/...\"`.",
+        "So sánh trực tiếp chuỗi `dd/mm/yyyy` theo thứ tự từ điển là đủ.",
+        "So sánh theo tháng sinh trước rồi mới đến năm sinh.",
+        "`20/12/1988` đứng trước vì năm sinh nhỏ hơn nghĩa là nhiều tuổi hơn (so sánh theo `yyyyMMdd` tăng dần)."
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "So sánh chuỗi `dd/mm/yyyy` trực tiếp sẽ sai hoàn toàn vì ngày đứng trước năm. Phải chuyển sang khóa `yyyyMMdd` (hoặc so lần lượt năm, tháng, ngày) theo thứ tự tăng dần để người lớn tuổi nhất đứng đầu.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-06-01-01",
+      "subject": "java",
+      "chapter": "Chương 6: Java Collections Framework & Generics",
+      "difficulty": "medium",
+      "prompt_md": "Điều gì xảy ra khi thực thi đoạn mã sau?",
+      "code_snippet": "ArrayList<Integer> list = new ArrayList<>(Arrays.asList(10, 20, 30));\nlist.remove(1);\nSystem.out.println(list);",
+      "options": [
+        "Ném `IndexOutOfBoundsException`.",
+        "In ra `[10, 30]` vì `remove(int index)` xóa phần tử tại chỉ số 1.",
+        "In ra `[10, 20, 30]` vì không tìm thấy giá trị 1.",
+        "In ra `[20, 30]` vì xóa phần tử đầu tiên."
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "`ArrayList` nạp chồng hai phương thức `remove(int index)` và `remove(Object o)`. Khi truyền kiểu nguyên thủy `1`, Java gọi `remove(int)` nên xóa phần tử ở vị trí chỉ số `1` (tức giá trị `20`).",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-06-01-02",
+      "subject": "java",
+      "chapter": "Chương 6: Java Collections Framework & Generics",
+      "difficulty": "medium",
+      "prompt_md": "Tại sao gọi `list.remove(x)` trực tiếp bên trong vòng lặp `for-each` thường gây lỗi gì?",
+      "code_snippet": "for (String s : list) {\n    if (s.isEmpty()) list.remove(s);\n}",
+      "options": [
+        "`IllegalArgumentException`",
+        "Không lỗi, chạy an toàn như `Iterator`",
+        "`NullPointerException`",
+        "`ConcurrentModificationException`"
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "Vòng `for-each` dùng một `Iterator` ngầm kiểm tra cấu trúc (fail-fast). Sửa trực tiếp `list` bên ngoài `Iterator` sẽ lập tức kích hoạt `ConcurrentModificationException`. Hãy dùng `it.remove()` hoặc `list.removeIf(...)`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-06-01-03",
+      "subject": "java",
+      "chapter": "Chương 6: Java Collections Framework & Generics",
+      "difficulty": "medium",
+      "prompt_md": "Trong thuật toán giải `J08021` (Dãy ngoặc đúng dài nhất) dùng stack lưu chỉ số, việc đẩy sẵn mốc `-1` trước vòng lặp nhằm mục đích gì?",
+      "code_snippet": null,
+      "options": [
+        "Làm mốc ranh giới trước chỉ số `0` để khi toàn bộ tiền tố `0..i` khớp ngoặc đúng, độ dài được tính chính xác là `i - (-1) = i + 1`.",
+        "Đếm tổng số dấu ngoặc mở.",
+        "Đánh dấu chuỗi rỗng.",
+        "Tránh tràn bộ nhớ stack."
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "Ví dụ với `\"()\"`, sau khi pop chỉ số `0` tại `i = 1`, đỉnh stack còn lại là `-1`, cho phép tính độ dài chuẩn xác `1 - (-1) = 2` mà không cần tách nhánh riêng.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-06-01-04",
+      "subject": "java",
+      "chapter": "Chương 6: Java Collections Framework & Generics",
+      "difficulty": "hard",
+      "prompt_md": "Điều kiện cần và đủ để một đồ thị vô hướng có $N$ đỉnh ($N \\ge 3$) và $N-1$ cạnh là **đồ thị hình sao** (bài `J08012`) là gì?",
+      "code_snippet": null,
+      "options": [
+        "Tổng bậc các đỉnh bằng $N$.",
+        "Đồ thị có ít nhất một chu trình độ dài 3.",
+        "Có đúng 1 đỉnh bậc $N-1$ và $N-1$ đỉnh còn lại đều có bậc $1$.",
+        "Mọi đỉnh đều có bậc bằng 2."
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "Đồ thị hình sao có một đỉnh trung tâm nối trực tiếp tới tất cả $N-1$ đỉnh lá, nên đỉnh tâm có bậc $N-1$ và mọi đỉnh lá có bậc $1$.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-06-02-01",
+      "subject": "java",
+      "chapter": "Chương 6: Java Collections Framework & Generics",
+      "difficulty": "easy",
+      "prompt_md": "Cần đếm số lần xuất hiện của các từ trong văn bản và in ra theo **đúng thứ tự xuất hiện đầu tiên** của mỗi từ. Lớp `Map` nào phù hợp nhất?",
+      "code_snippet": null,
+      "options": [
+        "`TreeMap<String, Integer>`",
+        "`ArrayList<String>`",
+        "`LinkedHashMap<String, Integer>`",
+        "`HashMap<String, Integer>`"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "`LinkedHashMap` duy trì danh sách liên kết song song với bảng băm nên vừa truy xuất $O(1)$ vừa giữ nguyên thứ tự chèn đầu tiên của các khóa.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-06-02-02",
+      "subject": "java",
+      "chapter": "Chương 6: Java Collections Framework & Generics",
+      "difficulty": "medium",
+      "prompt_md": "Kết quả in ra màn hình của đoạn mã dưới đây là gì?",
+      "code_snippet": "Set<Integer> s = new TreeSet<>(Arrays.asList(20, 1, 4, 2, 1, 3));\nSystem.out.println(s);",
+      "options": [
+        "`[1, 2, 3, 4, 20]`",
+        "`[20, 1, 4, 2, 3]`",
+        "`[20, 4, 3, 2, 1]`",
+        "`[20, 1, 4, 2, 1, 3]`"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "`TreeSet` vừa loại bỏ các phần tử trùng lặp (số `1`) vừa tự động sắp xếp phần tử theo thứ tự tự nhiên tăng dần.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-06-02-03",
+      "subject": "java",
+      "chapter": "Chương 6: Java Collections Framework & Generics",
+      "difficulty": "medium",
+      "prompt_md": "Trong bài `J05024` (Liệt kê sinh viên theo ngành), điều kiện lọc đặc biệt nào dễ gây WA nếu bỏ sót?",
+      "code_snippet": null,
+      "options": [
+        "Sắp xếp lại danh sách sinh viên theo tên.",
+        "Chỉ in sinh viên khóa B16.",
+        "Bỏ qua sinh viên ngành Điện tử.",
+        "Với ngành Công nghệ thông tin (`DCCN`) và An toàn thông tin (`DCAT`), phải loại trừ các sinh viên có mã lớp bắt đầu bằng chữ `'E'`."
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "Theo đặc tả bài `J05024`, sinh viên lớp bắt đầu bằng `'E'` không thuộc diện liệt kê của hai ngành `DCCN` và `DCAT`, nên phải kiểm tra `!lop.startsWith(\"E\")`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-06-02-04",
+      "subject": "java",
+      "chapter": "Chương 6: Java Collections Framework & Generics",
+      "difficulty": "hard",
+      "prompt_md": "Độ phức tạp trung bình của thao tác tìm kiếm khóa (`containsKey` / `get`) trong `HashMap` so với `TreeMap` lần lượt là gì?",
+      "code_snippet": null,
+      "options": [
+        "$O(1)$ và $O(n)$",
+        "$O(1)$ và $O(\\log n)$",
+        "$O(n)$ và $O(1)$",
+        "$O(\\log n)$ và $O(\\log n)$"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "`HashMap` sử dụng bảng băm cho thời gian tra cứu trung bình $O(1)$, còn `TreeMap` sử dụng cây đỏ-đen cân bằng nên mọi thao tác tìm/thêm/xóa đều tốn $O(\\log n)$.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-06-03-01",
+      "subject": "java",
+      "chapter": "Chương 6: Java Collections Framework & Generics",
+      "difficulty": "medium",
+      "prompt_md": "Tại sao viết `return (int)(o.gpa - this.gpa);` trong `compareTo` (bài `J05018`) lại gây lỗi sắp xếp nghiêm trọng?",
+      "code_snippet": "@Override\npublic int compareTo(HocSinh o) {\n    return (int)(o.gpa - this.gpa);\n}",
+      "options": [
+        "Vì `compareTo` chỉ chấp nhận kiểu `double`.",
+        "Vì phép trừ hai số `double` sẽ gây `ArithmeticException`.",
+        "Vì `Collections.sort` không sắp xếp được giảm dần.",
+        "Vì khi hai điểm chênh nhau nhỏ hơn 1.0 (ví dụ `8.9 - 8.2 = 0.7`), ép kiểu `(int)` cắt về `0`, làm trình sắp xếp tưởng hai học sinh bằng điểm nhau."
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "Ép `(int)` làm mất phần thập phân, nên mọi cặp điểm lệch nhau dưới 1.0 đều bị trả về `0`. Cách viết chuẩn tuyệt đối là `Double.compare(o.gpa, this.gpa)`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-06-03-02",
+      "subject": "java",
+      "chapter": "Chương 6: Java Collections Framework & Generics",
+      "difficulty": "medium",
+      "prompt_md": "Khai báo Generic nào sau đây gây **lỗi biên dịch** trong Java?",
+      "code_snippet": null,
+      "options": [
+        "`Map<String, List<Integer>> m = new HashMap<>();`",
+        "`ArrayList<Integer> a = new ArrayList<>();`",
+        "`ArrayList<int> a = new ArrayList<>();`",
+        "`Pair<String, Double> p = new Pair<>(\"GPA\", 3.8);`"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "Generics trong Java sử dụng cơ chế xóa kiểu (type erasure) về `Object`, nên tham số kiểu chỉ chấp nhận kiểu tham chiếu (lớp/Wrapper), không chấp nhận kiểu nguyên thủy như `int`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-06-03-03",
+      "subject": "java",
+      "chapter": "Chương 6: Java Collections Framework & Generics",
+      "difficulty": "medium",
+      "prompt_md": "Sự khác biệt giữa `Comparable` và `Comparator` là gì?",
+      "code_snippet": null,
+      "options": [
+        "`Comparator` chỉ sắp xếp được chuỗi, còn `Comparable` chỉ sắp xếp được số.",
+        "`Comparable` định nghĩa một thứ tự mặc định ngay trong lớp đối tượng (`compareTo`), còn `Comparator` tách tiêu chí sắp xếp ra ngoài (`compare`) giúp linh hoạt sắp theo nhiều tiêu chí khác nhau.",
+        "Chỉ có thể dùng `Comparable` với `ArrayList`.",
+        "`Comparable` chạy trong $O(N)$, còn `Comparator` chạy trong $O(N^2)$."
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "`Comparable` tích hợp trực tiếp 1 thứ tự tự nhiên trong lớp, trong khi `Comparator` cho phép tạo nhiều bộ so sánh độc lập bên ngoài mà không cần sửa mã lớp gốc.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-06-03-04",
+      "subject": "java",
+      "chapter": "Chương 6: Java Collections Framework & Generics",
+      "difficulty": "hard",
+      "prompt_md": "Khi giải bài `J05021` (Sắp xếp theo mã sinh viên — **không cho trước số lượng sinh viên $N$**), cách đọc dữ liệu chuẩn đến cuối luồng là gì?",
+      "code_snippet": null,
+      "options": [
+        "Dùng vòng lặp `while (sc.hasNextLine())` để đọc liên tiếp từng nhóm 4 dòng của mỗi sinh viên tới khi hết EOF.",
+        "Đọc cố định 1000 sinh viên.",
+        "Đọc dòng đầu tiên làm biến `int n`.",
+        "Dùng `for (int i = 0; i < args.length; i++)`."
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "Khi đề không cho số lượng phần tử $N$ ở đầu vào, phải kiểm tra điều kiện kết thúc luồng `sc.hasNextLine()` (hoặc `br.readLine() != null`) cho đến khi gặp EOF.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-07-01-01",
+      "subject": "java",
+      "chapter": "Chương 7: Vào ra File văn bản & Nhị phân DATA.in",
+      "difficulty": "easy",
+      "prompt_md": "Tại sao khi mở `new Scanner(new File(\"C:\\\\Code\\\\DATA.in\"))` lại bị lỗi `FileNotFoundException` trên máy chấm CodePTIT?",
+      "code_snippet": null,
+      "options": [
+        "Vì máy chấm chạy trên Linux với file `DATA.in` nằm ngay thư mục hiện tại, nên bắt buộc phải dùng đường dẫn tương đối `new File(\"DATA.in\")`.",
+        "Vì Java không hỗ trợ đọc file từ ổ đĩa C.",
+        "Vì `Scanner` chỉ đọc được tệp có đuôi `.txt`.",
+        "Vì tên biến `sc` bị trùng từ khóa hệ thống."
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "Máy chấm Linux đặt file dữ liệu mẫu cùng thư mục thực thi với chương trình. Dùng đường dẫn tuyệt đối Windows chắc chắn không tồn tại và gây `FileNotFoundException`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-07-01-02",
+      "subject": "java",
+      "chapter": "Chương 7: Vào ra File văn bản & Nhị phân DATA.in",
+      "difficulty": "medium",
+      "prompt_md": "Trong bài `J07002` (Tính tổng các số kiểu `int` trong file `DATA.in` có chứa cả chữ và số 20 chữ số), kỹ thuật nào vừa loại từ chữ vừa loại số tràn `int` gọn nhất?",
+      "code_snippet": null,
+      "options": [
+        "Dùng `sc.nextDouble()` rồi ép kiểu sang `int`.",
+        "Dùng `Long.parseLong(sc.next())` rồi cộng thẳng vào tổng.",
+        "Đọc từng token bằng `sc.next()` và gọi `Integer.parseInt(token)` trong khối `try-catch (NumberFormatException)`.",
+        "Chỉ kiểm tra ký tự đầu tiên có nằm trong `'0'..'9'` không."
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "`Integer.parseInt(token)` chỉ thành công với chuỗi biểu diễn đúng số nguyên nằm trong $[-2^{31}, 2^{31}-1]$; cả chuỗi chữ lẫn số vượt miền `int` đều ném `NumberFormatException` nên bị lọc tự động.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-07-01-03",
+      "subject": "java",
+      "chapter": "Chương 7: Vào ra File văn bản & Nhị phân DATA.in",
+      "difficulty": "medium",
+      "prompt_md": "Nếu trong vòng lặp đọc file hỗn hợp bạn viết đoạn mã sau, điều gì sẽ xảy ra khi gặp từ `\"hello\"`?",
+      "code_snippet": "while (sc.hasNext()) {\n    if (sc.hasNextInt()) {\n        sum += sc.nextInt();\n    }\n}",
+      "options": [
+        "Tự động kết thúc vòng lặp `while`.",
+        "Rơi vào vòng lặp vô hạn (TLE) vì `hasNextInt()` chỉ nhìn trước mà không tiêu thụ token `\"hello\"`.",
+        "Ném `IOException`.",
+        "Bỏ qua `\"hello\"` và tiếp tục đọc token tiếp theo."
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "`hasNextInt()` chỉ kiểm tra token kế tiếp chứ không dịch con trỏ đọc. Thiếu nhánh `else { sc.next(); }` khiến con trỏ đứng mãi ở `\"hello\"`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-07-01-04",
+      "subject": "java",
+      "chapter": "Chương 7: Vào ra File văn bản & Nhị phân DATA.in",
+      "difficulty": "hard",
+      "prompt_md": "Để giải bài `J07007` (Liệt kê các từ khác nhau không phân biệt hoa/thường trong `VANBAN.in` theo thứ tự từ điển), cấu trúc dữ liệu nào gọn và hiệu quả nhất?",
+      "code_snippet": null,
+      "options": [
+        "`ArrayList<String>` kết hợp vòng lặp kiểm tra trùng $O(N^2)$",
+        "`HashSet<String>` không sắp xếp",
+        "`ArrayDeque<String>`",
+        "`TreeSet<String>` với mỗi token được chuyển qua `.toLowerCase()`"
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "`TreeSet<String>` tự động loại bỏ các từ trùng lặp và duy trì thứ tự từ điển tăng dần ngay khi chèn ($O(\\log K)$ mỗi từ).",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-07-02-01",
+      "subject": "java",
+      "chapter": "Chương 7: Vào ra File văn bản & Nhị phân DATA.in",
+      "difficulty": "easy",
+      "prompt_md": "Tại sao `BufferedReader` đọc file văn bản lớn nhanh hơn đáng kể so với `FileReader` đơn thuần hoặc `Scanner`?",
+      "code_snippet": null,
+      "options": [
+        "Vì `BufferedReader` bỏ qua các dòng dài hơn 80 ký tự.",
+        "Vì `BufferedReader` đọc một lần cả khối dữ liệu vào bộ đệm RAM (giảm số lần gọi hệ điều hành) và không tốn chi phí phân tích Regex như `Scanner`.",
+        "Vì `BufferedReader` tự động nén file thành dạng nhị phân trước khi đọc.",
+        "Vì `BufferedReader` chạy đa luồng song song trên mọi nhân CPU."
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "Bộ đệm (buffer) giảm mạnh số lần tương tác với ổ đĩa/hệ điều hành, và `readLine()` quét thẳng ký tự xuống dòng mà không chạy bộ máy Regex phức tạp của `Scanner`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-07-02-02",
+      "subject": "java",
+      "chapter": "Chương 7: Vào ra File văn bản & Nhị phân DATA.in",
+      "difficulty": "medium",
+      "prompt_md": "Điều gì thường xảy ra khi bạn ghi dữ liệu ra tệp bằng `PrintWriter` hoặc `BufferedWriter` nhưng **quên gọi `close()` hoặc `flush()`**?",
+      "code_snippet": "PrintWriter pw = new PrintWriter(\"out.txt\");\npw.println(\"Hello PTIT\");\n// Khong goi pw.close();",
+      "options": [
+        "JVM tự động ghi nhân đôi nội dung file.",
+        "File bị xóa khỏi ổ cứng.",
+        "Trình biên dịch báo lỗi cú pháp ngay lập tức.",
+        "Dữ liệu có thể vẫn nằm trong bộ đệm RAM chưa đẩy xuống đĩa, khiến file kết quả bị trống hoặc thiếu phần cuối."
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "Các luồng có đệm chỉ ghi thực sự xuống đĩa khi bộ đệm đầy, khi gọi `flush()` hoặc khi đóng luồng bằng `close()` (tốt nhất nên dùng `try-with-resources`).",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-07-02-03",
+      "subject": "java",
+      "chapter": "Chương 7: Vào ra File văn bản & Nhị phân DATA.in",
+      "difficulty": "medium",
+      "prompt_md": "Khi đọc hết tệp văn bản bằng `BufferedReader`, phương thức `br.readLine()` trả về giá trị nào để báo hiệu đã tới cuối tệp (EOF)?",
+      "code_snippet": null,
+      "options": [
+        "`null`",
+        "Ném `EOFException`",
+        "Chuỗi rỗng `\"\"`",
+        "Giá trị `-1`"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "Khác với dòng trống (trả về `\"\"`), khi chạm cuối tệp `br.readLine()` trả về `null`, nên điều kiện vòng lặp chuẩn là `while ((line = br.readLine()) != null)`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-07-02-04",
+      "subject": "java",
+      "chapter": "Chương 7: Vào ra File văn bản & Nhị phân DATA.in",
+      "difficulty": "hard",
+      "prompt_md": "Trong bài `J07008` (Dãy con tăng dần từ `DAYSO.in`), các dãy kết quả phải được sắp xếp theo tiêu chí nào?",
+      "code_snippet": null,
+      "options": [
+        "Theo giá trị số đầu tiên tăng dần (so sánh số nguyên).",
+        "Theo thứ tự sinh ra trong thuật toán quay lui.",
+        "Theo thứ tự từ điển của chuỗi biểu diễn dãy (nên `\"11 20\"` đứng trước `\"3 7\"`).",
+        "Theo độ dài dãy tăng dần."
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "Đề bài `J07008` yêu cầu in các dãy con tăng dần độ dài $\\ge 2$ theo **thứ tự từ điển** (so sánh `String`), vì thế ta lưu mỗi kết quả thành `String` rồi gọi `Collections.sort`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-07-03-01",
+      "subject": "java",
+      "chapter": "Chương 7: Vào ra File văn bản & Nhị phân DATA.in",
+      "difficulty": "easy",
+      "prompt_md": "Để một lớp tự định nghĩa (ví dụ `class Student`) có thể được ghi ra file bằng `ObjectOutputStream` và đọc lại bằng `ObjectInputStream`, lớp đó bắt buộc phải làm gì?",
+      "code_snippet": null,
+      "options": [
+        "Khai báo tất cả thuộc tính là `static`.",
+        "Ghi đè phương thức `toBinary()`.",
+        "Cài đặt marker interface `java.io.Serializable`.",
+        "Kế thừa lớp `FileInputStream`."
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "JVM chỉ cho phép tuần tự hóa (serialize) các đối tượng của lớp cài đặt `Serializable`; nếu không sẽ ném `NotSerializableException`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-07-03-02",
+      "subject": "java",
+      "chapter": "Chương 7: Vào ra File văn bản & Nhị phân DATA.in",
+      "difficulty": "medium",
+      "prompt_md": "Điểm khác biệt cốt lõi giữa cách đọc tệp nhị phân ở bài `J07005` (`DATA.IN`) và bài `J07015` (`SONGUYEN.in`) là gì?",
+      "code_snippet": null,
+      "options": [
+        "`J07005` đọc 100.000 số nguyên thô bằng `DataInputStream.readInt()`, còn `J07015` giải tuần tự hóa một đối tượng `ArrayList<Integer>` bằng `ObjectInputStream.readObject()`.",
+        "Cả hai đều đọc bằng `FileReader`.",
+        "`J07005` dùng `ObjectInputStream`, còn `J07015` dùng `DataInputStream`.",
+        "`J07005` dùng `Scanner`, còn `J07015` dùng `BufferedReader`."
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "Bài `J07005` ghi tuần tự 100.000 số nguyên 4-byte bằng `DataOutputStream`, còn `J07015` ghi cả đối tượng `ArrayList<Integer>` bằng `ObjectOutputStream`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-07-03-03",
+      "subject": "java",
+      "chapter": "Chương 7: Vào ra File văn bản & Nhị phân DATA.in",
+      "difficulty": "medium",
+      "prompt_md": "Khi gọi `ois.readObject()` trên `ObjectInputStream`, ngoài `IOException`, ngoại lệ kiểm tra (checked exception) nào khác bắt buộc phải xử lý hoặc khai báo `throws`?",
+      "code_snippet": "ArrayList<Integer> a = (ArrayList<Integer>) ois.readObject();",
+      "options": [
+        "`IndexOutOfBoundsException`",
+        "`ArithmeticException`",
+        "`NullPointerException`",
+        "`ClassNotFoundException`"
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "Phương thức `ObjectInputStream.readObject()` khai báo ném cả `IOException` và `ClassNotFoundException` (phòng trường hợp lớp của đối tượng trong file không tồn tại trên classpath hiện tại).",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-07-03-04",
+      "subject": "java",
+      "chapter": "Chương 7: Vào ra File văn bản & Nhị phân DATA.in",
+      "difficulty": "hard",
+      "prompt_md": "Trong bài `J07030` (Cặp số nguyên tố $n + m = 10^6$ giữa `DATA1.in` và `DATA2.in`), cách tổ chức nào tối ưu nhất để tránh TLE?",
+      "code_snippet": null,
+      "options": [
+        "Chuyển mọi số sang `BigInteger` rồi gọi `isProbablePrime`.",
+        "Sàng Eratosthenes tới $10^6$, đánh dấu sự xuất hiện trên hai mảng `boolean[1000001]`, rồi duyệt $n$ từ $2$ đến $499\\,999$ kiểm tra `isPrime[n] && isPrime[1000000-n] && in1[n] && in2[1000000-n]`.",
+        "Dùng hai vòng lặp lồng nhau duyệt trực tiếp hai `ArrayList` ($O(N_1 \\cdot N_2)$).",
+        "Kiểm tra số nguyên tố bằng vòng lặp tới $n$ cho từng phần tử."
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "Sàng Eratosthenes kết hợp mảng đánh dấu `boolean[]` giảm tổng độ phức tạp xuống $O(M \\log \\log M + |DATA1| + |DATA2|)$, tránh hoàn toàn việc duyệt lặp $O(N^2)$ và tránh overhead boxing/hashing của `HashSet`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-08-01-01",
+      "subject": "java",
+      "chapter": "Chương 8: Xử lý Ngoại lệ (Exception Handling)",
+      "difficulty": "easy",
+      "prompt_md": "Ngoại lệ nào sau đây là **Checked Exception** (trình biên dịch bắt buộc phải xử lý bằng `try-catch` hoặc khai báo `throws`)?",
+      "code_snippet": null,
+      "options": [
+        "`NullPointerException`",
+        "`NumberFormatException`",
+        "`ArrayIndexOutOfBoundsException`",
+        "`FileNotFoundException`"
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "`FileNotFoundException` là lớp con trực tiếp của `IOException` (Checked Exception). Ba ngoại lệ còn lại đều kế thừa `RuntimeException` nên là Unchecked.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-08-01-02",
+      "subject": "java",
+      "chapter": "Chương 8: Xử lý Ngoại lệ (Exception Handling)",
+      "difficulty": "medium",
+      "prompt_md": "Trong hệ phân cấp ngoại lệ Java, lớp cha chung cao nhất của cả `Error` và `Exception` là lớp nào?",
+      "code_snippet": null,
+      "options": [
+        "`ErrorHandler`",
+        "`RuntimeException`",
+        "`Throwable`",
+        "`IOException`"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "`java.lang.Throwable` là lớp gốc của toàn bộ hệ thống lỗi/ngoại lệ trong Java, với hai nhánh con trực tiếp là `Error` và `Exception`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-08-01-03",
+      "subject": "java",
+      "chapter": "Chương 8: Xử lý Ngoại lệ (Exception Handling)",
+      "difficulty": "hard",
+      "prompt_md": "Đệ quy không có điều kiện dừng hợp lệ sẽ làm JVM ném ra đối tượng nào?",
+      "code_snippet": "static void f(int n) { f(n + 1); }",
+      "options": [
+        "`OutOfMemoryError`",
+        "`StackOverflowError`",
+        "`IllegalStateException`",
+        "`ArithmeticException`"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "Mỗi lời gọi hàm chiếm một khung (stack frame) trên Call Stack; đệ quy vô hạn làm cạn vùng nhớ ngăn xếp và sinh `StackOverflowError` (thuộc nhánh `Error`).",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-08-01-04",
+      "subject": "java",
+      "chapter": "Chương 8: Xử lý Ngoại lệ (Exception Handling)",
+      "difficulty": "hard",
+      "prompt_md": "Khi phân tích chuỗi `\" 42 \"` bằng `Integer.parseInt(\" 42 \")` (quên gọi `.trim()`), ngoại lệ nào sẽ bị ném ra lúc chạy?",
+      "code_snippet": "int x = Integer.parseInt(\" 42 \");",
+      "options": [
+        "`NumberFormatException`",
+        "Không có lỗi, trả về `42`",
+        "`InputMismatchException`",
+        "`IOException`"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "`Integer.parseInt` không tự cắt khoảng trắng dẫn đầu/cuối chuỗi, nên gặp dấu cách sẽ ném `NumberFormatException`. Luôn gọi `.trim()` trước khi parse!",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-08-02-01",
+      "subject": "java",
+      "chapter": "Chương 8: Xử lý Ngoại lệ (Exception Handling)",
+      "difficulty": "medium",
+      "prompt_md": "Đoạn mã đa khối `catch` dưới đây có biên dịch thành công không?",
+      "code_snippet": "try {\n    Scanner sc = new Scanner(new File(\"DATA.in\"));\n} catch (Exception e) {\n    System.out.println(\"General\");\n} catch (FileNotFoundException e) {\n    System.out.println(\"Not found\");\n}",
+      "options": [
+        "Không — lỗi biên dịch vì `Exception` (lớp cha) đặt trước đã bắt hết nên khối `FileNotFoundException` bên dưới không bao giờ tới được.",
+        "Có — JVM luôn ưu tiên chạy khối `catch` cụ thể hơn bất kể thứ tự viết.",
+        "Có — cả hai khối `catch` đều được thực thi lần lượt.",
+        "Không — vì thiếu khối `finally`."
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "Trong Java, các khối `catch` được kiểm tra từ trên xuống dưới. Vì `FileNotFoundException` là lớp con của `Exception`, đặt `Exception` lên trên làm khối bên dưới trở thành mã chết (unreachable) và bị `javac` từ chối.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-08-02-02",
+      "subject": "java",
+      "chapter": "Chương 8: Xử lý Ngoại lệ (Exception Handling)",
+      "difficulty": "hard",
+      "prompt_md": "Kết quả in ra màn hình của đoạn mã dưới đây là gì?",
+      "code_snippet": "try {\n    int[] a = {1, 2, 3};\n    System.out.print(a[5]);\n    System.out.print(\"A\");\n} catch (ArrayIndexOutOfBoundsException e) {\n    System.out.print(\"B\");\n} finally {\n    System.out.print(\"C\");\n}",
+      "options": [
+        "`B`",
+        "`ABC`",
+        "`BC`",
+        "`AC`"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "`a[5]` ném `ArrayIndexOutOfBoundsException` ngay lập tức nên bỏ qua lệnh in `\"A\"`, nhảy vào khối `catch` in `\"B\"`, rồi luôn thực thi khối `finally` in `\"C\"` -> kết quả `BC`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-08-02-03",
+      "subject": "java",
+      "chapter": "Chương 8: Xử lý Ngoại lệ (Exception Handling)",
+      "difficulty": "medium",
+      "prompt_md": "Điều kiện để một đối tượng tài nguyên (như `Scanner`, `BufferedReader`) có thể khai báo trong ngoặc tròn của `try (...)` (`try-with-resources`) là gì?",
+      "code_snippet": null,
+      "options": [
+        "Lớp đó phải kế thừa lớp `Exception`.",
+        "Lớp đó phải cài đặt giao diện `AutoCloseable` (hoặc `Closeable`).",
+        "Lớp đó phải nằm trong gói `java.lang`.",
+        "Lớp đó phải là lớp `abstract`."
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "Cú pháp `try-with-resources` tự động gọi phương thức `close()` của mọi tài nguyên cài đặt `java.lang.AutoCloseable` theo thứ tự ngược lại với thứ tự khai báo.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-08-02-04",
+      "subject": "java",
+      "chapter": "Chương 8: Xử lý Ngoại lệ (Exception Handling)",
+      "difficulty": "hard",
+      "prompt_md": "Khối `finally` có chạy không khi bên trong khối `try` có lệnh `return 10;` (và không có ngoại lệ xảy ra)?",
+      "code_snippet": "static int test() {\n    try { return 10; }\n    finally { System.out.print(\"Done \"); }\n}",
+      "options": [
+        "Không chạy vì `return` thoát hàm ngay lập tức.",
+        "Chỉ chạy khi có thêm khối `catch`.",
+        "Gây lỗi biên dịch vì `finally` nằm sau `return`.",
+        "Có — `finally` luôn chạy trước khi phương thức thực sự trả giá trị `10` về cho nơi gọi."
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "JVM đảm bảo thực thi khối `finally` ngay cả khi khối `try` hoặc `catch` kết thúc bằng `return`, `break`, hay `continue` (trừ khi gọi `System.exit(...)`).",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-08-03-01",
+      "subject": "java",
+      "chapter": "Chương 8: Xử lý Ngoại lệ (Exception Handling)",
+      "difficulty": "medium",
+      "prompt_md": "Điểm khác biệt đúng giữa `throw` và `throws` trong Java là gì?",
+      "code_snippet": null,
+      "options": [
+        "Cả hai hoàn toàn đồng nghĩa và có thể thay thế cho nhau.",
+        "`throw` dùng trong thân phương thức để ném ra một đối tượng ngoại lệ cụ thể; `throws` dùng ở khai báo phương thức để liệt kê các lớp ngoại lệ có thể lan truyền ra ngoài.",
+        "`throw` dùng cho Checked Exception, còn `throws` chỉ dùng cho Unchecked Exception.",
+        "`throws` nằm trong khối `catch`, còn `throw` nằm ở đầu file."
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "`throw new XException(...)` là câu lệnh thực thi ném 1 thể hiện ngoại lệ, còn `throws XException, YException` là phần khai báo trên chữ ký phương thức.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-08-03-02",
+      "subject": "java",
+      "chapter": "Chương 8: Xử lý Ngoại lệ (Exception Handling)",
+      "difficulty": "medium",
+      "prompt_md": "Để tự định nghĩa một ngoại lệ tùy chỉnh thuộc loại **Unchecked Exception**, lớp ngoại lệ mới cần kế thừa lớp nào?",
+      "code_snippet": null,
+      "options": [
+        "`Throwable` trực tiếp",
+        "`FileNotFoundException`",
+        "`IOException`",
+        "`RuntimeException` (hoặc một lớp con của nó)"
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "Mọi lớp kế thừa `RuntimeException` đều là Unchecked Exception (không ép nơi gọi phải `try-catch`/`throws`). Kế thừa `Exception` trực tiếp sẽ tạo ra Checked Exception.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-08-03-03",
+      "subject": "java",
+      "chapter": "Chương 8: Xử lý Ngoại lệ (Exception Handling)",
+      "difficulty": "hard",
+      "prompt_md": "Trong lớp `InvalidGpaException extends Exception`, câu lệnh `super(message);` bên trong constructor có tác dụng gì?",
+      "code_snippet": "class InvalidGpaException extends Exception {\n    public InvalidGpaException(String message) {\n        super(message);\n    }\n}",
+      "options": [
+        "Truyền thông điệp mô tả lỗi lên constructor lớp cha `Exception`/`Throwable` để sau này có thể lấy lại qua `e.getMessage()`.",
+        "Chuyển ngoại lệ thành kiểu Unchecked.",
+        "Tự động in thông báo lỗi ra màn hình console.",
+        "Thoát ngay khỏi chương trình."
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "`super(message)` lưu chuỗi mô tả vào trường `detailMessage` của `Throwable`, giúp lời gọi `e.getMessage()` trả về đúng thông điệp nghiệp vụ đã truyền.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-08-03-04",
+      "subject": "java",
+      "chapter": "Chương 8: Xử lý Ngoại lệ (Exception Handling)",
+      "difficulty": "hard",
+      "prompt_md": "Khi lớp cha khai báo `void process() throws IOException`, khai báo ghi đè nào ở lớp con sẽ bị **lỗi biên dịch**?",
+      "code_snippet": null,
+      "options": [
+        "`void process()` (không throws ngoại lệ nào)",
+        "`void process() throws IOException, IllegalArgumentException`",
+        "`void process() throws Exception`",
+        "`void process() throws FileNotFoundException`"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "Phương thức ghi đè không được ném Checked Exception rộng hơn lớp cha. `Exception` là lớp cha (rộng hơn) của `IOException`, nên `throws Exception` vi phạm quy tắc ghi đè và gây lỗi biên dịch.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-09-01-01",
+      "subject": "java",
+      "chapter": "Chương 9: Giao diện Java Swing, Xử lý sự kiện & Tổng ôn thực hành INT1332",
+      "difficulty": "easy",
+      "prompt_md": "Layout Manager mặc định của `JFrame` (content pane) và `JPanel` trong Java Swing lần lượt là gì?",
+      "code_snippet": null,
+      "options": [
+        "`GridLayout` cho cả hai.",
+        "`null` Layout cho cả hai.",
+        "`BorderLayout` cho `JFrame` và `FlowLayout` cho `JPanel`.",
+        "`FlowLayout` cho `JFrame` và `GridLayout` cho `JPanel`."
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "Content pane của `JFrame` mặc định dùng `BorderLayout` (5 vùng Bắc-Nam-Đông-Tây-Trung tâm), còn `JPanel` mặc định dùng `FlowLayout` (xếp theo dòng ngang).",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-09-01-02",
+      "subject": "java",
+      "chapter": "Chương 9: Giao diện Java Swing, Xử lý sự kiện & Tổng ôn thực hành INT1332",
+      "difficulty": "medium",
+      "prompt_md": "Điều gì xảy ra nếu bạn tạo `JFrame` nhưng **không gọi** `setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE)` và bấm nút X đóng cửa sổ?",
+      "code_snippet": null,
+      "options": [
+        "Cửa sổ chỉ bị ẩn đi (`HIDE_ON_CLOSE`), nhưng tiến trình JVM vẫn tiếp tục chạy ngầm chưa kết thúc.",
+        "Máy tính tự động khởi động lại.",
+        "Nút X bị vô hiệu hóa hoàn toàn không bấm được.",
+        "Ném `WindowClosedException`."
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "Hành vi mặc định của `JFrame` là `WindowConstants.HIDE_ON_CLOSE`. Để kết thúc toàn bộ ứng dụng khi đóng cửa sổ chính, cần thiết lập `JFrame.EXIT_ON_CLOSE`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-09-01-03",
+      "subject": "java",
+      "chapter": "Chương 9: Giao diện Java Swing, Xử lý sự kiện & Tổng ôn thực hành INT1332",
+      "difficulty": "medium",
+      "prompt_md": "Trong `BorderLayout`, nếu bạn chỉ thêm duy nhất một component vào vùng `BorderLayout.CENTER` mà không thêm gì vào 4 vùng xung quanh, component đó sẽ hiển thị thế nào?",
+      "code_snippet": null,
+      "options": [
+        "Gây lỗi `IllegalArgumentException`.",
+        "Thu nhỏ còn 1x1 pixel ở góc trên trái.",
+        "Bị ẩn đi vì thiếu vùng `NORTH`.",
+        "Tự động giãn ra lấp đầy toàn bộ không gian của container."
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "Trong `BorderLayout`, vùng `CENTER` tự động chiếm toàn bộ không gian dư ra từ các vùng `NORTH`, `SOUTH`, `EAST`, `WEST` trống.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-09-01-04",
+      "subject": "java",
+      "chapter": "Chương 9: Giao diện Java Swing, Xử lý sự kiện & Tổng ôn thực hành INT1332",
+      "difficulty": "hard",
+      "prompt_md": "Tệp `.jar` (Java Archive — như trong bài `HELLOJAR`) thực chất là gì?",
+      "code_snippet": null,
+      "options": [
+        "Tệp nhị phân của `DataOutputStream`.",
+        "Gói lưu trữ chuẩn nén ZIP chứa các tệp `.class` đã biên dịch, tài nguyên và metadata (`MANIFEST.MF`) để phân phối hoặc import làm thư viện.",
+        "Tệp văn bản lưu dữ liệu đầu vào thay thế `DATA.in`.",
+        "Tệp cấu hình giao diện CSS của Java Swing."
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "JAR là định dạng đóng gói chuẩn của Java cho phép gom nhiều gói `.class` thành một thư viện tái sử dụng hoặc một ứng dụng thực thi độc lập.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-09-02-01",
+      "subject": "java",
+      "chapter": "Chương 9: Giao diện Java Swing, Xử lý sự kiện & Tổng ôn thực hành INT1332",
+      "difficulty": "medium",
+      "prompt_md": "Tại sao ta có thể viết biểu thức Lambda `btn.addActionListener(e -> ...)` cho `ActionListener`?",
+      "code_snippet": "JButton btn = new JButton(\"OK\");\nbtn.addActionListener(e -> System.out.println(\"Clicked\"));",
+      "options": [
+        "Vì `ActionListener` là một lớp `abstract` có 7 phương thức.",
+        "Vì mọi phương thức của `JButton` đều tự động nhận Lambda.",
+        "Vì Lambda chỉ dùng riêng cho thư viện `javax.swing`.",
+        "Vì `ActionListener` là một Functional Interface (chỉ có duy nhất 1 phương thức trừu tượng `actionPerformed`)."
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "Từ Java 8, bất kỳ interface nào có đúng một phương thức trừu tượng (Single Abstract Method — Functional Interface) như `ActionListener`, `Comparator`, `Runnable` đều có thể viết gọn bằng Lambda.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-09-02-02",
+      "subject": "java",
+      "chapter": "Chương 9: Giao diện Java Swing, Xử lý sự kiện & Tổng ôn thực hành INT1332",
+      "difficulty": "medium",
+      "prompt_md": "Lợi ích chính của việc kế thừa `WindowAdapter` thay vì `implements WindowListener` khi chỉ cần xử lý sự kiện đóng cửa sổ là gì?",
+      "code_snippet": null,
+      "options": [
+        "`WindowAdapter` tự động lưu dữ liệu người dùng ra file.",
+        "`WindowAdapter` chạy nhanh hơn gấp 10 lần.",
+        "`WindowAdapter` đã cài đặt sẵn thân rỗng cho toàn bộ 7 phương thức của `WindowListener`, nên bạn chỉ cần ghi đè đúng 1 phương thức `windowClosing` mình quan tâm.",
+        "`WindowListener` không hỗ trợ `JFrame`."
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "Nếu `implements WindowListener` trực tiếp, bạn buộc phải viết đủ 7 phương thức (6 cái để trống rất rối mắt). Lớp Adapter loại bỏ hoàn toàn mã thừa đó.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-09-02-03",
+      "subject": "java",
+      "chapter": "Chương 9: Giao diện Java Swing, Xử lý sự kiện & Tổng ôn thực hành INT1332",
+      "difficulty": "medium",
+      "prompt_md": "Sự kiện nào phát sinh khi người dùng bấm vào một `JButton` hoặc nhấn phím `Enter` trong một `JTextField`?",
+      "code_snippet": null,
+      "options": [
+        "`FocusEvent`",
+        "`ActionEvent`",
+        "`ComponentEvent`",
+        "`WindowEvent`"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "`ActionEvent` đại diện cho hành động kích hoạt chuẩn của component như click `JButton`, chọn mục trong `JMenuItem`, hoặc nhấn Enter trong `JTextField`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-09-02-04",
+      "subject": "java",
+      "chapter": "Chương 9: Giao diện Java Swing, Xử lý sự kiện & Tổng ôn thực hành INT1332",
+      "difficulty": "hard",
+      "prompt_md": "Trong bài `J04018` (Số phức), với số phức có `thuc = 3` và `ao = -4`, định dạng chuỗi xuất đúng chuẩn đề bài là gì?",
+      "code_snippet": null,
+      "options": [
+        "`3 - 4i`",
+        "`3 + -4i`",
+        "`3-4i`",
+        "`(3, -4)`"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "Đề bài `J04018` quy định viết dấu `+` hoặc `-` tách biệt bằng khoảng trắng hai bên rồi đến trị tuyệt đối phần ảo kèm ký tự `i`: `3 - 4i`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-09-03-01",
+      "subject": "java",
+      "chapter": "Chương 9: Giao diện Java Swing, Xử lý sự kiện & Tổng ôn thực hành INT1332",
+      "difficulty": "medium",
+      "prompt_md": "Khi gộp 3 lớp `SinhVien`, `MonHoc` và `Main` vào chung **một tệp `Main.java`** để nộp đơn file lên CodePTIT, quy tắc nào bắt buộc tuân thủ?",
+      "code_snippet": null,
+      "options": [
+        "Chỉ duy nhất lớp `Main` được khai báo `public class Main`; hai lớp `SinhVien` và `MonHoc` phải bỏ từ khóa `public` (hoặc đặt thành `static class` bên trong `Main`).",
+        "Cả 3 lớp đều phải khai báo `public class`.",
+        "Không lớp nào được khai báo `public`.",
+        "Phải đặt `public static void main` vào bên trong cả 3 lớp."
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation_md": "Trình biên dịch `javac` chỉ cho phép tối đa một lớp mức đỉnh (top-level class) là `public` trong mỗi tệp `.java`, và tên lớp `public` đó phải khớp tên tệp.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-09-03-02",
+      "subject": "java",
+      "chapter": "Chương 9: Giao diện Java Swing, Xử lý sự kiện & Tổng ôn thực hành INT1332",
+      "difficulty": "medium",
+      "prompt_md": "Trong bài `J05009` (Tìm thủ khoa của kỳ thi), nếu có 2 thí sinh cùng đạt điểm tổng cao nhất, chương trình cần xử lý thế nào?",
+      "code_snippet": null,
+      "options": [
+        "In thông báo `DONG THU KHOA`.",
+        "Chỉ in duy nhất thí sinh đầu tiên tìm thấy.",
+        "In tất cả các thí sinh có điểm tổng bằng `maxScore` theo thứ tự mã thí sinh tăng dần.",
+        "Sắp xếp giảm dần theo tên rồi in tất cả."
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation_md": "Bài `J05009` có thể có nhiều thí sinh đồng điểm thủ khoa; sau khi xác định `maxScore`, ta duyệt lại danh sách (vốn đã theo thứ tự mã tăng dần `1..N`) và in tất cả những người đạt `maxScore`.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-09-03-03",
+      "subject": "java",
+      "chapter": "Chương 9: Giao diện Java Swing, Xử lý sự kiện & Tổng ôn thực hành INT1332",
+      "difficulty": "medium",
+      "prompt_md": "Khi làm bài nhiều lớp liên kết (ví dụ `HoaDon` tham chiếu đến `KhachHang` và `MatHang` theo mã `KH001`, `MH001`), cấu trúc dữ liệu nào giúp tra cứu đối tượng theo mã nhanh nhất ($O(1)$)?",
+      "code_snippet": null,
+      "options": [
+        "Nối toàn bộ thông tin vào một chuỗi `String` khổng lồ.",
+        "Lưu danh sách vào `HashMap<String, KhachHang>` và `HashMap<String, MatHang>` với khóa là mã đối tượng.",
+        "Dùng mảng 2 chiều `String[][]`.",
+        "Duyệt vòng lặp lồng nhau trên `ArrayList` mỗi khi tạo hóa đơn."
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation_md": "`HashMap<String, Entity>` cho phép tra cứu tức thì trong $O(1)$ khi nối quan hệ giữa nhiều bảng/file (như `KH.in`, `MH.in`, `HD.in`), giúp code vừa sạch vừa không bao giờ TLE.",
+      "multi_select": false
+    },
+    {
+      "question_code": "JAVA-CK-09-03-04",
+      "subject": "java",
+      "chapter": "Chương 9: Giao diện Java Swing, Xử lý sự kiện & Tổng ôn thực hành INT1332",
+      "difficulty": "hard",
+      "prompt_md": "Trong bài `J07050` (Sắp xếp mặt hàng từ tệp `MATHANG.in`), bộ cấu hình cài đặt nào sau đây là **đầy đủ và chính xác nhất**?",
+      "code_snippet": null,
+      "options": [
+        "Đọc từ `System.in`, lưu giá mua/giá bán kiểu `int` và sắp tăng dần theo mã.",
+        "Đọc từ `MATHANG.in`, dùng `double` cho giá mua/bán, sắp tăng dần theo lợi nhuận và in `%.1f`.",
+        "Đọc từ `MATHANG.in`, sinh mã `MH001` (`%03d`), sắp giảm dần theo giá bán.",
+        "Đọc từ `MATHANG.in`, sinh mã `MH01` (`%02d`), tính lợi nhuận kiểu `double`, sắp giảm dần bằng `Double.compare` và in `%.2f`."
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation_md": "Bài `J07050` yêu cầu đọc đúng tệp `MATHANG.in`, xử lý số thực `double` cho giá mua/giá bán, định dạng mã `MH%02d`, sắp xếp giảm dần theo lợi nhuận và xuất lợi nhuận chính xác 2 chữ số thập phân (`%.2f`).",
+      "multi_select": false
+    }
+  ]
+}

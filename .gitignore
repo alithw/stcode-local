@@ -1,0 +1,52 @@
+# ==========================================
+# Databases & Runtime State (not tracked)
+# ==========================================
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+data/*.db*
+data/*.sqlite*
+data/backups/
+data/seed/.cache_ptit/
+
+# Portable MariaDB binaries, extracted docs, data dir & runtime PID/logs
+# Keep only custom configuration and helper scripts
+runtime/mariadb/*
+!runtime/mariadb/my.ini
+!runtime/mariadb/start_mariadb.ps1
+!runtime/mariadb/stop_mariadb.ps1
+
+# Judge ephemeral sandboxes
+runtime/sandbox_tmp/
+
+# ==========================================
+# Backend (Rust / Cargo)
+# ==========================================
+backend/target/
+**/*.rs.bk
+
+# ==========================================
+# Frontend (Node / pnpm / Vite)
+# ==========================================
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# ==========================================
+# Python / Tooling / Environment / OS
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.env
+.env.local
+.env.*.local
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

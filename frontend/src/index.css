@@ -1,0 +1,271 @@
+@import 'katex/dist/katex.min.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --border-hairline: rgba(15, 23, 42, 0.08);
+    --surface-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  }
+
+  .dark {
+    --border-hairline: rgba(240, 246, 252, 0.08);
+    --surface-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+
+  html {
+    font-family: 'Plus Jakarta Sans', Inter, system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+      color 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  h1, h2, h3, h4 {
+    letter-spacing: -0.02em;
+  }
+}
+
+@layer components {
+  .tabular-nums-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .card-editorial {
+    @apply bg-surface-light dark:bg-surface-dark border border-slate-200/80 dark:border-[#30363D] rounded-lg;
+    box-shadow: var(--surface-highlight), 0 1px 2px rgba(15, 23, 42, 0.03);
+  }
+
+  .book-card {
+    @apply relative bg-surface-light dark:bg-surface-dark border border-slate-200/90 dark:border-[#30363D] rounded-lg overflow-hidden transition-all duration-200;
+    box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.06), 0 10px 18px -4px rgba(15, 23, 42, 0.07), -2px 0 4px rgba(15, 23, 42, 0.04);
+  }
+
+  .dark .book-card {
+    box-shadow: 0 4px 8px -1px rgba(0, 0, 0, 0.3), 0 10px 18px -4px rgba(0, 0, 0, 0.35), -2px 0 4px rgba(0, 0, 0, 0.2);
+  }
+
+  .book-card:hover {
+    @apply -translate-y-0.5 border-slate-300 dark:border-slate-600;
+  }
+
+  .book-spine {
+    box-shadow: inset 3px 0 5px rgba(0, 0, 0, 0.22);
+  }
+
+  .kbd-badge {
+    @apply inline-flex items-center px-1.5 py-0.5 text-[11px] font-mono font-medium rounded border border-slate-200 dark:border-[#30363D] bg-recessed-light dark:bg-recessed-dark text-slate-600 dark:text-slate-400;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-md bg-accent text-white hover:bg-accent-hover active:bg-accent-deep disabled:opacity-50 disabled:cursor-not-allowed transition-colors;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-md border border-slate-200 dark:border-[#30363D] bg-surface-light dark:bg-surface-dark text-slate-700 dark:text-slate-200 hover:bg-recessed-light dark:hover:bg-recessed-dark disabled:opacity-50 disabled:cursor-not-allowed transition-colors;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-sm font-medium rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-900/[0.04] dark:hover:bg-white/[0.06] hover:text-slate-900 dark:hover:text-white transition-colors;
+  }
+
+  .section-label {
+    @apply text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-500 dark:text-slate-400;
+  }
+
+  /* Editorial Markdown Typography */
+  .markdown-editorial {
+    @apply text-[14.5px] leading-[1.7] text-slate-800 dark:text-slate-200;
+  }
+}
+
+.markdown-editorial h1 {
+  @apply text-xl font-bold text-slate-900 dark:text-[#F0F6FC] mt-6 mb-3 pb-2 border-b border-slate-200/80 dark:border-[#30363D];
+}
+.markdown-editorial h2 {
+  @apply text-[17px] font-semibold text-slate-900 dark:text-[#F0F6FC] mt-6 mb-2.5;
+}
+.markdown-editorial h3 {
+  @apply text-[15px] font-semibold text-slate-900 dark:text-[#F0F6FC] mt-5 mb-2;
+}
+.markdown-editorial p {
+  @apply my-3;
+}
+.markdown-editorial ul {
+  @apply list-disc pl-5 my-3 space-y-1.5;
+}
+.markdown-editorial ol {
+  @apply list-decimal pl-5 my-3 space-y-1.5;
+}
+.markdown-editorial li > p {
+  @apply my-1;
+}
+.markdown-editorial blockquote {
+  @apply border-l-2 border-accent pl-4 my-4 py-1 text-slate-600 dark:text-slate-400 bg-recessed-light/60 dark:bg-recessed-dark/60 rounded-r;
+}
+.markdown-editorial a {
+  @apply text-accent dark:text-blue-400 underline underline-offset-2 hover:text-accent-hover;
+}
+.markdown-editorial hr {
+  @apply my-6 border-slate-200 dark:border-[#30363D];
+}
+.markdown-editorial table {
+  @apply w-full border-collapse my-4 text-sm overflow-x-auto block sm:table;
+}
+.markdown-editorial th {
+  @apply text-left font-semibold px-3 py-2 bg-recessed-light dark:bg-recessed-dark border border-slate-200 dark:border-[#30363D] text-slate-800 dark:text-slate-200;
+}
+.markdown-editorial td {
+  @apply px-3 py-2 border border-slate-200 dark:border-[#30363D] text-slate-700 dark:text-slate-300;
+}
+.markdown-editorial :not(pre) > code {
+  @apply font-mono text-[12.5px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[#21262D] text-slate-800 dark:text-slate-200 border border-slate-200/70 dark:border-[#30363D];
+}
+.markdown-editorial .katex-display {
+  @apply overflow-x-auto py-2 my-3;
+}
+
+/* Syntax Highlighting Tokens (GitHub Light / GitHub Dark #0D1117) */
+.hljs {
+  color: #24292F;
+  background: transparent;
+}
+.hljs-comment,
+.hljs-quote {
+  color: #6E7781;
+  font-style: italic;
+}
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-doctag,
+.hljs-template-tag,
+.hljs-deletion,
+.hljs-meta .hljs-keyword {
+  color: #CF222E;
+}
+.hljs-string,
+.hljs-regexp,
+.hljs-addition,
+.hljs-meta .hljs-string {
+  color: #0A3069;
+}
+.hljs-number,
+.hljs-literal,
+.hljs-variable.constant_,
+.hljs-variable.language_,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-attr,
+.hljs-attribute,
+.hljs-property,
+.hljs-meta {
+  color: #0550AE;
+}
+.hljs-title,
+.hljs-title.class_,
+.hljs-title.function_,
+.hljs-section {
+  color: #8250DF;
+}
+.hljs-type,
+.hljs-built_in,
+.hljs-params,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-selector-class,
+.hljs-selector-id,
+.hljs-name {
+  color: #953800;
+}
+.hljs-tag {
+  color: #116329;
+}
+.hljs-subst {
+  color: #24292F;
+}
+.hljs-emphasis {
+  font-style: italic;
+}
+.hljs-strong {
+  font-weight: 600;
+}
+
+.dark .hljs {
+  color: #E6EDF3;
+  background: transparent;
+}
+.dark .hljs-comment,
+.dark .hljs-quote {
+  color: #8B949E;
+  font-style: italic;
+}
+.dark .hljs-keyword,
+.dark .hljs-selector-tag,
+.dark .hljs-doctag,
+.dark .hljs-template-tag,
+.dark .hljs-deletion,
+.dark .hljs-meta .hljs-keyword {
+  color: #FF7B72;
+}
+.dark .hljs-string,
+.dark .hljs-regexp,
+.dark .hljs-addition,
+.dark .hljs-meta .hljs-string {
+  color: #A5D6FF;
+}
+.dark .hljs-number,
+.dark .hljs-literal,
+.dark .hljs-variable.constant_,
+.dark .hljs-variable.language_,
+.dark .hljs-symbol,
+.dark .hljs-bullet,
+.dark .hljs-attr,
+.dark .hljs-attribute,
+.dark .hljs-property,
+.dark .hljs-meta {
+  color: #79C0FF;
+}
+.dark .hljs-title,
+.dark .hljs-title.class_,
+.dark .hljs-title.function_,
+.dark .hljs-section {
+  color: #D2A8FF;
+}
+.dark .hljs-type,
+.dark .hljs-built_in,
+.dark .hljs-params,
+.dark .hljs-variable,
+.dark .hljs-template-variable,
+.dark .hljs-selector-class,
+.dark .hljs-selector-id,
+.dark .hljs-name {
+  color: #FFA657;
+}
+.dark .hljs-tag {
+  color: #7EE787;
+}
+.dark .hljs-subst {
+  color: #E6EDF3;
+}
+
+/* Refined scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.25);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.42);
+}
