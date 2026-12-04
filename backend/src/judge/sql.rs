@@ -1,7 +1,7 @@
 use std::time::Instant;
 
 use quick_xml::events::Event;
-use quick_xml::Reader;
+use quick_xml::{Reader, XmlVersion};
 use serde_json::{json, Value};
 use tokio::process::Command;
 
@@ -166,22 +166,22 @@ fn parse_mariadb_xml_fragment(xml: &str) -> ParsedSqlTable {
     loop {
         match reader.read_event() {
             Ok(Event::Start(ref e)) => match e.name().as_ref() {
-                b"row" => {
+                "row" => {
                     in_row = true;
                     current_row.clear();
                 }
-                b"field" if in_row => {
+                "field" if in_row => {
                     in_field = true;
                     field_is_null = false;
                     field_text.clear();
                     for attr in e.attributes().flatten() {
                         let key = attr.key.as_ref();
-                        if key == b"name" && capture_cols {
-                            if let Ok(val) = attr.unescape_value() {
+                        if key == "name" && capture_cols {
+                            if let Ok(val) = attr.normalized_value(XmlVersion::Explicit1_0) {
                                 columns.push(val.to_string());
                             }
-                        } else if key == b"xsi:nil" {
-                            if let Ok(val) = attr.unescape_value() {
+                        } else if key == "xsi:nil" {
+                            if let Ok(val) = attr.normalized_value(XmlVersion::Explicit1_0) {
                                 if val == "true" {
                                     field_is_null = true;
                                 }
@@ -192,16 +192,16 @@ fn parse_mariadb_xml_fragment(xml: &str) -> ParsedSqlTable {
                 _ => {}
             },
             Ok(Event::Empty(ref e)) => {
-                if e.name().as_ref() == b"field" && in_row {
+                if e.name().as_ref() == "field" && in_row {
                     let mut is_null = false;
                     for attr in e.attributes().flatten() {
                         let key = attr.key.as_ref();
-                        if key == b"name" && capture_cols {
-                            if let Ok(val) = attr.unescape_value() {
+                        if key == "name" && capture_cols {
+                            if let Ok(val) = attr.normalized_value(XmlVersion::Explicit1_0) {
                                 columns.push(val.to_string());
                             }
-                        } else if key == b"xsi:nil" {
-                            if let Ok(val) = attr.unescape_value() {
+                        } else if key == "xsi:nil" {
+                            if let Ok(val) = attr.normalized_value(XmlVersion::Explicit1_0) {
                                 if val == "true" {
                                     is_null = true;
                                 }
@@ -216,12 +216,28 @@ fn parse_mariadb_xml_fragment(xml: &str) -> ParsedSqlTable {
                 }
             }
             Ok(Event::Text(e)) if in_field => {
-                if let Ok(t) = e.unescape() {
-                    field_text.push_str(&t);
+                field_text.push_str(&e.xml_content(XmlVersion::Explicit1_0));
+            }
+            Ok(Event::GeneralRef(e)) if in_field => {
+                if let Ok(Some(ch)) = e.resolve_char_ref() {
+                    field_text.push(ch);
+                } else {
+                    match e.as_ref() {
+                        "lt" => field_text.push('<'),
+                        "gt" => field_text.push('>'),
+                        "amp" => field_text.push('&'),
+                        "quot" => field_text.push('"'),
+                        "apos" => field_text.push('\''),
+                        other => {
+                            field_text.push('&');
+                            field_text.push_str(other);
+                            field_text.push(';');
+                        }
+                    }
                 }
             }
             Ok(Event::End(ref e)) => match e.name().as_ref() {
-                b"field" if in_field => {
+                "field" if in_field => {
                     if field_is_null {
                         current_row.push(Value::Null);
                     } else {
@@ -229,7 +245,7 @@ fn parse_mariadb_xml_fragment(xml: &str) -> ParsedSqlTable {
                     }
                     in_field = false;
                 }
-                b"row" if in_row => {
+                "row" if in_row => {
                     capture_cols = false;
                     rows.push(std::mem::take(&mut current_row));
                     in_row = false;
