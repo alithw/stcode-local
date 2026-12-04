@@ -1,3 +1,4 @@
+use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
@@ -55,6 +56,8 @@ pub struct ImportLesson {
     #[serde(default)]
     pub estimated_minutes: Option<i64>,
     #[serde(default)]
+    pub lesson_type: Option<String>,
+    #[serde(default)]
     pub content_md: String,
     #[serde(default)]
     pub problem_codes: Vec<String>,
@@ -105,6 +108,8 @@ pub struct ImportProblem {
     pub sql_verify_sql: Option<String>,
     #[serde(default)]
     pub supported_dialects: Option<Vec<String>>,
+    #[serde(default)]
+    pub starter_code: Option<String>,
     #[serde(default)]
     pub reference_solution: Option<String>,
     #[serde(default)]
@@ -160,6 +165,21 @@ fn value_to_json_string(v: &Value, default_str: &str) -> String {
         Value::Null => default_str.to_string(),
         Value::String(s) => s.clone(),
         other => serde_json::to_string(other).unwrap_or_else(|_| default_str.to_string()),
+    }
+}
+
+fn normalize_lesson_type(raw: Option<&str>, has_problems: bool) -> &'static str {
+    match raw.map(str::trim).map(str::to_lowercase).as_deref() {
+        Some("reading") => "reading",
+        Some("guided") => "guided",
+        Some("practice") => "practice",
+        _ => {
+            if has_problems {
+                "practice"
+            } else {
+                "reading"
+            }
+        }
     }
 }
 
@@ -224,7 +244,10 @@ pub async fn import_bundle(pool: &SqlitePool, bundle: ImportBundle) -> anyhow::R
             .unwrap_or_else(|| default_input_mode.to_string());
         let difficulty = prob
             .difficulty
-            .unwrap_or_else(|| "medium".to_string())
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .unwrap_or("medium")
             .to_lowercase();
         let time_limit_ms = prob.time_limit_ms.unwrap_or(2000);
         let memory_limit_mb = prob.memory_limit_mb.unwrap_or(256);
@@ -251,9 +274,9 @@ pub async fn import_bundle(pool: &SqlitePool, bundle: ImportBundle) -> anyhow::R
                 code, subject, title, topic, subtopic, difficulty, statement_md,
                 time_limit_ms, memory_limit_mb, input_mode, input_filename,
                 sql_type, sql_dataset_id, sql_verify_sql, supported_dialects_json,
-                reference_solution, reference_lang, source, hints_json
+                reference_solution, reference_lang, source, hints_json, starter_code
             )
-            VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, COALESCE(?19, '[]'))
+            VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, COALESCE(?19, '[]'), ?20)
             ON CONFLICT(code) DO UPDATE SET
                 subject = excluded.subject,
                 title = excluded.title,
@@ -272,7 +295,8 @@ pub async fn import_bundle(pool: &SqlitePool, bundle: ImportBundle) -> anyhow::R
                 reference_solution = excluded.reference_solution,
                 reference_lang = excluded.reference_lang,
                 source = excluded.source,
-                hints_json = CASE WHEN ?19 IS NOT NULL THEN excluded.hints_json ELSE problems.hints_json END
+                hints_json = CASE WHEN ?19 IS NOT NULL THEN excluded.hints_json ELSE problems.hints_json END,
+                starter_code = COALESCE(excluded.starter_code, problems.starter_code)
             "#,
         )
         .bind(&prob.code)
@@ -294,6 +318,7 @@ pub async fn import_bundle(pool: &SqlitePool, bundle: ImportBundle) -> anyhow::R
         .bind(&prob.reference_lang)
         .bind(&source)
         .bind(&hints_json_opt)
+        .bind(&prob.starter_code)
         .execute(&mut *tx)
         .await?;
 
@@ -378,12 +403,17 @@ pub async fn import_bundle(pool: &SqlitePool, bundle: ImportBundle) -> anyhow::R
             .await?;
         summary.courses_upserted += 1;
 
+        let has_incoming_modules = !course.modules.is_empty();
+        let mut incoming_module_slugs: HashSet<String> = HashSet::new();
+        let mut incoming_lesson_slugs: HashSet<String> = HashSet::new();
+
         for (m_idx, module) in course.modules.into_iter().enumerate() {
             let mod_order = module.order_idx.unwrap_or((m_idx + 1) as i64);
             let mod_slug = module
                 .slug
                 .filter(|s| !s.trim().is_empty())
                 .unwrap_or_else(|| format!("{}-mod-{:02}", course.slug, mod_order));
+            incoming_module_slugs.insert(mod_slug.clone());
 
             sqlx::query(
                 r#"
@@ -414,17 +444,22 @@ pub async fn import_bundle(pool: &SqlitePool, bundle: ImportBundle) -> anyhow::R
             for (l_idx, lesson) in module.lessons.into_iter().enumerate() {
                 let les_order = lesson.order_idx.unwrap_or((l_idx + 1) as i64);
                 let est_min = lesson.estimated_minutes.unwrap_or(15);
+                let has_problems = lesson.problem_codes.iter().any(|c| !c.trim().is_empty());
+                let lesson_type =
+                    normalize_lesson_type(lesson.lesson_type.as_deref(), has_problems);
                 let quizzes_str = value_to_json_string(&lesson.checkpoint_quizzes, "[]");
+                incoming_lesson_slugs.insert(lesson.slug.clone());
 
                 sqlx::query(
                     r#"
-                    INSERT INTO lessons (module_id, slug, title, order_idx, estimated_minutes, content_md, checkpoint_quizzes_json)
-                    VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
+                    INSERT INTO lessons (module_id, slug, title, order_idx, estimated_minutes, lesson_type, content_md, checkpoint_quizzes_json)
+                    VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
                     ON CONFLICT(slug) DO UPDATE SET
                         module_id = excluded.module_id,
                         title = excluded.title,
                         order_idx = excluded.order_idx,
                         estimated_minutes = excluded.estimated_minutes,
+                        lesson_type = excluded.lesson_type,
                         content_md = excluded.content_md,
                         checkpoint_quizzes_json = excluded.checkpoint_quizzes_json
                     "#,
@@ -434,6 +469,7 @@ pub async fn import_bundle(pool: &SqlitePool, bundle: ImportBundle) -> anyhow::R
                 .bind(&lesson.title)
                 .bind(les_order)
                 .bind(est_min)
+                .bind(lesson_type)
                 .bind(&lesson.content_md)
                 .bind(&quizzes_str)
                 .execute(&mut *tx)
@@ -451,6 +487,10 @@ pub async fn import_bundle(pool: &SqlitePool, bundle: ImportBundle) -> anyhow::R
                     .await?;
 
                 for (p_idx, pcode) in lesson.problem_codes.into_iter().enumerate() {
+                    let trimmed = pcode.trim();
+                    if trimmed.is_empty() {
+                        continue;
+                    }
                     sqlx::query(
                         r#"
                         INSERT OR IGNORE INTO lesson_problems (lesson_id, problem_code, order_idx)
@@ -458,12 +498,52 @@ pub async fn import_bundle(pool: &SqlitePool, bundle: ImportBundle) -> anyhow::R
                         "#,
                     )
                     .bind(lesson_id)
-                    .bind(pcode.trim())
+                    .bind(trimmed)
                     .bind((p_idx + 1) as i64)
                     .execute(&mut *tx)
                     .await?;
                 }
                 summary.lessons_upserted += 1;
+            }
+        }
+
+        // Prune obsolete lessons & modules after all upserts so surviving lessons moved
+        // across modules keep their row IDs and lesson_progress intact.
+        if has_incoming_modules {
+            let existing_lessons: Vec<(i64, String)> = sqlx::query_as(
+                r#"
+                SELECT l.id, l.slug
+                FROM lessons l
+                JOIN modules m ON l.module_id = m.id
+                WHERE m.course_id = ?1
+                "#,
+            )
+            .bind(course_id)
+            .fetch_all(&mut *tx)
+            .await?;
+
+            for (lesson_id, slug) in existing_lessons {
+                if !incoming_lesson_slugs.contains(&slug) {
+                    sqlx::query("DELETE FROM lessons WHERE id = ?1")
+                        .bind(lesson_id)
+                        .execute(&mut *tx)
+                        .await?;
+                }
+            }
+
+            let existing_modules: Vec<(i64, String)> =
+                sqlx::query_as("SELECT id, slug FROM modules WHERE course_id = ?1")
+                    .bind(course_id)
+                    .fetch_all(&mut *tx)
+                    .await?;
+
+            for (mod_id, slug) in existing_modules {
+                if !incoming_module_slugs.contains(&slug) {
+                    sqlx::query("DELETE FROM modules WHERE id = ?1")
+                        .bind(mod_id)
+                        .execute(&mut *tx)
+                        .await?;
+                }
             }
         }
     }
@@ -650,7 +730,7 @@ pub async fn export_bundle(pool: &SqlitePool) -> anyhow::Result<Value> {
         for mr in mod_rows {
             let mid: i64 = mr.get("id");
             let les_rows = sqlx::query(
-                "SELECT id, slug, title, order_idx, estimated_minutes, content_md, checkpoint_quizzes_json FROM lessons WHERE module_id = ?1 ORDER BY order_idx, id",
+                "SELECT id, slug, title, order_idx, estimated_minutes, lesson_type, content_md, checkpoint_quizzes_json FROM lessons WHERE module_id = ?1 ORDER BY order_idx, id",
             )
             .bind(mid)
             .fetch_all(pool)
@@ -673,6 +753,7 @@ pub async fn export_bundle(pool: &SqlitePool) -> anyhow::Result<Value> {
                     "title": lr.get::<String, _>("title"),
                     "order_idx": lr.get::<i64, _>("order_idx"),
                     "estimated_minutes": lr.get::<i64, _>("estimated_minutes"),
+                    "lesson_type": lr.get::<String, _>("lesson_type"),
                     "content_md": lr.get::<String, _>("content_md"),
                     "problem_codes": pcodes,
                     "checkpoint_quizzes": qval,
@@ -704,7 +785,7 @@ pub async fn export_bundle(pool: &SqlitePool) -> anyhow::Result<Value> {
         SELECT id, code, subject, title, topic, subtopic, difficulty, statement_md,
                time_limit_ms, memory_limit_mb, input_mode, input_filename,
                sql_type, sql_dataset_id, sql_verify_sql, supported_dialects_json,
-               reference_solution, reference_lang, source, hints_json
+               starter_code, reference_solution, reference_lang, source, hints_json
         FROM problems ORDER BY subject, code
         "#,
     )
@@ -758,6 +839,7 @@ pub async fn export_bundle(pool: &SqlitePool) -> anyhow::Result<Value> {
             "sql_dataset_slug": ds_slug,
             "sql_verify_sql": pr.get::<Option<String>, _>("sql_verify_sql"),
             "supported_dialects": dialects,
+            "starter_code": pr.get::<Option<String>, _>("starter_code"),
             "reference_solution": pr.get::<Option<String>, _>("reference_solution"),
             "reference_lang": pr.get::<Option<String>, _>("reference_lang"),
             "source": pr.get::<String, _>("source"),

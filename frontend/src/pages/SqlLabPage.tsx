@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import type * as monacoNs from 'monaco-editor';
 import {
   AlertCircle,
+  ArrowLeft,
   ArrowRight,
   ChevronDown,
   ChevronRight,
@@ -10,16 +11,21 @@ import {
   Database,
   Eye,
   EyeOff,
+  Home,
   Info,
   KeyRound,
   Lightbulb,
+  Moon,
   Play,
+  Search,
   Sparkles,
+  Sun,
   Table2,
   Terminal,
   X,
 } from 'lucide-react';
 import { api, parseDatasetSchema } from '../api/client';
+import { useLayoutControls } from '../components/Layout';
 import { useToast } from '../contexts/ToastContext';
 import type { SqlDataset, SqlDialect, SqlExecuteResponse } from '../types/api';
 import { SQL_LAB_CHALLENGES, type SqlLabChallenge } from '../data/sqlLabChallenges';
@@ -56,6 +62,7 @@ const SQL_TYPE_BADGE: Record<SqlLabChallenge['sqlType'], string> = {
 
 export function SqlLabPage() {
   const { pushToast } = useToast();
+  const { openCommandPalette, theme, toggleTheme } = useLayoutControls();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [datasets, setDatasets] = useState<SqlDataset[]>([]);
@@ -89,17 +96,12 @@ export function SqlLabPage() {
       if (initial) {
         setSelectedSlug(initial.slug);
         const schema = parseDatasetSchema(initial.schema_json);
-        const firstTable = schema.tables[0]?.name;
         const expanded: Record<string, boolean> = {};
         schema.tables.forEach((t, i) => {
           expanded[t.name] = i < 3;
         });
         setExpandedTables(expanded);
-        setSql(
-          firstTable
-            ? `-- Khám phá dữ liệu mẫu từ bảng ${firstTable}\nSELECT TOP 20 *\nFROM ${firstTable};\n`
-            : '-- Viết câu truy vấn SQL tại đây và nhấn Ctrl+Enter để chạy\n'
-        );
+        setSql('');
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Không thể tải danh sách SQL Dataset');
@@ -153,14 +155,7 @@ export function SqlLabPage() {
         expanded[t.name] = i < 3;
       });
       setExpandedTables(expanded);
-      const firstTable = s.tables[0]?.name;
-      if (firstTable) {
-        setSql(
-          dialect === 'tsql'
-            ? `SELECT TOP 20 *\nFROM ${firstTable};\n`
-            : `SELECT *\nFROM ${firstTable}\nLIMIT 20;\n`
-        );
-      }
+      setSql('');
     }
   };
 
@@ -291,10 +286,26 @@ export function SqlLabPage() {
   }
 
   return (
-    <div className="h-[calc(100vh-3.5rem)] overflow-hidden flex flex-col">
+    <div className="flex-1 min-h-0 overflow-hidden flex flex-col">
       {/* Top Toolbar */}
-      <div className="px-4 py-2 border-b border-slate-200/80 dark:border-[#30363D] bg-surface-light dark:bg-surface-dark flex flex-wrap items-center justify-between gap-3 shrink-0">
-        <div className="flex flex-wrap items-center gap-3">
+      <div
+        role="toolbar"
+        aria-label="Thanh điều khiển SQL Lab"
+        className="px-3 py-2 border-b border-slate-200/80 dark:border-[#30363D] bg-surface-light dark:bg-surface-dark flex flex-wrap items-center justify-between gap-3 shrink-0"
+      >
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Link
+            to="/"
+            className="btn-ghost px-2 py-1 text-xs shrink-0"
+            title="Quay lại Menu chính"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+            <Home className="w-3.5 h-3.5 hidden sm:inline" aria-hidden="true" />
+            <span>Menu chính</span>
+          </Link>
+
+          <span role="separator" aria-orientation="vertical" className="h-4 w-px bg-slate-200 dark:bg-[#30363D]" />
+
           {/* Dialect Toggle */}
           <div className="inline-flex items-center p-0.5 rounded-md bg-recessed-light dark:bg-recessed-dark border border-slate-200/90 dark:border-[#30363D]">
             {(['tsql', 'mysql'] as SqlDialect[]).map((d) => (
@@ -348,6 +359,28 @@ export function SqlLabPage() {
             <kbd className="hidden sm:inline-flex ml-1 px-1 py-0.5 text-[10px] font-mono rounded bg-white/15 text-white/90">
               Ctrl↵
             </kbd>
+          </button>
+
+          <span role="separator" aria-orientation="vertical" className="h-4 w-px bg-slate-200 dark:bg-[#30363D] hidden sm:inline-block" />
+
+          <button
+            type="button"
+            onClick={openCommandPalette}
+            className="btn-ghost p-1.5 shrink-0"
+            title="Tìm nhanh (Ctrl+K)"
+            aria-label="Tìm nhanh"
+          >
+            <Search className="w-4 h-4" aria-hidden="true" />
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="btn-ghost p-1.5 shrink-0"
+            title={theme === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
+            aria-label="Chuyển giao diện sáng tối"
+          >
+            {theme === 'dark' ? <Sun className="w-4 h-4" aria-hidden="true" /> : <Moon className="w-4 h-4" aria-hidden="true" />}
           </button>
         </div>
       </div>

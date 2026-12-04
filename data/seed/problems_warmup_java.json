@@ -1,0 +1,859 @@
+{
+  "version": "1.0",
+  "problems": [
+    {
+      "code": "JVW001",
+      "subject": "java",
+      "title": "In lời chào đầu tiên (Hello Java!)",
+      "topic": "00. Khởi động & Cú pháp",
+      "subtopic": "Xuất dữ liệu cơ bản",
+      "difficulty": "warmup",
+      "statement_md": "Viết chương trình Java đầu tiên của bạn để in ra màn hình chính xác dòng chữ:\n\n```text\nHello Java!\n```\n\n### Yêu cầu\n- Chú ý phân biệt chữ hoa, chữ thường và dấu chấm than `!` ở cuối dòng.\n- Sử dụng câu lệnh `System.out.println(...)` bên trong phương thức `main`.\n\n### Input\nKhông có dữ liệu đầu vào.\n\n### Output\n```text\nHello Java!\n```",
+      "starter_code": "public class Main {\n    public static void main(String[] args) {\n        // TODO: In ra màn hình dòng chữ Hello Java!\n        \n    }\n}\n",
+      "time_limit_ms": 3000,
+      "memory_limit_mb": 256,
+      "input_mode": "stdin",
+      "input_filename": null,
+      "reference_solution": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(\"Hello Java!\");\n    }\n}\n",
+      "reference_lang": "java",
+      "source": "warmup",
+      "hints": [
+        {
+          "title": "Câu lệnh in ra màn hình",
+          "content": "Trong Java, dùng `System.out.println(\"...\");` để in một chuỗi văn bản rồi tự động xuống dòng."
+        },
+        {
+          "title": "Kiểm tra dấu ngoặc kép và dấu chấm phẩy",
+          "content": "Chuỗi ký tự đặt trong cặp dấu ngoặc kép `\"Hello Java!\"`, và mỗi câu lệnh Java phải kết thúc bằng dấu chấm phẩy `;`."
+        }
+      ],
+      "test_cases": [
+        {
+          "idx": 1,
+          "input_data": "",
+          "expected_output": "Hello Java!",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 2,
+          "input_data": "\n",
+          "expected_output": "Hello Java!",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 3,
+          "input_data": "   ",
+          "expected_output": "Hello Java!",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        }
+      ]
+    },
+    {
+      "code": "JVW002",
+      "subject": "java",
+      "title": "Biến kiểu long, double & Tính tổng, hiệu, tích, trung bình",
+      "topic": "00. Khởi động & Cú pháp",
+      "subtopic": "Biến & Toán tử",
+      "difficulty": "warmup",
+      "statement_md": "Cho hai số nguyên `a` và `b` ($-10^6 \\le a, b \\le 10^6$). Đoạn mã đọc `a` và `b` từ bàn phím đã được viết sẵn trong khung mẫu.\n\nNhiệm vụ của bạn là khai báo biến với kiểu dữ liệu phù hợp (`long` để tránh tràn số khi nhân, `double` cho phép chia thực) và in ra **4 dòng**:\n1. Tổng `a + b`\n2. Hiệu `a - b`\n3. Tích `a * b`\n4. Trung bình cộng `(a + b) / 2.0` (kiểu `double`)\n\n### Ví dụ\n\n**Input:**\n```text\n10 4\n```\n**Output:**\n```text\n14\n6\n40\n7.0\n```\n\n**Input:**\n```text\n7 4\n```\n**Output:**\n```text\n11\n3\n28\n5.5\n```",
+      "starter_code": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        // Đoạn đọc 2 số nguyên a, b viết sẵn (bạn sẽ học kỹ Scanner ở chương sau)\n        Scanner sc = new Scanner(System.in);\n        long a = sc.nextLong();\n        long b = sc.nextLong();\n\n        // TODO: Tính sum, diff, prod (kiểu long) và avg (kiểu double)\n        // TODO: In lần lượt 4 giá trị trên 4 dòng\n        \n        sc.close();\n    }\n}\n",
+      "time_limit_ms": 3000,
+      "memory_limit_mb": 256,
+      "input_mode": "stdin",
+      "input_filename": null,
+      "reference_solution": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        long a = sc.nextLong();\n        long b = sc.nextLong();\n\n        long sum = a + b;\n        long diff = a - b;\n        long prod = a * b;\n        double avg = (a + b) / 2.0;\n\n        System.out.println(sum);\n        System.out.println(diff);\n        System.out.println(prod);\n        System.out.println(avg);\n        sc.close();\n    }\n}\n",
+      "reference_lang": "java",
+      "source": "warmup",
+      "hints": [
+        {
+          "title": "Tránh tràn số khi tính tích",
+          "content": "Khi `a = 100000` và `b = 200000`, tích `a * b = 20_000_000_000` vượt quá giới hạn kiểu `int` (~2.1 tỷ). Vì `a` và `b` đã là `long`, hãy lưu `long prod = a * b;`."
+        },
+        {
+          "title": "Tránh lỗi chia lấy nguyên",
+          "content": "Nếu viết `(a + b) / 2`, Java sẽ thực hiện phép chia nguyên (cắt phần thập phân). Hãy chia cho `2.0` — ví dụ `double avg = (a + b) / 2.0;`."
+        }
+      ],
+      "test_cases": [
+        {
+          "idx": 1,
+          "input_data": "10 4",
+          "expected_output": "14\n6\n40\n7.0",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 2,
+          "input_data": "7 4",
+          "expected_output": "11\n3\n28\n5.5",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 3,
+          "input_data": "-7 4",
+          "expected_output": "-3\n-11\n-28\n-1.5",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 4,
+          "input_data": "100000 200000",
+          "expected_output": "300000\n-100000\n20000000000\n150000.0",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        }
+      ]
+    },
+    {
+      "code": "JVW003",
+      "subject": "java",
+      "title": "Đọc số với Scanner & In định dạng printf(\"%.2f\")",
+      "topic": "00. Khởi động & Cú pháp",
+      "subtopic": "Scanner & printf",
+      "difficulty": "warmup",
+      "statement_md": "Viết chương trình dùng lớp `Scanner` để đọc điểm 3 môn Toán, Lý, Hóa (3 số thực kiểu `double`, cách nhau bởi dấu cách hoặc xuống dòng).\n\nTính điểm trung bình cộng của 3 môn và in kết quả làm tròn **đúng 2 chữ số thập phân** bằng `System.out.printf(\"%.2f%n\", avg)`.\n\n### Ví dụ\n\n**Input:**\n```text\n8.0 7.5 9.0\n```\n**Output:**\n```text\n8.17\n```\n\n**Input:**\n```text\n10 10 10\n```\n**Output:**\n```text\n10.00\n```",
+      "starter_code": "import java.util.Locale;\nimport java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        // Đảm bảo dấu chấm (.) cho số thực trên mọi máy Windows/Linux\n        Locale.setDefault(Locale.US);\n        Scanner sc = new Scanner(System.in);\n\n        // TODO: Đọc 3 số thực math, physics, chemistry bằng sc.nextDouble()\n        // TODO: Tính điểm trung bình và in bằng System.out.printf(\"%.2f%n\", avg)\n        \n        sc.close();\n    }\n}\n",
+      "time_limit_ms": 3000,
+      "memory_limit_mb": 256,
+      "input_mode": "stdin",
+      "input_filename": null,
+      "reference_solution": "import java.util.Locale;\nimport java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Locale.setDefault(Locale.US);\n        Scanner sc = new Scanner(System.in);\n        double a = sc.nextDouble();\n        double b = sc.nextDouble();\n        double c = sc.nextDouble();\n        double avg = (a + b + c) / 3.0;\n        System.out.printf(\"%.2f%n\", avg);\n        sc.close();\n    }\n}\n",
+      "reference_lang": "java",
+      "source": "warmup",
+      "hints": [
+        {
+          "title": "Đọc từng số thực bằng Scanner",
+          "content": "Gọi `double a = sc.nextDouble();` ba lần liên tiếp để đọc 3 điểm; `Scanner` tự động bỏ qua khoảng trắng và ký tự xuống dòng."
+        },
+        {
+          "title": "Định dạng 2 chữ số thập phân",
+          "content": "Dùng `System.out.printf(\"%.2f%n\", avg);` (trong đó `%.2f` làm tròn 2 chữ số sau dấu chấm, `%n` để xuống dòng)."
+        }
+      ],
+      "test_cases": [
+        {
+          "idx": 1,
+          "input_data": "8.0 7.5 9.0",
+          "expected_output": "8.17",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 2,
+          "input_data": "10 10 10",
+          "expected_output": "10.00",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 3,
+          "input_data": "5.5\n6.25\n7.75",
+          "expected_output": "6.50",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 4,
+          "input_data": "0 0 1",
+          "expected_output": "0.33",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        }
+      ]
+    },
+    {
+      "code": "JVW004",
+      "subject": "java",
+      "title": "Rẽ nhánh if / else if / else: Xếp loại học lực",
+      "topic": "00. Khởi động & Cú pháp",
+      "subtopic": "Rẽ nhánh if-else",
+      "difficulty": "warmup",
+      "statement_md": "Nhập một số thực `score` ($0.0 \\le score \\le 10.0$) là điểm tổng kết học phần của sinh viên.\n\nSử dụng cấu trúc `if / else if / else` để in xếp loại tương ứng (viết không dấu):\n- Nếu `score >= 8.0`: in `Gioi`\n- Nếu `6.5 <= score < 8.0`: in `Kha`\n- Nếu `5.0 <= score < 6.5`: in `Trung binh`\n- Nếu `score < 5.0`: in `Yeu`\n\n### Ví dụ\n\n**Input:**\n```text\n8.5\n```\n**Output:**\n```text\nGioi\n```\n\n**Input:**\n```text\n6.2\n```\n**Output:**\n```text\nTrung binh\n```",
+      "starter_code": "import java.util.Locale;\nimport java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Locale.setDefault(Locale.US);\n        Scanner sc = new Scanner(System.in);\n        double score = sc.nextDouble();\n\n        // TODO: Dùng if / else if / else để in Gioi, Kha, Trung binh hoặc Yeu\n        \n        sc.close();\n    }\n}\n",
+      "time_limit_ms": 3000,
+      "memory_limit_mb": 256,
+      "input_mode": "stdin",
+      "input_filename": null,
+      "reference_solution": "import java.util.Locale;\nimport java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Locale.setDefault(Locale.US);\n        Scanner sc = new Scanner(System.in);\n        double score = sc.nextDouble();\n        if (score >= 8.0) {\n            System.out.println(\"Gioi\");\n        } else if (score >= 6.5) {\n            System.out.println(\"Kha\");\n        } else if (score >= 5.0) {\n            System.out.println(\"Trung binh\");\n        } else {\n            System.out.println(\"Yeu\");\n        }\n        sc.close();\n    }\n}\n",
+      "reference_lang": "java",
+      "source": "warmup",
+      "hints": [
+        {
+          "title": "Thứ tự kiểm tra điều kiện",
+          "content": "Kiểm tra từ ngưỡng cao nhất xuống thấp nhất (`>= 8.0`, rồi `>= 6.5`, rồi `>= 5.0`, cuối cùng `else`) giúp điều kiện gọn gàng và không cần viết hai vế `&&`."
+        },
+        {
+          "title": "Kiểm tra giá trị biên",
+          "content": "Chú ý dùng toán tử `>=` (lớn hơn hoặc bằng) để các điểm biên như `8.0`, `6.5`, `5.0` rơi vào đúng nhóm."
+        }
+      ],
+      "test_cases": [
+        {
+          "idx": 1,
+          "input_data": "8.5",
+          "expected_output": "Gioi",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 2,
+          "input_data": "6.2",
+          "expected_output": "Trung binh",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 3,
+          "input_data": "8.0",
+          "expected_output": "Gioi",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 4,
+          "input_data": "6.5",
+          "expected_output": "Kha",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 5,
+          "input_data": "4.9",
+          "expected_output": "Yeu",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        }
+      ]
+    },
+    {
+      "code": "JVW005",
+      "subject": "java",
+      "title": "Vòng lặp for / while: Tính tổng từ 1 đến N",
+      "topic": "00. Khởi động & Cú pháp",
+      "subtopic": "Vòng lặp cơ bản",
+      "difficulty": "warmup",
+      "statement_md": "Nhập một số nguyên dương $N$ ($1 \\le N \\le 10^6$).\n\nSử dụng vòng lặp `for` (hoặc `while`) để tính tổng các số nguyên từ $1$ đến $N$:\n\n$$S = 1 + 2 + 3 + \\dots + N$$\n\nIn kết quả $S$ ra màn hình.\n\n### Ví dụ\n\n**Input:**\n```text\n5\n```\n**Output:**\n```text\n15\n```\n\n**Input:**\n```text\n100\n```\n**Output:**\n```text\n5050\n```",
+      "starter_code": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n\n        long sum = 0;\n        // TODO: Dùng vòng lặp for từ 1 đến n để cộng dồn vào biến sum\n        \n        System.out.println(sum);\n        sc.close();\n    }\n}\n",
+      "time_limit_ms": 3000,
+      "memory_limit_mb": 256,
+      "input_mode": "stdin",
+      "input_filename": null,
+      "reference_solution": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        long sum = 0;\n        for (int i = 1; i <= n; i++) {\n            sum += i;\n        }\n        System.out.println(sum);\n        sc.close();\n    }\n}\n",
+      "reference_lang": "java",
+      "source": "warmup",
+      "hints": [
+        {
+          "title": "Cú pháp vòng lặp for",
+          "content": "Viết `for (int i = 1; i <= n; i++) { sum += i; }` để duyệt đủ từ `1` tới `n` (nhớ dùng `<=`, không phải `<`)."
+        },
+        {
+          "title": "Vì sao biến sum phải là long?",
+          "content": "Khi `n = 100000`, tổng `sum = 5_000_050_000` lớn hơn giới hạn của `int` (`2_147_483_647`), nên khai báo `long sum = 0;` là bắt buộc."
+        }
+      ],
+      "test_cases": [
+        {
+          "idx": 1,
+          "input_data": "5",
+          "expected_output": "15",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 2,
+          "input_data": "100",
+          "expected_output": "5050",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 3,
+          "input_data": "1",
+          "expected_output": "1",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 4,
+          "input_data": "100000",
+          "expected_output": "5000050000",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        }
+      ]
+    },
+    {
+      "code": "JVW006",
+      "subject": "java",
+      "title": "Thư viện Math: Khoảng cách Euclid & Độ lệch lớn nhất",
+      "topic": "00. Khởi động & Cú pháp",
+      "subtopic": "Thư viện Math",
+      "difficulty": "warmup",
+      "statement_md": "Nhập 4 số thực `x1 y1 x2 y2` biểu diễn tọa độ hai điểm $A(x_1, y_1)$ và $B(x_2, y_2)$ trên mặt phẳng tọa độ.\n\nSử dụng các hàm trong thư viện `Math` (`Math.sqrt`, `Math.abs`, `Math.max`) để tính và in ra **2 dòng** (làm tròn 2 chữ số thập phân):\n1. Khoảng cách Euclid: $d = \\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}$\n2. Độ lệch lớn nhất theo trục tọa độ (khoảng cách Chebyshev): $c = \\max(|x_2 - x_1|, |y_2 - y_1|)$\n\n### Ví dụ\n\n**Input:**\n```text\n0 0 3 4\n```\n**Output:**\n```text\n5.00\n4.00\n```",
+      "starter_code": "import java.util.Locale;\nimport java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Locale.setDefault(Locale.US);\n        Scanner sc = new Scanner(System.in);\n        double x1 = sc.nextDouble();\n        double y1 = sc.nextDouble();\n        double x2 = sc.nextDouble();\n        double y2 = sc.nextDouble();\n\n        // TODO: Tính dx = Math.abs(x2 - x1), dy = Math.abs(y2 - y1)\n        // TODO: Dùng Math.sqrt và Math.max rồi in ra 2 dòng (%.2f)\n        \n        sc.close();\n    }\n}\n",
+      "time_limit_ms": 3000,
+      "memory_limit_mb": 256,
+      "input_mode": "stdin",
+      "input_filename": null,
+      "reference_solution": "import java.util.Locale;\nimport java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Locale.setDefault(Locale.US);\n        Scanner sc = new Scanner(System.in);\n        double x1 = sc.nextDouble();\n        double y1 = sc.nextDouble();\n        double x2 = sc.nextDouble();\n        double y2 = sc.nextDouble();\n\n        double dx = Math.abs(x2 - x1);\n        double dy = Math.abs(y2 - y1);\n        double euclid = Math.sqrt(dx * dx + dy * dy);\n        double chebyshev = Math.max(dx, dy);\n\n        System.out.printf(\"%.2f%n\", euclid);\n        System.out.printf(\"%.2f%n\", chebyshev);\n        sc.close();\n    }\n}\n",
+      "reference_lang": "java",
+      "source": "warmup",
+      "hints": [
+        {
+          "title": "Không cần import lớp Math",
+          "content": "`Math` thuộc gói `java.lang` nên Java tự động nạp sẵn; bạn gọi trực tiếp `Math.abs(...)`, `Math.sqrt(...)`, `Math.max(...)`."
+        },
+        {
+          "title": "Tính bình phương nhanh và gọn",
+          "content": "Thay vì gọi `Math.pow(dx, 2)`, viết `dx * dx + dy * dy` vừa ngắn gọn vừa nhanh và chính xác hơn."
+        }
+      ],
+      "test_cases": [
+        {
+          "idx": 1,
+          "input_data": "0 0 3 4",
+          "expected_output": "5.00\n4.00",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 2,
+          "input_data": "-2 3 4 -5",
+          "expected_output": "10.00\n8.00",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 3,
+          "input_data": "1.5 2.5 1.5 2.5",
+          "expected_output": "0.00\n0.00",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 4,
+          "input_data": "0 0 1 1",
+          "expected_output": "1.41\n1.00",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        }
+      ]
+    },
+    {
+      "code": "JVW007",
+      "subject": "java",
+      "title": "Mảng int[] & Arrays.sort: Tìm Min, Max và Sắp xếp",
+      "topic": "00. Khởi động & Cú pháp",
+      "subtopic": "Mảng & Arrays",
+      "difficulty": "warmup",
+      "statement_md": "Cho dãy gồm $N$ số nguyên ($1 \\le N \\le 1000$).\n\nHãy lưu dãy số vào mảng `int[] a = new int[n]`, dùng `Arrays.sort(a)` để sắp xếp tăng dần và in ra **2 dòng**:\n1. Giá trị nhỏ nhất và lớn nhất trong mảng, cách nhau bởi một dấu cách.\n2. Toàn bộ mảng sau khi sắp xếp tăng dần, các phần tử cách nhau bởi một dấu cách.\n\n### Ví dụ\n\n**Input:**\n```text\n5\n7 2 9 1 5\n```\n**Output:**\n```text\n1 9\n1 2 5 7 9\n```",
+      "starter_code": "import java.util.Arrays;\nimport java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        int[] a = new int[n];\n        for (int i = 0; i < n; i++) {\n            a[i] = sc.nextInt();\n        }\n\n        // TODO: Sắp xếp mảng tăng dần bằng Arrays.sort(a)\n        // TODO: In min (a[0]) và max (a[n - 1]) trên dòng 1\n        // TODO: In các phần tử mảng sau khi sắp xếp trên dòng 2\n        \n        sc.close();\n    }\n}\n",
+      "time_limit_ms": 3000,
+      "memory_limit_mb": 256,
+      "input_mode": "stdin",
+      "input_filename": null,
+      "reference_solution": "import java.util.Arrays;\nimport java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        int[] a = new int[n];\n        for (int i = 0; i < n; i++) {\n            a[i] = sc.nextInt();\n        }\n        Arrays.sort(a);\n        System.out.println(a[0] + \" \" + a[n - 1]);\n        for (int i = 0; i < n; i++) {\n            if (i > 0) System.out.print(\" \");\n            System.out.print(a[i]);\n        }\n        System.out.println();\n        sc.close();\n    }\n}\n",
+      "reference_lang": "java",
+      "source": "warmup",
+      "hints": [
+        {
+          "title": "Min và Max sau khi sắp xếp",
+          "content": "Sau khi gọi `Arrays.sort(a)`, phần tử nhỏ nhất luôn nằm ở chỉ số đầu tiên `a[0]` và lớn nhất ở chỉ số cuối cùng `a[n - 1]`."
+        },
+        {
+          "title": "In mảng không thừa dấu cách cuối dòng",
+          "content": "Trong vòng lặp `for (int i = 0; i < n; i++)`, in dấu cách trước phần tử khi `i > 0`: `if (i > 0) System.out.print(\" \"); System.out.print(a[i]);`."
+        }
+      ],
+      "test_cases": [
+        {
+          "idx": 1,
+          "input_data": "5\n7 2 9 1 5",
+          "expected_output": "1 9\n1 2 5 7 9",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 2,
+          "input_data": "1\n42",
+          "expected_output": "42 42\n42",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 3,
+          "input_data": "4\n-5 -1 -10 0",
+          "expected_output": "-10 0\n-10 -5 -1 0",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 4,
+          "input_data": "6\n3 3 1 2 2 1",
+          "expected_output": "1 3\n1 1 2 2 3 3",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        }
+      ]
+    },
+    {
+      "code": "JVW008",
+      "subject": "java",
+      "title": "Xử lý String cơ bản: length(), toUpperCase() và equals()",
+      "topic": "00. Khởi động & Cú pháp",
+      "subtopic": "Xâu String",
+      "difficulty": "warmup",
+      "statement_md": "Nhập hai xâu ký tự `s1` và `s2` trên hai dòng riêng biệt (mỗi xâu không chứa khoảng trắng).\n\nHãy sử dụng các phương thức của lớp `String` để in ra **3 dòng**:\n1. Độ dài của xâu `s1` (`s1.length()`)\n2. Xâu `s1` sau khi chuyển toàn bộ thành chữ in hoa (`s1.toUpperCase()`)\n3. In `EQUAL` nếu `s1` và `s2` giống hệt nhau (phân biệt chữ hoa/thường), ngược lại in `DIFFERENT`\n\n### Ví dụ\n\n**Input:**\n```text\nJava\nJava\n```\n**Output:**\n```text\n4\nJAVA\nEQUAL\n```\n\n**Input:**\n```text\nptit\nPTIT\n```\n**Output:**\n```text\n4\nPTIT\nDIFFERENT\n```",
+      "starter_code": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String s1 = sc.nextLine();\n        String s2 = sc.nextLine();\n\n        // TODO: In độ dài s1, in s1 viết hoa\n        // TODO: So sánh s1 và s2 bằng s1.equals(s2) — KHÔNG dùng dấu ==\n        \n        sc.close();\n    }\n}\n",
+      "time_limit_ms": 3000,
+      "memory_limit_mb": 256,
+      "input_mode": "stdin",
+      "input_filename": null,
+      "reference_solution": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String s1 = sc.nextLine();\n        String s2 = sc.nextLine();\n\n        System.out.println(s1.length());\n        System.out.println(s1.toUpperCase());\n        if (s1.equals(s2)) {\n            System.out.println(\"EQUAL\");\n        } else {\n            System.out.println(\"DIFFERENT\");\n        }\n        sc.close();\n    }\n}\n",
+      "reference_lang": "java",
+      "source": "warmup",
+      "hints": [
+        {
+          "title": "Tại sao không dùng `s1 == s2`?",
+          "content": "Trong Java, `s1 == s2` chỉ so sánh **địa chỉ vùng nhớ** của hai đối tượng `String`. Vì `s1` và `s2` đọc từ `Scanner` là hai đối tượng khác nhau trên Heap, `s1 == s2` luôn trả về `false` ngay cả khi nội dung giống nhau!"
+        },
+        {
+          "title": "Dùng đúng phương thức của String",
+          "content": "Gọi `s1.length()` để lấy độ dài, `s1.toUpperCase()` để tạo xâu in hoa mới, và `s1.equals(s2)` để so sánh nội dung hai xâu."
+        }
+      ],
+      "test_cases": [
+        {
+          "idx": 1,
+          "input_data": "Java\nJava",
+          "expected_output": "4\nJAVA\nEQUAL",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 2,
+          "input_data": "ptit\nPTIT",
+          "expected_output": "4\nPTIT\nDIFFERENT",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 3,
+          "input_data": "CodePTIT\nCodePTIT",
+          "expected_output": "8\nCODEPTIT\nEQUAL",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 4,
+          "input_data": "hello123\nworld",
+          "expected_output": "8\nHELLO123\nDIFFERENT",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        }
+      ]
+    },
+    {
+      "code": "JVW009",
+      "subject": "java",
+      "title": "Bẫy trôi dòng nextLine() sau nextInt(): Đọc tuổi và họ tên",
+      "topic": "00. Khởi động & Cú pháp",
+      "subtopic": "Bẫy trôi dòng nextLine()",
+      "difficulty": "warmup",
+      "statement_md": "Đây là bài luyện hóa giải **cái bẫy phổ biến nhất** khi dùng `Scanner` trong Java.\n\nDữ liệu đầu vào gồm 2 dòng:\n- Dòng 1: Số nguyên `age` (tuổi của sinh viên)\n- Dòng 2: Chuỗi `fullName` (họ và tên đầy đủ, có chứa khoảng trắng)\n\nHãy đọc chính xác cả hai thông tin và in ra đúng định dạng:\n```text\nHo ten: <fullName> | Tuoi: <age>\n```\n\n### Ví dụ\n\n**Input:**\n```text\n20\nNguyen Van An\n```\n**Output:**\n```text\nHo ten: Nguyen Van An | Tuoi: 20\n```",
+      "starter_code": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int age = sc.nextInt();\n        // TODO: Xử lý ký tự xuống dòng thừa sau nextInt() rồi đọc fullName bằng nextLine()\n        // TODO: In ra theo định dạng: Ho ten: <fullName> | Tuoi: <age>\n        \n        sc.close();\n    }\n}\n",
+      "time_limit_ms": 3000,
+      "memory_limit_mb": 256,
+      "input_mode": "stdin",
+      "input_filename": null,
+      "reference_solution": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int age = sc.nextInt();\n        sc.nextLine();\n        String fullName = sc.nextLine();\n        System.out.println(\"Ho ten: \" + fullName + \" | Tuoi: \" + age);\n        sc.close();\n    }\n}\n",
+      "reference_lang": "java",
+      "source": "warmup",
+      "hints": [
+        {
+          "title": "Vì sao bị trôi dòng?",
+          "content": "`sc.nextInt()` chỉ đọc các chữ số của `age` và để lại ký tự xuống dòng `\\n` trong bộ đệm. Nếu gọi ngay `String fullName = sc.nextLine();`, nó sẽ đọc nhầm `\\n` và trả về chuỗi rỗng `\"\"`."
+        },
+        {
+          "title": "Hai cách khắc phục chuẩn",
+          "content": "Cách 1: Gọi thêm một lệnh `sc.nextLine();` ngay sau `sc.nextInt();` để nuốt ký tự xuống dòng thừa. Cách 2 (chuyên nghiệp hơn): Đọc tuổi bằng `int age = Integer.parseInt(sc.nextLine().trim());`."
+        }
+      ],
+      "test_cases": [
+        {
+          "idx": 1,
+          "input_data": "20\nNguyen Van An",
+          "expected_output": "Ho ten: Nguyen Van An | Tuoi: 20",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 2,
+          "input_data": "18\nTran Thi Minh Chau",
+          "expected_output": "Ho ten: Tran Thi Minh Chau | Tuoi: 18",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 3,
+          "input_data": "22\nLe Hoang Nam",
+          "expected_output": "Ho ten: Le Hoang Nam | Tuoi: 22",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 4,
+          "input_data": "19\nPham Gia Bao",
+          "expected_output": "Ho ten: Pham Gia Bao | Tuoi: 19",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        }
+      ]
+    },
+    {
+      "code": "JVW010",
+      "subject": "java",
+      "title": "Viết phương thức static: Chu vi & Diện tích Hình chữ nhật",
+      "topic": "00. Khởi động & Cú pháp",
+      "subtopic": "Phương thức static",
+      "difficulty": "warmup",
+      "statement_md": "Nhập hai số thực dương `w` và `h` lần lượt là chiều rộng và chiều cao của một hình chữ nhật.\n\nHãy hoàn thiện hai phương thức `static`:\n- `static double perimeter(double w, double h)`: trả về chu vi $2 \\times (w + h)$\n- `static double area(double w, double h)`: trả về diện tích $w \\times h$\n\nTrong `main`, gọi hai phương thức trên và in ra `<chu vi> <diện tích>` trên cùng một dòng (làm tròn 2 chữ số thập phân, cách nhau bởi một dấu cách).\n\n### Ví dụ\n\n**Input:**\n```text\n3 4\n```\n**Output:**\n```text\n14.00 12.00\n```",
+      "starter_code": "import java.util.Locale;\nimport java.util.Scanner;\n\npublic class Main {\n    static double perimeter(double w, double h) {\n        // TODO: Trả về chu vi hình chữ nhật\n        return 0;\n    }\n\n    static double area(double w, double h) {\n        // TODO: Trả về diện tích hình chữ nhật\n        return 0;\n    }\n\n    public static void main(String[] args) {\n        Locale.setDefault(Locale.US);\n        Scanner sc = new Scanner(System.in);\n        double w = sc.nextDouble();\n        double h = sc.nextDouble();\n\n        // TODO: Gọi perimeter(w, h) và area(w, h), in theo định dạng \"%.2f %.2f%n\"\n        \n        sc.close();\n    }\n}\n",
+      "time_limit_ms": 3000,
+      "memory_limit_mb": 256,
+      "input_mode": "stdin",
+      "input_filename": null,
+      "reference_solution": "import java.util.Locale;\nimport java.util.Scanner;\n\npublic class Main {\n    static double perimeter(double w, double h) {\n        return 2 * (w + h);\n    }\n\n    static double area(double w, double h) {\n        return w * h;\n    }\n\n    public static void main(String[] args) {\n        Locale.setDefault(Locale.US);\n        Scanner sc = new Scanner(System.in);\n        double w = sc.nextDouble();\n        double h = sc.nextDouble();\n        System.out.printf(\"%.2f %.2f%n\", perimeter(w, h), area(w, h));\n        sc.close();\n    }\n}\n",
+      "reference_lang": "java",
+      "source": "warmup",
+      "hints": [
+        {
+          "title": "Lệnh return trong phương thức",
+          "content": "Trong `perimeter`, viết `return 2 * (w + h);`. Trong `area`, viết `return w * h;`."
+        },
+        {
+          "title": "Gọi phương thức static từ main",
+          "content": "Vì `main` là `static`, nó có thể gọi trực tiếp `perimeter(w, h)` và `area(w, h)` mà không cần tạo đối tượng `Main`."
+        }
+      ],
+      "test_cases": [
+        {
+          "idx": 1,
+          "input_data": "3 4",
+          "expected_output": "14.00 12.00",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 2,
+          "input_data": "2.5 4.0",
+          "expected_output": "13.00 10.00",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 3,
+          "input_data": "10 10",
+          "expected_output": "40.00 100.00",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 4,
+          "input_data": "1.25 2.4",
+          "expected_output": "7.30 3.00",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        }
+      ]
+    },
+    {
+      "code": "JVW011",
+      "subject": "java",
+      "title": "Lớp class và từ khóa new đầu tiên: Lớp Point",
+      "topic": "00. Khởi động & Cú pháp",
+      "subtopic": "Lớp & Đối tượng cơ bản",
+      "difficulty": "warmup",
+      "statement_md": "Hãy xây dựng lớp đầu tiên của bạn trong Java: lớp `Point` biểu diễn một điểm trên mặt phẳng tọa độ 2D gồm:\n- Hai thuộc tính `double x;` và `double y;`\n- Một phương thức `double distanceToOrigin()` trả về khoảng cách từ điểm hiện tại đến gốc tọa độ $O(0, 0)$ theo công thức $\\sqrt{x^2 + y^2}$.\n\nTrong `main`, đọc hai số thực `x` và `y`, khởi tạo đối tượng bằng `new Point()`, gán giá trị cho `p.x`, `p.y` và in kết quả `p.distanceToOrigin()` làm tròn 2 chữ số thập phân.\n\n### Ví dụ\n\n**Input:**\n```text\n3 4\n```\n**Output:**\n```text\n5.00\n```",
+      "starter_code": "import java.util.Locale;\nimport java.util.Scanner;\n\nclass Point {\n    double x;\n    double y;\n\n    double distanceToOrigin() {\n        // TODO: Trả về khoảng cách sqrt(x*x + y*y)\n        return 0;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Locale.setDefault(Locale.US);\n        Scanner sc = new Scanner(System.in);\n\n        // TODO: Tạo đối tượng Point p = new Point();\n        // TODO: Đọc p.x, p.y và in p.distanceToOrigin() làm tròn 2 chữ số thập phân\n        \n        sc.close();\n    }\n}\n",
+      "time_limit_ms": 3000,
+      "memory_limit_mb": 256,
+      "input_mode": "stdin",
+      "input_filename": null,
+      "reference_solution": "import java.util.Locale;\nimport java.util.Scanner;\n\nclass Point {\n    double x;\n    double y;\n\n    double distanceToOrigin() {\n        return Math.sqrt(x * x + y * y);\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Locale.setDefault(Locale.US);\n        Scanner sc = new Scanner(System.in);\n        Point p = new Point();\n        p.x = sc.nextDouble();\n        p.y = sc.nextDouble();\n        System.out.printf(\"%.2f%n\", p.distanceToOrigin());\n        sc.close();\n    }\n}\n",
+      "reference_lang": "java",
+      "source": "warmup",
+      "hints": [
+        {
+          "title": "Truy cập thuộc tính từ phương thức của lớp",
+          "content": "Bên trong phương thức `distanceToOrigin()` của lớp `Point`, bạn dùng trực tiếp `x` và `y`: `return Math.sqrt(x * x + y * y);`."
+        },
+        {
+          "title": "Khởi tạo đối tượng bằng new",
+          "content": "Trong `main`, viết `Point p = new Point();`, sau đó gán `p.x = sc.nextDouble(); p.y = sc.nextDouble();` và gọi `p.distanceToOrigin()`."
+        }
+      ],
+      "test_cases": [
+        {
+          "idx": 1,
+          "input_data": "3 4",
+          "expected_output": "5.00",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 2,
+          "input_data": "-6 8",
+          "expected_output": "10.00",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 3,
+          "input_data": "0 0",
+          "expected_output": "0.00",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 4,
+          "input_data": "1.5 2.0",
+          "expected_output": "2.50",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        }
+      ]
+    },
+    {
+      "code": "JVW012",
+      "subject": "java",
+      "title": "Đóng gói private, Constructor, this và toString()",
+      "topic": "00. Khởi động & Cú pháp",
+      "subtopic": "Đóng gói & Constructor",
+      "difficulty": "warmup",
+      "statement_md": "Hoàn thiện lớp `Student` theo chuẩn Đóng gói (Encapsulation) trong Java OOP:\n- Thuộc tính `private String name;` và `private double gpa;`\n- Hàm khởi tạo (Constructor) `public Student(String name, double gpa)` sử dụng từ khóa `this` để gán giá trị.\n- Phương thức `public String getStatus()` trả về `\"Dat\"` nếu `gpa >= 2.0`, ngược lại trả về `\"Chua dat\"`.\n- Ghi đè `@Override public String toString()` trả về chuỗi theo định dạng:\n  `<name> - <gpa làm tròn 2 chữ số> - <status>`\n\n### Input\n- Dòng 1: Họ và tên sinh viên (có thể chứa khoảng trắng).\n- Dòng 2: Điểm GPA (số thực hệ 4.0).\n\n### Ví dụ\n\n**Input:**\n```text\nNguyen Van An\n3.45\n```\n**Output:**\n```text\nNguyen Van An - 3.45 - Dat\n```\n\n**Input:**\n```text\nLe Cuong\n1.8\n```\n**Output:**\n```text\nLe Cuong - 1.80 - Chua dat\n```",
+      "starter_code": "import java.util.Locale;\nimport java.util.Scanner;\n\nclass Student {\n    private String name;\n    private double gpa;\n\n    public Student(String name, double gpa) {\n        // TODO: Dùng từ khóa this để gán name và gpa\n    }\n\n    public String getStatus() {\n        // TODO: Trả về \"Dat\" nếu gpa >= 2.0, ngược lại \"Chua dat\"\n        return \"\";\n    }\n\n    @Override\n    public String toString() {\n        // TODO: Dùng String.format(Locale.US, \"%s - %.2f - %s\", name, gpa, getStatus())\n        return \"\";\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Locale.setDefault(Locale.US);\n        Scanner sc = new Scanner(System.in);\n        String name = sc.nextLine();\n        double gpa = Double.parseDouble(sc.nextLine().trim());\n\n        Student st = new Student(name, gpa);\n        System.out.println(st);\n        sc.close();\n    }\n}\n",
+      "time_limit_ms": 3000,
+      "memory_limit_mb": 256,
+      "input_mode": "stdin",
+      "input_filename": null,
+      "reference_solution": "import java.util.Locale;\nimport java.util.Scanner;\n\nclass Student {\n    private String name;\n    private double gpa;\n\n    public Student(String name, double gpa) {\n        this.name = name;\n        this.gpa = gpa;\n    }\n\n    public String getStatus() {\n        return gpa >= 2.0 ? \"Dat\" : \"Chua dat\";\n    }\n\n    @Override\n    public String toString() {\n        return String.format(Locale.US, \"%s - %.2f - %s\", name, gpa, getStatus());\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Locale.setDefault(Locale.US);\n        Scanner sc = new Scanner(System.in);\n        String name = sc.nextLine();\n        double gpa = Double.parseDouble(sc.nextLine().trim());\n\n        Student st = new Student(name, gpa);\n        System.out.println(st);\n        sc.close();\n    }\n}\n",
+      "reference_lang": "java",
+      "source": "warmup",
+      "hints": [
+        {
+          "title": "Dùng this trong Constructor",
+          "content": "Khi tham số trùng tên với thuộc tính, viết `this.name = name;` và `this.gpa = gpa;` để phân biệt thuộc tính của đối tượng với tham số truyền vào."
+        },
+        {
+          "title": "Vì sao System.out.println(st) tự in ra thông tin?",
+          "content": "Khi truyền một đối tượng vào `System.out.println(st)`, Java tự động gọi phương thức `st.toString()`. Ghi đè `toString()` giúp mã in kết quả trên CodePTIT cực kỳ gọn sạch."
+        }
+      ],
+      "test_cases": [
+        {
+          "idx": 1,
+          "input_data": "Nguyen Van An\n3.45",
+          "expected_output": "Nguyen Van An - 3.45 - Dat",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 2,
+          "input_data": "Le Cuong\n1.8",
+          "expected_output": "Le Cuong - 1.80 - Chua dat",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 3,
+          "input_data": "Tran Thi Binh\n2.0",
+          "expected_output": "Tran Thi Binh - 2.00 - Dat",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 4,
+          "input_data": "Pham Gia Huy\n4.0",
+          "expected_output": "Pham Gia Huy - 4.00 - Dat",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        }
+      ]
+    },
+    {
+      "code": "JVW013",
+      "subject": "java",
+      "title": "ArrayList<Integer>: Lọc số chẵn và Tính tổng",
+      "topic": "00. Khởi động & Cú pháp",
+      "subtopic": "ArrayList",
+      "difficulty": "warmup",
+      "statement_md": "Cho dãy gồm $N$ số nguyên ($1 \\le N \\le 1000$).\n\nHãy dùng `ArrayList<Integer>` để lọc ra tất cả các **số chẵn** (chia hết cho 2) theo đúng thứ tự xuất hiện ban đầu, sau đó in ra **2 dòng**:\n1. Các số chẵn trong danh sách, cách nhau bởi một dấu cách. Nếu không có số chẵn nào, in `EMPTY`.\n2. Tổng của các số chẵn đó (nếu không có số chẵn nào, in `0`).\n\n### Ví dụ\n\n**Input:**\n```text\n6\n1 4 3 8 5 2\n```\n**Output:**\n```text\n4 8 2\n14\n```\n\n**Input:**\n```text\n3\n1 3 5\n```\n**Output:**\n```text\nEMPTY\n0\n```",
+      "starter_code": "import java.util.ArrayList;\nimport java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        ArrayList<Integer> evens = new ArrayList<>();\n\n        // TODO: Đọc n số, nếu x % 2 == 0 thì thêm vào evens bằng evens.add(x)\n        // TODO: Kiểm tra evens.isEmpty() để in EMPTY và 0, ngược lại in các phần tử và tổng\n        \n        sc.close();\n    }\n}\n",
+      "time_limit_ms": 3000,
+      "memory_limit_mb": 256,
+      "input_mode": "stdin",
+      "input_filename": null,
+      "reference_solution": "import java.util.ArrayList;\nimport java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        ArrayList<Integer> evens = new ArrayList<>();\n        long sum = 0;\n        for (int i = 0; i < n; i++) {\n            int x = sc.nextInt();\n            if (x % 2 == 0) {\n                evens.add(x);\n                sum += x;\n            }\n        }\n        if (evens.isEmpty()) {\n            System.out.println(\"EMPTY\");\n            System.out.println(0);\n        } else {\n            for (int i = 0; i < evens.size(); i++) {\n                if (i > 0) System.out.print(\" \");\n                System.out.print(evens.get(i));\n            }\n            System.out.println();\n            System.out.println(sum);\n        }\n        sc.close();\n    }\n}\n",
+      "reference_lang": "java",
+      "source": "warmup",
+      "hints": [
+        {
+          "title": "Dùng lớp bao Integer trong ArrayList",
+          "content": "Java Generics không chấp nhận kiểu nguyên thủy `ArrayList<int>`, phải dùng lớp bao `ArrayList<Integer>`. Các thao tác chính: `evens.add(x)`, `evens.size()`, `evens.get(i)`, `evens.isEmpty()`."
+        },
+        {
+          "title": "Kiểm tra số chẵn cả với số âm và số 0",
+          "content": "Biểu thức `x % 2 == 0` đúng cho cả số chẵn dương (`4`), số `0` và số chẵn âm (`-2`)."
+        }
+      ],
+      "test_cases": [
+        {
+          "idx": 1,
+          "input_data": "6\n1 4 3 8 5 2",
+          "expected_output": "4 8 2\n14",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 2,
+          "input_data": "3\n1 3 5",
+          "expected_output": "EMPTY\n0",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 3,
+          "input_data": "4\n0 -2 7 6",
+          "expected_output": "0 -2 6\n4",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 4,
+          "input_data": "5\n10 20 30 40 50",
+          "expected_output": "10 20 30 40 50\n150",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        }
+      ]
+    },
+    {
+      "code": "JVW014",
+      "subject": "java",
+      "title": "HashMap<String, Integer>: Đếm tần suất từ",
+      "topic": "00. Khởi động & Cú pháp",
+      "subtopic": "HashMap",
+      "difficulty": "warmup",
+      "statement_md": "Cho số nguyên dương $N$ ($1 \\le N \\le 1000$) và $N$ từ viết thường cách nhau bởi khoảng trắng.\n\nHãy sử dụng `HashMap<String, Integer>` để đếm số lần xuất hiện của mỗi từ. Sau đó in ra danh sách các từ phân biệt theo **thứ tự từ điển tăng dần** (`A -> Z`), mỗi từ một dòng theo định dạng `<từ> <số lần>`.\n\n### Ví dụ\n\n**Input:**\n```text\n6\njava ptit java oop ptit java\n```\n**Output:**\n```text\njava 3\noop 1\nptit 2\n```",
+      "starter_code": "import java.util.ArrayList;\nimport java.util.Collections;\nimport java.util.HashMap;\nimport java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        HashMap<String, Integer> freq = new HashMap<>();\n\n        // TODO: Đọc n từ bằng sc.next() và cập nhật tần suất với freq.getOrDefault(w, 0) + 1\n        // TODO: Lấy danh sách khóa từ freq.keySet(), sắp xếp bằng Collections.sort() rồi in ra\n        \n        sc.close();\n    }\n}\n",
+      "time_limit_ms": 3000,
+      "memory_limit_mb": 256,
+      "input_mode": "stdin",
+      "input_filename": null,
+      "reference_solution": "import java.util.ArrayList;\nimport java.util.Collections;\nimport java.util.HashMap;\nimport java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        HashMap<String, Integer> freq = new HashMap<>();\n        for (int i = 0; i < n; i++) {\n            String w = sc.next();\n            freq.put(w, freq.getOrDefault(w, 0) + 1);\n        }\n        ArrayList<String> keys = new ArrayList<>(freq.keySet());\n        Collections.sort(keys);\n        for (String k : keys) {\n            System.out.println(k + \" \" + freq.get(k));\n        }\n        sc.close();\n    }\n}\n",
+      "reference_lang": "java",
+      "source": "warmup",
+      "hints": [
+        {
+          "title": "Cập nhật bộ đếm gọn với getOrDefault",
+          "content": "Viết `freq.put(w, freq.getOrDefault(w, 0) + 1);` — nếu `w` chưa có trong map thì mặc định lấy `0` rồi cộng `1`."
+        },
+        {
+          "title": "Sắp xếp khóa vì HashMap không có thứ tự",
+          "content": "`HashMap` không giữ thứ tự khóa. Hãy copy sang `ArrayList<String> keys = new ArrayList<>(freq.keySet());`, gọi `Collections.sort(keys);` rồi duyệt `for (String k : keys)` để in."
+        }
+      ],
+      "test_cases": [
+        {
+          "idx": 1,
+          "input_data": "6\njava ptit java oop ptit java",
+          "expected_output": "java 3\noop 1\nptit 2",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 2,
+          "input_data": "4\na b a b",
+          "expected_output": "a 2\nb 2",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 3,
+          "input_data": "1\nhello",
+          "expected_output": "hello 1",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 4,
+          "input_data": "5\ncode code code ptit oop",
+          "expected_output": "code 3\noop 1\nptit 1",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        }
+      ]
+    }
+  ]
+}

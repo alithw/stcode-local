@@ -104,10 +104,18 @@ pub async fn list_problems(
         .fetch_one(&state.pool)
         .await?;
 
+    let last_verdict_expr = r#"
+        CASE
+            WHEN EXISTS (SELECT 1 FROM submissions s WHERE s.problem_id = p.id AND s.verdict = 'AC') THEN 'AC'
+            ELSE (SELECT s.verdict FROM submissions s WHERE s.problem_id = p.id ORDER BY s.created_at DESC, s.id DESC LIMIT 1)
+        END
+    "#;
+
     let mut qb: QueryBuilder<Sqlite> = QueryBuilder::new(format!(
         r#"
         SELECT p.id, p.code, p.subject, p.title, p.topic, p.subtopic, p.difficulty,
                ({status_expr}) AS status,
+               ({last_verdict_expr}) AS last_verdict,
                (SELECT COUNT(*) FROM test_cases tc WHERE tc.problem_id = p.id) AS test_case_count,
                p.sql_type, p.input_mode, p.input_filename
         FROM problems p
@@ -152,6 +160,7 @@ pub async fn list_problems(
             subtopic: r.get("subtopic"),
             difficulty: r.get("difficulty"),
             status: r.get("status"),
+            last_verdict: r.get("last_verdict"),
             test_case_count: r.get("test_case_count"),
             sql_type: r.get("sql_type"),
             input_mode: r.get("input_mode"),
@@ -183,13 +192,14 @@ pub async fn list_problems(
 pub async fn get_problem(
     State(state): State<AppState>,
     Path(code): Path<String>,
+    Query(nav): Query<ProblemListQuery>,
 ) -> AppResult<Json<ProblemDetailResponse>> {
     let row = sqlx::query(
         r#"
         SELECT id, code, subject, title, topic, subtopic, difficulty, statement_md,
                time_limit_ms, memory_limit_mb, input_mode, input_filename,
                sql_type, sql_dataset_id, sql_verify_sql, supported_dialects_json,
-               reference_solution, reference_lang, source, hints_json
+               starter_code, reference_solution, reference_lang, source, hints_json
         FROM problems
         WHERE code = ?1
         "#,
@@ -200,6 +210,7 @@ pub async fn get_problem(
     .ok_or_else(|| AppError::NotFound(format!("Problem '{}' not found", code)))?;
 
     let problem_id: i64 = row.get("id");
+    let problem_subject: String = row.get("subject");
 
     let ac_cnt: i64 = sqlx::query_scalar(
         "SELECT COUNT(*) FROM submissions WHERE problem_id = ?1 AND verdict = 'AC'",
@@ -207,20 +218,130 @@ pub async fn get_problem(
     .bind(problem_id)
     .fetch_one(&state.pool)
     .await?;
-    let status = if ac_cnt > 0 {
-        "ac".to_string()
+    let (status, last_verdict) = if ac_cnt > 0 {
+        ("ac".to_string(), Some("AC".to_string()))
     } else {
-        let any_cnt: i64 =
-            sqlx::query_scalar("SELECT COUNT(*) FROM submissions WHERE problem_id = ?1")
-                .bind(problem_id)
-                .fetch_one(&state.pool)
-                .await?;
-        if any_cnt > 0 {
-            "attempted".to_string()
+        let latest_verdict: Option<String> = sqlx::query_scalar(
+            "SELECT verdict FROM submissions WHERE problem_id = ?1 ORDER BY created_at DESC, id DESC LIMIT 1",
+        )
+        .bind(problem_id)
+        .fetch_optional(&state.pool)
+        .await?;
+        if latest_verdict.is_some() {
+            ("attempted".to_string(), latest_verdict)
         } else {
-            "todo".to_string()
+            ("todo".to_string(), None)
         }
     };
+
+    let latest_sub_row = sqlx::query(
+        r#"
+        SELECT code, language
+        FROM submissions
+        WHERE problem_id = ?1
+        ORDER BY CASE WHEN verdict = 'AC' THEN 0 ELSE 1 END, created_at DESC, id DESC
+        LIMIT 1
+        "#,
+    )
+    .bind(problem_id)
+    .fetch_optional(&state.pool)
+    .await?;
+    let latest_submission_code: Option<String> = latest_sub_row.as_ref().map(|r| r.get("code"));
+    let latest_submission_lang: Option<String> = latest_sub_row.as_ref().map(|r| r.get("language"));
+
+    // Compute neighbor navigation (respect optional filters, defaulting to same subject)
+    let nav_has_explicit_filter = nav.subject.is_some()
+        || nav.topic.is_some()
+        || nav.difficulty.is_some()
+        || nav.status.is_some()
+        || nav.search.as_deref().is_some_and(|s| !s.trim().is_empty());
+
+    let subject_filter = if nav_has_explicit_filter {
+        nav.subject
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty() && !s.eq_ignore_ascii_case("all"))
+            .map(|s| s.to_lowercase())
+    } else {
+        Some(problem_subject.to_lowercase())
+    };
+    let topic_filter = nav
+        .topic
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty() && !s.eq_ignore_ascii_case("all"));
+    let diff_filter = nav
+        .difficulty
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty() && !s.eq_ignore_ascii_case("all"))
+        .map(|s| s.to_lowercase());
+    let status_filter = nav
+        .status
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty() && !s.eq_ignore_ascii_case("all"))
+        .map(|s| s.to_lowercase());
+    let search_filter = nav
+        .search
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(|s| format!("%{}%", s.to_lowercase()));
+
+    let status_expr = r#"
+        CASE
+            WHEN EXISTS (SELECT 1 FROM submissions s WHERE s.problem_id = p.id AND s.verdict = 'AC') THEN 'ac'
+            WHEN EXISTS (SELECT 1 FROM submissions s WHERE s.problem_id = p.id) THEN 'attempted'
+            ELSE 'todo'
+        END
+    "#;
+
+    let mut nav_qb: QueryBuilder<Sqlite> =
+        QueryBuilder::new("SELECT p.code FROM problems p WHERE 1=1");
+    if let Some(ref subj) = subject_filter {
+        nav_qb.push(" AND LOWER(p.subject) = ").push_bind(subj);
+    }
+    if let Some(topic) = topic_filter {
+        nav_qb.push(" AND p.topic = ").push_bind(topic);
+    }
+    if let Some(ref diff) = diff_filter {
+        nav_qb.push(" AND LOWER(p.difficulty) = ").push_bind(diff);
+    }
+    if let Some(ref st) = status_filter {
+        nav_qb.push(" AND (").push(status_expr).push(") = ").push_bind(st);
+    }
+    if let Some(ref pat) = search_filter {
+        nav_qb
+            .push(" AND (LOWER(p.code) LIKE ")
+            .push_bind(pat)
+            .push(" OR LOWER(p.title) LIKE ")
+            .push_bind(pat)
+            .push(" OR LOWER(p.topic) LIKE ")
+            .push_bind(pat)
+            .push(")");
+    }
+    nav_qb.push(" ORDER BY p.subject, p.code");
+
+    let mut ordered_codes: Vec<String> = nav_qb
+        .build_query_scalar()
+        .fetch_all(&state.pool)
+        .await?;
+
+    if !ordered_codes.iter().any(|c| c == &code) {
+        ordered_codes = sqlx::query_scalar(
+            "SELECT code FROM problems WHERE LOWER(subject) = LOWER(?1) ORDER BY code",
+        )
+        .bind(&problem_subject)
+        .fetch_all(&state.pool)
+        .await?;
+    }
+
+    let pos = ordered_codes.iter().position(|c| c == &code);
+    let prev_code = pos.and_then(|i| if i > 0 { ordered_codes.get(i - 1).cloned() } else { None });
+    let next_code = pos.and_then(|i| ordered_codes.get(i + 1).cloned());
+    let problem_index = pos.map(|i| (i + 1) as i64).unwrap_or(1);
+    let problem_total = ordered_codes.len() as i64;
 
     let test_case_count: i64 =
         sqlx::query_scalar("SELECT COUNT(*) FROM test_cases WHERE problem_id = ?1")
@@ -316,11 +437,19 @@ pub async fn get_problem(
         sql_type: row.get("sql_type"),
         sql_verify_sql: row.get("sql_verify_sql"),
         supported_dialects,
+        starter_code: row.get("starter_code"),
         reference_solution: row.get("reference_solution"),
         reference_lang: row.get("reference_lang"),
         source: row.get("source"),
         hints,
         status,
+        last_verdict,
+        prev_code,
+        next_code,
+        problem_index,
+        problem_total,
+        latest_submission_code,
+        latest_submission_lang,
         test_cases,
         test_case_count,
         sql_dataset,

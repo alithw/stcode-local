@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
 import {
   BookOpen,
@@ -29,6 +29,30 @@ const NAV_ITEMS = [
   { to: '/data', label: 'Dữ liệu', icon: FolderSync, end: false },
 ];
 
+export interface LayoutControls {
+  openCommandPalette: () => void;
+  paletteOpen: boolean;
+  theme: 'light' | 'dark';
+  toggleTheme: () => void;
+  health: HealthResponse | null;
+  healthError: boolean;
+  overallHealthy: boolean;
+}
+
+const LayoutContext = createContext<LayoutControls>({
+  openCommandPalette: () => {},
+  paletteOpen: false,
+  theme: 'dark',
+  toggleTheme: () => {},
+  health: null,
+  healthError: false,
+  overallHealthy: false,
+});
+
+export function useLayoutControls(): LayoutControls {
+  return useContext(LayoutContext);
+}
+
 export function Layout({ children }: { children: React.ReactNode }) {
   const { theme, toggleTheme } = useTheme();
   const location = useLocation();
@@ -39,11 +63,18 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const [healthError, setHealthError] = useState(false);
   const statusRef = useRef<HTMLDivElement>(null);
 
-  // Full-bleed workspace pages (no container padding constraints, viewport locked)
-  const isWorkspaceRoute =
+  // Distraction-free focus routes hide the global top navbar
+  const isQuizFocusSession =
+    location.pathname.startsWith('/quiz') &&
+    new URLSearchParams(location.search).get('session') === '1';
+
+  // Full-bleed locked-viewport workspace pages
+  const isLockedWorkspace =
     /^\/practice\/[^/]+/.test(location.pathname) ||
     location.pathname.startsWith('/sql-lab') ||
     /^\/lessons\/[^/]+/.test(location.pathname);
+
+  const isFocusRoute = isLockedWorkspace || isQuizFocusSession;
 
   // Ctrl+K / Cmd+K shortcut
   useEffect(() => {
@@ -95,17 +126,32 @@ export function Layout({ children }: { children: React.ReactNode }) {
   }, [location.pathname]);
 
   const overallHealthy =
-    !healthError && health?.sqlite && health?.mssql?.available && health?.mariadb?.available;
-  const partialHealthy = !healthError && health?.sqlite;
+    !healthError && Boolean(health?.sqlite && health?.mssql?.available && health?.mariadb?.available);
+  const partialHealthy = !healthError && Boolean(health?.sqlite);
+
+  const layoutControls = useMemo<LayoutControls>(
+    () => ({
+      openCommandPalette: () => setPaletteOpen(true),
+      paletteOpen,
+      theme,
+      toggleTheme,
+      health,
+      healthError,
+      overallHealthy,
+    }),
+    [paletteOpen, theme, toggleTheme, health, healthError, overallHealthy]
+  );
 
   return (
+    <LayoutContext.Provider value={layoutControls}>
     <div
       className={
-        isWorkspaceRoute
+        isLockedWorkspace
           ? 'h-screen overflow-hidden flex flex-col bg-canvas-light dark:bg-canvas-dark text-slate-900 dark:text-[#F0F6FC]'
           : 'min-h-screen flex flex-col bg-canvas-light dark:bg-canvas-dark text-slate-900 dark:text-[#F0F6FC]'
       }
     >
+      {!isFocusRoute && (
       <header className="sticky top-0 z-40 h-14 shrink-0 bg-surface-light/95 dark:bg-surface-dark/95 backdrop-blur border-b border-slate-200/80 dark:border-[#30363D]">
         <div className="h-full max-w-[1440px] mx-auto px-4 flex items-center justify-between gap-3">
           {/* Brand + Nav */}
@@ -284,11 +330,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </div>
         )}
       </header>
+      )}
 
       <main
         className={
-          isWorkspaceRoute
+          isLockedWorkspace
             ? 'flex-1 flex flex-col min-h-0 overflow-hidden'
+            : isQuizFocusSession
+            ? 'flex-1 flex flex-col min-h-0'
             : 'flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6'
         }
       >
@@ -297,6 +346,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
     </div>
+    </LayoutContext.Provider>
   );
 }
 

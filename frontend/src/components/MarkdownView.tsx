@@ -4,7 +4,15 @@ import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import { Check, Copy } from 'lucide-react';
+import { DiagramRenderer } from './DiagramRenderer';
 import { HighlightedCode } from './HighlightedCode';
+
+function extractCodeText(children: React.ReactNode): string {
+  if (Array.isArray(children)) {
+    return children.map((c) => (c == null ? '' : String(c))).join('').replace(/\n$/, '');
+  }
+  return String(children ?? '').replace(/\n$/, '');
+}
 
 function CodeBlock({
   className,
@@ -77,8 +85,12 @@ export function MarkdownView({
           pre({ children }) {
             const child = React.Children.toArray(children)[0];
             if (React.isValidElement<{ className?: string; children?: React.ReactNode }>(child)) {
+              const cls = child.props.className || '';
+              if (/\blanguage-stdiagram\b/i.test(cls)) {
+                return <DiagramRenderer spec={extractCodeText(child.props.children)} />;
+              }
               return (
-                <CodeBlock className={child.props.className}>
+                <CodeBlock className={cls}>
                   {child.props.children}
                 </CodeBlock>
               );

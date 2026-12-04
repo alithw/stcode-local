@@ -75,7 +75,8 @@ pub async fn get_course(
         let mod_id: i64 = mr.get("id");
         let les_rows = sqlx::query(
             r#"
-            SELECT l.id, l.slug, l.title, l.order_idx, l.estimated_minutes,
+            SELECT l.id, l.slug, l.title, l.order_idx, l.estimated_minutes, l.lesson_type,
+                   (SELECT COUNT(*) FROM lesson_problems lpr WHERE lpr.lesson_id = l.id) AS problem_count,
                    COALESCE(lp.completed, 0) AS completed,
                    lp.quiz_score
             FROM lessons l
@@ -101,6 +102,8 @@ pub async fn get_course(
                 title: lr.get("title"),
                 order_idx: lr.get("order_idx"),
                 estimated_minutes: lr.get("estimated_minutes"),
+                lesson_type: lr.get("lesson_type"),
+                problem_count: lr.get("problem_count"),
                 completed,
                 quiz_score: lr.get("quiz_score"),
             });
@@ -136,7 +139,7 @@ pub async fn get_lesson(
 ) -> AppResult<Json<LessonDetailResponse>> {
     let row = sqlx::query(
         r#"
-        SELECT l.id, l.slug, l.title, l.order_idx, l.estimated_minutes, l.content_md,
+        SELECT l.id, l.slug, l.title, l.order_idx, l.estimated_minutes, l.lesson_type, l.content_md,
                l.checkpoint_quizzes_json,
                m.title AS module_title,
                c.id AS course_id, c.slug AS course_slug, c.title AS course_title,
@@ -243,6 +246,7 @@ pub async fn get_lesson(
             title: row.get("title"),
             order_idx: row.get("order_idx"),
             estimated_minutes: row.get("estimated_minutes"),
+            lesson_type: row.get("lesson_type"),
             content_md: row.get("content_md"),
         },
         course_slug: row.get("course_slug"),

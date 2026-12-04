@@ -1,10 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import Editor, { type OnMount } from '@monaco-editor/react';
 import type * as monacoNs from 'monaco-editor';
-import { Minus, Plus, Sparkles, WrapText } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Minus, Plus, Sparkles, WrapText, XCircle } from 'lucide-react';
 import { useTheme } from '../contexts/ThemeContext';
 import type { SqlDatasetSchema, SqlDialect } from '../types/api';
-import { ensureMonacoIdeConfigured, setActiveSqlIdeContext } from '../lib/monacoSetup';
+import {
+  clearIdeDiagnostics,
+  ensureMonacoIdeConfigured,
+  runIdeDiagnostics,
+  setActiveSqlIdeContext,
+} from '../lib/monacoSetup';
 
 ensureMonacoIdeConfigured();
 
@@ -66,12 +71,33 @@ export function CodeEditor({
     col: 1,
     selected: 0,
   });
+  const [diagCounts, setDiagCounts] = useState<{ errors: number; warnings: number }>({
+    errors: 0,
+    warnings: 0,
+  });
 
   useEffect(() => {
     if (language === 'sql') {
       setActiveSqlIdeContext(sqlDialect, sqlSchema);
     }
   }, [language, sqlDialect, sqlSchema]);
+
+  // Run lightweight offline diagnostics (bracket balance, missing imports, SQL dialect/NULL)
+  useEffect(() => {
+    const editor = editorRef.current;
+    if (!editor) return;
+    const timer = window.setTimeout(() => {
+      const model = editor.getModel();
+      setDiagCounts(runIdeDiagnostics(model, language, sqlDialect));
+    }, 320);
+    return () => window.clearTimeout(timer);
+  }, [value, language, sqlDialect]);
+
+  useEffect(() => {
+    return () => {
+      clearIdeDiagnostics(editorRef.current?.getModel() ?? null);
+    };
+  }, []);
 
   const updateFontSize = (delta: number) => {
     setFontSize((prev) => {
@@ -107,8 +133,17 @@ export function CodeEditor({
     editorRef.current?.trigger('ide-statusbar', 'editor.action.triggerSuggest', {});
   };
 
+  const handleJumpNextMarker = () => {
+    editorRef.current?.focus();
+    editorRef.current?.getAction('editor.action.marker.next')?.run();
+  };
+
   const handleMount: OnMount = (editor, monaco) => {
     editorRef.current = editor;
+    editor.updateOptions({
+      lightbulb: { enabled: monaco.editor.ShowLightbulbIconMode.On },
+    });
+    setDiagCounts(runIdeDiagnostics(editor.getModel(), language, sqlDialect));
 
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => {
       shortcutRef.current.onRunShortcut?.();
@@ -178,22 +213,28 @@ export function CodeEditor({
                 indentation: true,
                 highlightActiveIndentation: true,
               },
-              // IntelliSense & Snippets
-              quickSuggestions: { other: true, comments: false, strings: true },
-              quickSuggestionsDelay: 80,
+              // Context-Aware IntelliSense (no noise in strings/comments, no duplicate text tokens)
+              quickSuggestions: { other: true, comments: false, strings: false },
+              quickSuggestionsDelay: 70,
               suggestOnTriggerCharacters: true,
               acceptSuggestionOnEnter: 'on',
               tabCompletion: 'on',
-              snippetSuggestions: 'top',
-              parameterHints: { enabled: true },
-              wordBasedSuggestions: 'currentDocument',
+              snippetSuggestions: 'inline',
+              parameterHints: { enabled: true, cycle: true },
+              hover: { enabled: 'on', delay: 220 },
+              occurrencesHighlight: 'singleFile',
+              wordBasedSuggestions: 'off',
               suggest: {
                 showKeywords: true,
-                showSnippets: true,
+                showSnippets: false,
                 showFunctions: true,
+                showMethods: true,
+                showVariables: true,
                 showClasses: true,
                 showFields: true,
+                showModules: true,
                 preview: true,
+                filterGraceful: true,
               },
               // Visual polish & Navigation
               stickyScroll: { enabled: true },
@@ -227,6 +268,34 @@ export function CodeEditor({
           <span className="hidden lg:inline text-slate-600 dark:text-slate-300 font-medium truncate">
             {languageLabel}
           </span>
+          {diagCounts.errors > 0 || diagCounts.warnings > 0 ? (
+            <button
+              type="button"
+              onClick={handleJumpNextMarker}
+              className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded transition-colors ${
+                diagCounts.errors > 0
+                  ? 'text-rose-600 dark:text-rose-400 hover:bg-rose-500/10'
+                  : 'text-amber-600 dark:text-amber-400 hover:bg-amber-500/10'
+              }`}
+              title="Nhấn để nhảy tới lỗi / cảnh báo tiếp theo (hỗ trợ Ctrl+. sửa nhanh)"
+            >
+              {diagCounts.errors > 0 ? (
+                <XCircle className="w-3 h-3" aria-hidden="true" />
+              ) : (
+                <AlertTriangle className="w-3 h-3" aria-hidden="true" />
+              )}
+              <span>
+                {diagCounts.errors > 0 ? `${diagCounts.errors} lỗi` : ''}
+                {diagCounts.errors > 0 && diagCounts.warnings > 0 ? ' · ' : ''}
+                {diagCounts.warnings > 0 ? `${diagCounts.warnings} cảnh báo` : ''}
+              </span>
+            </button>
+          ) : value.trim().length > 0 ? (
+            <span className="hidden md:inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
+              <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
+              <span>Ổn</span>
+            </span>
+          ) : null}
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">

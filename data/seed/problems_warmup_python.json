@@ -1,0 +1,936 @@
+{
+  "version": "1.0",
+  "problems": [
+    {
+      "code": "PYW001",
+      "subject": "python",
+      "title": "Lời chào Python đầu tiên",
+      "topic": "00. Khởi động & Cú pháp",
+      "subtopic": "Xuất dữ liệu print()",
+      "difficulty": "warmup",
+      "statement_md": "Viết chương trình in ra màn hình đúng một dòng lời chào: `Hello Python!`.\n\nChú ý phân biệt chính xác chữ hoa, chữ thường, khoảng trắng và dấu chấm than `!`.\n\n### Input\nKhông có dữ liệu vào.\n\n### Output\nIn ra duy nhất một dòng `Hello Python!`.\n\n### Ví dụ\n**Output:**\n```text\nHello Python!\n```",
+      "time_limit_ms": 2000,
+      "memory_limit_mb": 256,
+      "input_mode": "stdin",
+      "input_filename": null,
+      "starter_code": "# Chương trình Python đầu tiên của bạn!\n# TODO: Dùng hàm print() để in ra đúng dòng chữ: Hello Python!\nprint(\"\")\n",
+      "reference_solution": "print(\"Hello Python!\")\n",
+      "reference_lang": "python",
+      "source": "warmup",
+      "hints": [
+        {
+          "title": "Hàm print() trong Python",
+          "content": "Để hiển thị một chuỗi văn bản ra màn hình, đặt chuỗi đó bên trong cặp dấu ngoặc kép của hàm `print(\"...\")`."
+        },
+        {
+          "title": "Kiểm tra chính tả từng ký tự",
+          "content": "Viết chính xác `print(\"Hello Python!\")` — chữ `H` và `P` viết hoa, có một dấu cách ở giữa và kết thúc bằng dấu `!`."
+        }
+      ],
+      "test_cases": [
+        {
+          "idx": 1,
+          "input_data": "",
+          "expected_output": "Hello Python!",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 2,
+          "input_data": "\n",
+          "expected_output": "Hello Python!",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 3,
+          "input_data": "   ",
+          "expected_output": "Hello Python!",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        }
+      ]
+    },
+    {
+      "code": "PYW002",
+      "subject": "python",
+      "title": "Chu vi và diện tích hình chữ nhật",
+      "topic": "00. Khởi động & Cú pháp",
+      "subtopic": "Biến & Toán tử số học",
+      "difficulty": "warmup",
+      "statement_md": "Cho chiều dài $a$ và chiều rộng $b$ của một hình chữ nhật ($1 \\le a, b \\le 10^6$). Hãy tính chu vi và diện tích của hình chữ nhật đó.\n\n### Input\n- Dòng 1: Số nguyên dương $a$.\n- Dòng 2: Số nguyên dương $b$.\n\n### Output\n- Dòng 1: Chu vi hình chữ nhật $2 \\times (a + b)$.\n- Dòng 2: Diện tích hình chữ nhật $a \\times b$.\n\n### Ví dụ\n**Input:**\n```text\n5\n3\n```\n**Output:**\n```text\n16\n15\n```",
+      "time_limit_ms": 2000,
+      "memory_limit_mb": 256,
+      "input_mode": "stdin",
+      "input_filename": null,
+      "starter_code": "# Hai dòng này đọc sẵn chiều dài a và chiều rộng b\na = int(input())\nb = int(input())\n\n# TODO: Tính chu vi và diện tích\nchu_vi = 0\ndien_tich = 0\n\nprint(chu_vi)\nprint(dien_tich)\n",
+      "reference_solution": "a = int(input())\nb = int(input())\nchu_vi = 2 * (a + b)\ndien_tich = a * b\nprint(chu_vi)\nprint(dien_tich)\n",
+      "reference_lang": "python",
+      "source": "warmup",
+      "hints": [
+        {
+          "title": "Công thức toán học",
+          "content": "Chu vi hình chữ nhật là `2 * (a + b)` và diện tích là `a * b`. Chú ý phải có dấu ngoặc đơn quanh `(a + b)`."
+        },
+        {
+          "title": "Thứ tự ưu tiên phép toán",
+          "content": "Phép nhân `*` có độ ưu tiên cao hơn phép cộng `+`. Nếu viết `2 * a + b` thì Python chỉ nhân `2` với `a`."
+        }
+      ],
+      "test_cases": [
+        {
+          "idx": 1,
+          "input_data": "5\n3",
+          "expected_output": "16\n15",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 2,
+          "input_data": "10\n4",
+          "expected_output": "28\n40",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 3,
+          "input_data": "1\n1",
+          "expected_output": "4\n1",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 4,
+          "input_data": "100000\n250000",
+          "expected_output": "700000\n25000000000",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        }
+      ]
+    },
+    {
+      "code": "PYW003",
+      "subject": "python",
+      "title": "Đổi phút sang giờ và phút",
+      "topic": "00. Khởi động & Cú pháp",
+      "subtopic": "Phép chia nguyên & chia dư",
+      "difficulty": "warmup",
+      "statement_md": "Cho số nguyên không âm $m$ biểu thị tổng số phút ($0 \\le m \\le 10^6$). Hãy đổi $m$ phút thành số giờ nguyên và số phút lẻ còn lại (biết $1$ giờ $= 60$ phút).\n\n### Input\nMột dòng duy nhất chứa số nguyên $m$.\n\n### Output\nIn ra 2 số nguyên trên cùng một dòng, cách nhau bởi 1 dấu cách: `<gio> <phut>`.\n\n### Ví dụ\n**Input:**\n```text\n135\n```\n**Output:**\n```text\n2 15\n```",
+      "time_limit_ms": 2000,
+      "memory_limit_mb": 256,
+      "input_mode": "stdin",
+      "input_filename": null,
+      "starter_code": "m = int(input())\n\n# TODO: Dùng phép chia nguyên (//) và chia lấy dư (%) cho 60\ngio = 0\nphut = 0\n\nprint(gio, phut)\n",
+      "reference_solution": "m = int(input())\ngio = m // 60\nphut = m % 60\nprint(gio, phut)\n",
+      "reference_lang": "python",
+      "source": "warmup",
+      "hints": [
+        {
+          "title": "Phân biệt / và // trong Python",
+          "content": "Trong Python 3, `135 / 60` trả về số thực `2.25`, còn `135 // 60` trả về phần nguyên `2`."
+        },
+        {
+          "title": "Lấy số phút lẻ bằng %",
+          "content": "Toán tử `%` trả về phần dư của phép chia: `135 % 60` cho kết quả `15`."
+        }
+      ],
+      "test_cases": [
+        {
+          "idx": 1,
+          "input_data": "135",
+          "expected_output": "2 15",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 2,
+          "input_data": "60",
+          "expected_output": "1 0",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 3,
+          "input_data": "0",
+          "expected_output": "0 0",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 4,
+          "input_data": "59",
+          "expected_output": "0 59",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 5,
+          "input_data": "1445",
+          "expected_output": "24 5",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        }
+      ]
+    },
+    {
+      "code": "PYW004",
+      "subject": "python",
+      "title": "Định dạng điểm trung bình với f-string",
+      "topic": "00. Khởi động & Cú pháp",
+      "subtopic": "input() & f-string",
+      "difficulty": "warmup",
+      "statement_md": "Nhập vào tên sinh viên và điểm 2 môn Toán, Tin. Hãy tính điểm trung bình của 2 môn và in ra theo định dạng `<Ten>: <diem_tb>`, trong đó `<diem_tb>` hiển thị đúng **2 chữ số sau dấu thập phân**.\n\n### Input\n- Dòng 1: Tên sinh viên (chuỗi ký tự).\n- Dòng 2: Điểm môn Toán (số thực từ $0$ đến $10$).\n- Dòng 3: Điểm môn Tin (số thực từ $0$ đến $10$).\n\n### Output\nMột dòng duy nhất theo mẫu `<Ten>: <diem_tb>` (làm tròn 2 chữ số thập phân).\n\n### Ví dụ\n**Input:**\n```text\nAn\n8.5\n9.0\n```\n**Output:**\n```text\nAn: 8.75\n```",
+      "time_limit_ms": 2000,
+      "memory_limit_mb": 256,
+      "input_mode": "stdin",
+      "input_filename": null,
+      "starter_code": "ten = input().strip()\ntoan = float(input())\ntin = float(input())\n\n# TODO: Tính điểm trung bình của toan và tin\ntb = 0.0\n\n# TODO: In theo mẫu \"<ten>: <tb>\" với 2 chữ số thập phân\nprint(f\"{ten}: {tb:.2f}\")\n",
+      "reference_solution": "ten = input().strip()\ntoan = float(input())\ntin = float(input())\ntb = (toan + tin) / 2\nprint(f\"{ten}: {tb:.2f}\")\n",
+      "reference_lang": "python",
+      "source": "warmup",
+      "hints": [
+        {
+          "title": "Ép kiểu số thực bằng float()",
+          "content": "Hàm `input()` luôn trả về chuỗi `str`. Vì điểm có thể là số thập phân như `8.5`, hãy dùng `float(input())` thay vì `int(input())`."
+        },
+        {
+          "title": "Cú pháp làm tròn 2 chữ số trong f-string",
+          "content": "Viết `f\"{ten}: {tb:.2f}\"` sẽ luôn hiển thị đủ 2 chữ số thập phân, kể cả khi kết quả là `7.50` hay `6.00`."
+        }
+      ],
+      "test_cases": [
+        {
+          "idx": 1,
+          "input_data": "An\n8.5\n9.0",
+          "expected_output": "An: 8.75",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 2,
+          "input_data": "Binh\n7\n8",
+          "expected_output": "Binh: 7.50",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 3,
+          "input_data": "Nguyen Van Nam\n9.4\n8.8",
+          "expected_output": "Nguyen Van Nam: 9.10",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 4,
+          "input_data": "Lan\n6.0\n6.0",
+          "expected_output": "Lan: 6.00",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        }
+      ]
+    },
+    {
+      "code": "PYW005",
+      "subject": "python",
+      "title": "Xếp loại điểm số",
+      "topic": "00. Khởi động & Cú pháp",
+      "subtopic": "Rẽ nhánh if / elif / else",
+      "difficulty": "warmup",
+      "statement_md": "Cho điểm tổng kết là một số thực $d$ ($0 \\le d \\le 10$). Hãy in ra xếp loại (tiếng Việt không dấu) theo quy tắc:\n- $d \\ge 8.0$: `Gioi`\n- $6.5 \\le d < 8.0$: `Kha`\n- $5.0 \\le d < 6.5$: `Trung binh`\n- $d < 5.0$: `Yeu`\n\n### Input\nMột dòng duy nhất chứa số thực $d$.\n\n### Output\nIn ra đúng một trong 4 chuỗi: `Gioi`, `Kha`, `Trung binh` hoặc `Yeu`.\n\n### Ví dụ\n**Input:**\n```text\n7.2\n```\n**Output:**\n```text\nKha\n```",
+      "time_limit_ms": 2000,
+      "memory_limit_mb": 256,
+      "input_mode": "stdin",
+      "input_filename": null,
+      "starter_code": "d = float(input())\n\n# TODO: Hoàn thiện chuỗi if / elif / else cho cả 4 mức xếp loại\nif d >= 8.0:\n    print(\"Gioi\")\n",
+      "reference_solution": "d = float(input())\nif d >= 8.0:\n    print(\"Gioi\")\nelif d >= 6.5:\n    print(\"Kha\")\nelif d >= 5.0:\n    print(\"Trung binh\")\nelse:\n    print(\"Yeu\")\n",
+      "reference_lang": "python",
+      "source": "warmup",
+      "hints": [
+        {
+          "title": "Thứ tự kiểm tra từ cao xuống thấp",
+          "content": "Khi kiểm tra `if d >= 8.0:` trước, thì ở nhánh `elif d >= 6.5:` chắc chắn `d` đã nhỏ hơn `8.0` nên không cần viết lại `d < 8.0`."
+        },
+        {
+          "title": "Dấu bằng ở ngưỡng biên",
+          "content": "Chú ý dùng `>=` (không phải `>`) cho các mốc `8.0`, `6.5` và `5.0`, và kiểm tra kỹ chính tả `Trung binh` (không dấu)."
+        }
+      ],
+      "test_cases": [
+        {
+          "idx": 1,
+          "input_data": "7.2",
+          "expected_output": "Kha",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 2,
+          "input_data": "8.0",
+          "expected_output": "Gioi",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 3,
+          "input_data": "6.5",
+          "expected_output": "Kha",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 4,
+          "input_data": "5.0",
+          "expected_output": "Trung binh",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 5,
+          "input_data": "4.9",
+          "expected_output": "Yeu",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        }
+      ]
+    },
+    {
+      "code": "PYW006",
+      "subject": "python",
+      "title": "Tính tổng từ 1 đến N bằng vòng lặp for",
+      "topic": "00. Khởi động & Cú pháp",
+      "subtopic": "Vòng lặp for & range()",
+      "difficulty": "warmup",
+      "statement_md": "Cho một số nguyên dương $N$ ($1 \\le N \\le 10^5$). Hãy tính tổng các số nguyên liên tiếp từ $1$ đến $N$: $S = 1 + 2 + \\dots + N$.\n\n### Input\nMột dòng duy nhất chứa số nguyên dương $N$.\n\n### Output\nIn ra tổng $S$.\n\n### Ví dụ\n**Input:**\n```text\n5\n```\n**Output:**\n```text\n15\n```",
+      "time_limit_ms": 2000,
+      "memory_limit_mb": 256,
+      "input_mode": "stdin",
+      "input_filename": null,
+      "starter_code": "n = int(input())\ntong = 0\n\n# TODO: Dùng vòng lặp for i in range(1, n + 1): để cộng dồn i vào tong\n\nprint(tong)\n",
+      "reference_solution": "n = int(input())\ntong = 0\nfor i in range(1, n + 1):\n    tong += i\nprint(tong)\n",
+      "reference_lang": "python",
+      "source": "warmup",
+      "hints": [
+        {
+          "title": "Cận trên của range()",
+          "content": "`range(1, n)` chỉ chạy đến `n - 1`. Để bao gồm cả số `n`, bạn phải viết `range(1, n + 1)`."
+        },
+        {
+          "title": "Cộng dồn trong vòng lặp",
+          "content": "Bên trong thân vòng lặp (thụt lề 4 dấu cách), viết `tong += i` (tương đương `tong = tong + i`)."
+        }
+      ],
+      "test_cases": [
+        {
+          "idx": 1,
+          "input_data": "5",
+          "expected_output": "15",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 2,
+          "input_data": "10",
+          "expected_output": "55",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 3,
+          "input_data": "1",
+          "expected_output": "1",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 4,
+          "input_data": "1000",
+          "expected_output": "500500",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        }
+      ]
+    },
+    {
+      "code": "PYW007",
+      "subject": "python",
+      "title": "Đếm số chữ số bằng vòng lặp while",
+      "topic": "00. Khởi động & Cú pháp",
+      "subtopic": "Vòng lặp while",
+      "difficulty": "warmup",
+      "statement_md": "Cho một số nguyên không âm $N$ ($0 \\le N \\le 10^{18}$). Hãy dùng vòng lặp `while` để đếm xem $N$ có bao nhiêu chữ số.\n\n*Lưu ý:* Số `0` có đúng `1` chữ số.\n\n### Input\nMột dòng duy nhất chứa số nguyên không âm $N$.\n\n### Output\nIn ra số lượng chữ số của $N$.\n\n### Ví dụ\n**Input:**\n```text\n2025\n```\n**Output:**\n```text\n4\n```",
+      "time_limit_ms": 2000,
+      "memory_limit_mb": 256,
+      "input_mode": "stdin",
+      "input_filename": null,
+      "starter_code": "n = int(input())\n\nif n == 0:\n    dem = 1\nelse:\n    dem = 0\n    # TODO: Lặp khi n > 0, mỗi bước tăng dem thêm 1 và chia nguyên n cho 10\n\nprint(dem)\n",
+      "reference_solution": "n = int(input())\nif n == 0:\n    dem = 1\nelse:\n    dem = 0\n    while n > 0:\n        dem += 1\n        n //= 10\nprint(dem)\n",
+      "reference_lang": "python",
+      "source": "warmup",
+      "hints": [
+        {
+          "title": "Cách bỏ chữ số cuối cùng",
+          "content": "Mỗi lần thực hiện `n //= 10`, chữ số hàng đơn vị của `n` bị loại bỏ (ví dụ `2025 // 10 == 202`)."
+        },
+        {
+          "title": "Điều kiện dừng của while",
+          "content": "Dùng `while n > 0:` và nhớ luôn cập nhật `n //= 10` bên trong vòng lặp để tránh vòng lặp vô hạn. Xử lý riêng trường hợp biên `n == 0` cho kết quả `1`."
+        }
+      ],
+      "test_cases": [
+        {
+          "idx": 1,
+          "input_data": "2025",
+          "expected_output": "4",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 2,
+          "input_data": "0",
+          "expected_output": "1",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 3,
+          "input_data": "7",
+          "expected_output": "1",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 4,
+          "input_data": "1000000",
+          "expected_output": "7",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 5,
+          "input_data": "987654321012345",
+          "expected_output": "15",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        }
+      ]
+    },
+    {
+      "code": "PYW008",
+      "subject": "python",
+      "title": "Tách nhiều số trên một dòng",
+      "topic": "00. Khởi động & Cú pháp",
+      "subtopic": "input().split() & map()",
+      "difficulty": "warmup",
+      "statement_md": "Cho 3 số nguyên $a, b, c$ nằm trên **cùng một dòng**, cách nhau bởi khoảng trắng ($-10^6 \\le a, b, c \\le 10^6$). Hãy tính tổng và tìm giá trị lớn nhất trong 3 số.\n\n### Input\nMột dòng duy nhất gồm 3 số nguyên $a, b, c$.\n\n### Output\n- Dòng 1: Tổng $a + b + c$.\n- Dòng 2: Số lớn nhất trong 3 số.\n\n### Ví dụ\n**Input:**\n```text\n3 7 5\n```\n**Output:**\n```text\n15\n7\n```",
+      "time_limit_ms": 2000,
+      "memory_limit_mb": 256,
+      "input_mode": "stdin",
+      "input_filename": null,
+      "starter_code": "# Đọc 3 số nguyên nằm trên cùng một dòng\na, b, c = map(int, input().split())\n\n# TODO: Tính tổng 3 số và tìm giá trị lớn nhất bằng hàm max()\ntong = 0\nlon_nhat = 0\n\nprint(tong)\nprint(lon_nhat)\n",
+      "reference_solution": "a, b, c = map(int, input().split())\nprint(a + b + c)\nprint(max(a, b, c))\n",
+      "reference_lang": "python",
+      "source": "warmup",
+      "hints": [
+        {
+          "title": "Cơ chế input().split() và map()",
+          "content": "`input().split()` tách dòng `\"3 7 5\"` thành danh sách chuỗi `['3', '7', '5']`. Sau đó `map(int, ...)` chuyển từng phần tử sang số nguyên `int`."
+        },
+        {
+          "title": "Hàm có sẵn max()",
+          "content": "Python có sẵn hàm `max(a, b, c)` giúp tìm giá trị lớn nhất giữa nhiều số, hoạt động chính xác cho cả số âm."
+        }
+      ],
+      "test_cases": [
+        {
+          "idx": 1,
+          "input_data": "3 7 5",
+          "expected_output": "15\n7",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 2,
+          "input_data": "-4 -1 -9",
+          "expected_output": "-14\n-1",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 3,
+          "input_data": "0 0 0",
+          "expected_output": "0\n0",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 4,
+          "input_data": "100   250  175",
+          "expected_output": "525\n250",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        }
+      ]
+    },
+    {
+      "code": "PYW009",
+      "subject": "python",
+      "title": "Xử lý chuỗi cơ bản",
+      "topic": "00. Khởi động & Cú pháp",
+      "subtopic": "Xâu ký tự (str)",
+      "difficulty": "warmup",
+      "statement_md": "Cho một xâu ký tự $S$ khác rỗng (không chứa khoảng trắng thừa ở hai đầu). Hãy phân tích và in ra 3 thông tin cơ bản của xâu $S$:\n- Dòng 1: Độ dài của xâu $S$.\n- Dòng 2: Xâu $S$ sau khi chuyển toàn bộ sang chữ IN HOA.\n- Dòng 3: Xâu $S$ sau khi đảo ngược thứ tự các ký tự.\n\n### Input\nMột dòng duy nhất chứa xâu $S$.\n\n### Output\nGồm 3 dòng theo đúng thứ tự yêu cầu ở trên.\n\n### Ví dụ\n**Input:**\n```text\nPython\n```\n**Output:**\n```text\n6\nPYTHON\nnohtyP\n```",
+      "time_limit_ms": 2000,
+      "memory_limit_mb": 256,
+      "input_mode": "stdin",
+      "input_filename": null,
+      "starter_code": "s = input().strip()\n\n# TODO: In ra lần lượt độ dài, dạng IN HOA và dạng đảo ngược của s\nprint(0)\nprint(\"\")\nprint(\"\")\n",
+      "reference_solution": "s = input().strip()\nprint(len(s))\nprint(s.upper())\nprint(s[::-1])\n",
+      "reference_lang": "python",
+      "source": "warmup",
+      "hints": [
+        {
+          "title": "Hàm len() và phương thức .upper()",
+          "content": "`len(s)` trả về số lượng ký tự trong xâu `s`; `s.upper()` trả về bản sao in hoa mà không làm thay đổi `s` gốc."
+        },
+        {
+          "title": "Đảo ngược chuỗi bằng slicing",
+          "content": "Cú pháp cắt chuỗi với bước nhảy âm `s[::-1]` sẽ duyệt ngược từ ký tự cuối về ký tự đầu."
+        }
+      ],
+      "test_cases": [
+        {
+          "idx": 1,
+          "input_data": "Python",
+          "expected_output": "6\nPYTHON\nnohtyP",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 2,
+          "input_data": "stcode 2025",
+          "expected_output": "11\nSTCODE 2025\n5202 edocts",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 3,
+          "input_data": "a",
+          "expected_output": "1\nA\na",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 4,
+          "input_data": "Radar",
+          "expected_output": "5\nRADAR\nradaR",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        }
+      ]
+    },
+    {
+      "code": "PYW010",
+      "subject": "python",
+      "title": "Thống kê danh sách số nguyên",
+      "topic": "00. Khởi động & Cú pháp",
+      "subtopic": "Danh sách (list)",
+      "difficulty": "warmup",
+      "statement_md": "Cho danh sách gồm $N$ số nguyên ($1 \\le N \\le 10^4$). Hãy tính tổng các phần tử, tìm giá trị lớn nhất và giá trị nhỏ nhất của danh sách.\n\n### Input\n- Dòng 1: Số nguyên dương $N$.\n- Dòng 2: $N$ số nguyên cách nhau bởi khoảng trắng.\n\n### Output\nMột dòng duy nhất chứa 3 số cách nhau bởi 1 dấu cách: `<tong> <lon_nhat> <nho_nhat>`.\n\n### Ví dụ\n**Input:**\n```text\n5\n4 1 9 2 6\n```\n**Output:**\n```text\n22 9 1\n```",
+      "time_limit_ms": 2000,
+      "memory_limit_mb": 256,
+      "input_mode": "stdin",
+      "input_filename": null,
+      "starter_code": "n = int(input())\nnums = list(map(int, input().split()))\n\n# TODO: Dùng sum(), max(), min() trên danh sách nums\ntong = 0\nlon_nhat = 0\nnho_nhat = 0\n\nprint(tong, lon_nhat, nho_nhat)\n",
+      "reference_solution": "n = int(input())\nnums = list(map(int, input().split()))\nprint(sum(nums), max(nums), min(nums))\n",
+      "reference_lang": "python",
+      "source": "warmup",
+      "hints": [
+        {
+          "title": "Bộ ba hàm tổng hợp cho list",
+          "content": "Python cung cấp sẵn `sum(nums)`, `max(nums)` và `min(nums)` để tính tổng, giá trị lớn nhất và nhỏ nhất chỉ trong một dòng."
+        },
+        {
+          "title": "Cẩn thận với danh sách toàn số âm",
+          "content": "Nếu tự viết vòng lặp tìm `max`, không được khởi tạo `lon_nhat = 0` mà nên khởi tạo bằng `nums[0]`. Dùng sẵn `max(nums)` và `min(nums)` sẽ tự xử lý chuẩn cả số âm."
+        }
+      ],
+      "test_cases": [
+        {
+          "idx": 1,
+          "input_data": "5\n4 1 9 2 6",
+          "expected_output": "22 9 1",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 2,
+          "input_data": "1\n-7",
+          "expected_output": "-7 -7 -7",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 3,
+          "input_data": "4\n-5 -2 -10 -1",
+          "expected_output": "-18 -1 -10",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 4,
+          "input_data": "6\n10 20 30 40 50 60",
+          "expected_output": "210 60 10",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        }
+      ]
+    },
+    {
+      "code": "PYW011",
+      "subject": "python",
+      "title": "Viết hàm kiểm tra số nguyên tố",
+      "topic": "00. Khởi động & Cú pháp",
+      "subtopic": "Hàm (def)",
+      "difficulty": "warmup",
+      "statement_md": "Cho danh sách gồm $N$ số nguyên không âm ($1 \\le N \\le 100$, mỗi số $\\le 10^4$). Hãy hoàn thiện hàm `is_prime(x)` kiểm tra xem `x` có phải là **số nguyên tố** hay không (số nguyên lớn hơn 1 và chỉ chia hết cho 1 và chính nó), sau đó in ra số lượng các số nguyên tố trong dãy.\n\n### Input\n- Dòng 1: Số nguyên dương $N$.\n- Dòng 2: $N$ số nguyên cách nhau bởi khoảng trắng.\n\n### Output\nMột số nguyên duy nhất là số lượng các số nguyên tố có trong dãy.\n\n### Ví dụ\n**Input:**\n```text\n6\n1 2 3 4 5 9\n```\n**Output:**\n```text\n3\n```",
+      "time_limit_ms": 2000,
+      "memory_limit_mb": 256,
+      "input_mode": "stdin",
+      "input_filename": null,
+      "starter_code": "def is_prime(x):\n    if x < 2:\n        return False\n    # TODO: Kiểm tra các ước từ 2 đến căn bậc hai của x\n    return True\n\nn = int(input())\narr = list(map(int, input().split()))\ndem = sum(1 for x in arr if is_prime(x))\nprint(dem)\n",
+      "reference_solution": "def is_prime(x):\n    if x < 2:\n        return False\n    i = 2\n    while i * i <= x:\n        if x % i == 0:\n            return False\n        i += 1\n    return True\n\nn = int(input())\narr = list(map(int, input().split()))\ndem = sum(1 for x in arr if is_prime(x))\nprint(dem)\n",
+      "reference_lang": "python",
+      "source": "warmup",
+      "hints": [
+        {
+          "title": "Trường hợp x < 2",
+          "content": "Các số `0`, `1` và số âm đều không phải số nguyên tố nên hàm phải trả về `False` ngay đầu hàm."
+        },
+        {
+          "title": "Chỉ cần duyệt đến căn bậc hai của x",
+          "content": "Dùng `i = 2` và `while i * i <= x:`: nếu `x % i == 0` thì lập tức `return False`. Nếu thoát vòng lặp mà không có ước nào thì `return True`."
+        }
+      ],
+      "test_cases": [
+        {
+          "idx": 1,
+          "input_data": "6\n1 2 3 4 5 9",
+          "expected_output": "3",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 2,
+          "input_data": "4\n4 6 8 10",
+          "expected_output": "0",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 3,
+          "input_data": "5\n2 11 13 17 29",
+          "expected_output": "5",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 4,
+          "input_data": "7\n0 1 2 25 49 97 100",
+          "expected_output": "2",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        }
+      ]
+    },
+    {
+      "code": "PYW012",
+      "subject": "python",
+      "title": "Khoảng cách 2 điểm & Ước chung lớn nhất với math",
+      "topic": "00. Khởi động & Cú pháp",
+      "subtopic": "Thư viện chuẩn math",
+      "difficulty": "warmup",
+      "statement_md": "Sử dụng thư viện chuẩn `math` của Python để thực hiện hai phép tính:\n1. Tính khoảng cách Euclid $\\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}$ giữa hai điểm $A(x_1, y_1)$ và $B(x_2, y_2)$.\n2. Tính ước chung lớn nhất $\\gcd(u, v)$ của hai số nguyên dương $u, v$.\n\n### Input\n- Dòng 1: 4 số nguyên $x_1, y_1, x_2, y_2$ cách nhau bởi khoảng trắng.\n- Dòng 2: 2 số nguyên dương $u, v$ cách nhau bởi khoảng trắng.\n\n### Output\n- Dòng 1: Khoảng cách giữa $A$ và $B$ làm tròn đúng **2 chữ số thập phân**.\n- Dòng 2: Ước chung lớn nhất $\\gcd(u, v)$.\n\n### Ví dụ\n**Input:**\n```text\n0 0 3 4\n12 18\n```\n**Output:**\n```text\n5.00\n6\n```",
+      "time_limit_ms": 2000,
+      "memory_limit_mb": 256,
+      "input_mode": "stdin",
+      "input_filename": null,
+      "starter_code": "import math\nx1, y1, x2, y2 = map(int, input().split())\nu, v = map(int, input().split())\n\n# TODO: Dùng math.hypot (hoặc math.sqrt) và math.gcd\ndist = 0.0\nucln = 0\n\nprint(f\"{dist:.2f}\")\nprint(ucln)\n",
+      "reference_solution": "import math\n\nx1, y1, x2, y2 = map(int, input().split())\nu, v = map(int, input().split())\ndist = math.hypot(x2 - x1, y2 - y1)\nucln = math.gcd(u, v)\nprint(f\"{dist:.2f}\")\nprint(ucln)\n",
+      "reference_lang": "python",
+      "source": "warmup",
+      "hints": [
+        {
+          "title": "Tính khoảng cách bằng math.sqrt hoặc math.hypot",
+          "content": "Bạn có thể viết `math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2)` hoặc ngắn gọn hơn là `math.hypot(x2 - x1, y2 - y1)`."
+        },
+        {
+          "title": "Tính ước chung lớn nhất bằng math.gcd",
+          "content": "Thư viện `math` có sẵn hàm `math.gcd(u, v)` tính ước chung lớn nhất rất nhanh và chính xác mà không cần tự viết vòng lặp Euclid."
+        }
+      ],
+      "test_cases": [
+        {
+          "idx": 1,
+          "input_data": "0 0 3 4\n12 18",
+          "expected_output": "5.00\n6",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 2,
+          "input_data": "1 2 4 6\n25 100",
+          "expected_output": "5.00\n25",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 3,
+          "input_data": "0 0 1 1\n17 19",
+          "expected_output": "1.41\n1",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 4,
+          "input_data": "-2 3 4 -5\n48 180",
+          "expected_output": "10.00\n12",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        }
+      ]
+    },
+    {
+      "code": "PYW013",
+      "subject": "python",
+      "title": "Đếm từ phân biệt và tần suất (set & dict)",
+      "topic": "00. Khởi động & Cú pháp",
+      "subtopic": "Tập hợp (set) & Từ điển (dict)",
+      "difficulty": "warmup",
+      "statement_md": "Cho một dòng văn bản gồm các từ viết thường cách nhau bởi khoảng trắng. Hãy đếm số lượng **từ phân biệt** và thống kê số lần xuất hiện của mỗi từ.\n\n### Input\nMột dòng duy nhất chứa ít nhất 1 từ (chỉ gồm chữ cái thường).\n\n### Output\n- Dòng 1: Số lượng từ phân biệt.\n- Các dòng tiếp theo: Mỗi từ phân biệt theo **thứ tự bảng chữ cái tăng dần**, cùng số lần xuất hiện theo dạng `<tu> <so_lan>`.\n\n### Ví dụ\n**Input:**\n```text\npython java python sql python\n```\n**Output:**\n```text\n3\njava 1\npython 3\nsql 1\n```",
+      "time_limit_ms": 2000,
+      "memory_limit_mb": 256,
+      "input_mode": "stdin",
+      "input_filename": null,
+      "starter_code": "words = input().split()\n\n# TODO: Dùng set() lấy số từ phân biệt và dict để đếm tần suất từng từ\nunique_words = set(words)\nfreq = {}\n\nprint(len(unique_words))\nfor w in sorted(freq):\n    print(w, freq[w])\n",
+      "reference_solution": "words = input().split()\nunique_words = set(words)\nfreq = {}\nfor w in words:\n    freq[w] = freq.get(w, 0) + 1\nprint(len(unique_words))\nfor w in sorted(freq):\n    print(w, freq[w])\n",
+      "reference_lang": "python",
+      "source": "warmup",
+      "hints": [
+        {
+          "title": "Đếm tần suất an toàn với dict.get()",
+          "content": "Trong vòng lặp `for w in words:`, viết `freq[w] = freq.get(w, 0) + 1`. Phương thức `.get(w, 0)` trả về `0` nếu `w` chưa có trong từ điển, tránh lỗi `KeyError`."
+        },
+        {
+          "title": "In theo thứ tự bảng chữ cái",
+          "content": "`sorted(freq)` trả về danh sách các khóa (từ) đã được sắp xếp tăng dần theo thứ tự từ điển."
+        }
+      ],
+      "test_cases": [
+        {
+          "idx": 1,
+          "input_data": "python java python sql python",
+          "expected_output": "3\njava 1\npython 3\nsql 1",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 2,
+          "input_data": "code code code",
+          "expected_output": "1\ncode 3",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 3,
+          "input_data": "a b c d",
+          "expected_output": "4\na 1\nb 1\nc 1\nd 1",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 4,
+          "input_data": "cat dog bird dog cat cat",
+          "expected_output": "3\nbird 1\ncat 3\ndog 2",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        }
+      ]
+    },
+    {
+      "code": "PYW014",
+      "subject": "python",
+      "title": "Đếm tần suất với collections.Counter & sorted()",
+      "topic": "00. Khởi động & Cú pháp",
+      "subtopic": "Thư viện collections & sorted()",
+      "difficulty": "warmup",
+      "statement_md": "Cho danh sách gồm $N$ số nguyên ($1 \\le N \\le 1000$). Hãy dùng `collections.Counter` để đếm số lần xuất hiện của từng giá trị, sau đó in ra các cặp `<gia_tri> <tan_suat>` theo thứ tự:\n- **Tần suất giảm dần**.\n- Nếu có cùng tần suất, **giá trị số tăng dần**.\n\n### Input\n- Dòng 1: Số nguyên dương $N$.\n- Dòng 2: $N$ số nguyên cách nhau bởi khoảng trắng.\n\n### Output\nMỗi dòng in `<gia_tri> <tan_suat>` theo đúng thứ tự sắp xếp.\n\n### Ví dụ\n**Input:**\n```text\n7\n4 2 4 1 2 4 3\n```\n**Output:**\n```text\n4 3\n2 2\n1 1\n3 1\n```",
+      "time_limit_ms": 2000,
+      "memory_limit_mb": 256,
+      "input_mode": "stdin",
+      "input_filename": null,
+      "starter_code": "from collections import Counter\nn = int(input())\nnums = list(map(int, input().split()))\n\ncnt = Counter(nums)\n# TODO: Sửa key để xếp tần suất giảm dần, giá trị tăng dần\nitems = sorted(cnt.items(), key=lambda item: (0, 0))\n\nfor val, freq in items:\n    print(val, freq)\n",
+      "reference_solution": "from collections import Counter\n\nn = int(input())\nnums = list(map(int, input().split()))\ncnt = Counter(nums)\nitems = sorted(cnt.items(), key=lambda item: (-item[1], item[0]))\nfor val, freq in items:\n    print(val, freq)\n",
+      "reference_lang": "python",
+      "source": "warmup",
+      "hints": [
+        {
+          "title": "Cấu trúc phần tử của cnt.items()",
+          "content": "Mỗi `item` trong `cnt.items()` là một cặp `(gia_tri, tan_suat)`, nghĩa là `item[0]` là giá trị và `item[1]` là tần suất."
+        },
+        {
+          "title": "Mẹo sắp xếp đa tiêu chí bằng tuple",
+          "content": "Để sắp xếp tăng dần theo `item[0]` nhưng giảm dần theo `item[1]`, hãy đặt dấu trừ phía trước tiêu chí giảm dần: `key=lambda item: (-item[1], item[0])`."
+        }
+      ],
+      "test_cases": [
+        {
+          "idx": 1,
+          "input_data": "7\n4 2 4 1 2 4 3",
+          "expected_output": "4 3\n2 2\n1 1\n3 1",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 2,
+          "input_data": "4\n5 1 5 1",
+          "expected_output": "1 2\n5 2",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 3,
+          "input_data": "1\n42",
+          "expected_output": "42 1",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 4,
+          "input_data": "6\n-1 -2 -1 0 -2 -2",
+          "expected_output": "-2 3\n-1 2\n0 1",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        }
+      ]
+    },
+    {
+      "code": "PYW015",
+      "subject": "python",
+      "title": "Lớp Student đầu tiên",
+      "topic": "00. Khởi động & Cú pháp",
+      "subtopic": "Lập trình hướng đối tượng (class)",
+      "difficulty": "warmup",
+      "statement_md": "Hãy hoàn thiện lớp `Student` với:\n- Hàm khởi tạo `__init__(self, name, score)` lưu tên sinh viên (`self.name`) và điểm số (`self.score`).\n- Phương thức `status(self)` trả về `\"Dat\"` nếu `self.score >= 5.0`, ngược lại trả về `\"Chua dat\"`.\n\n### Input\n- Dòng 1: Tên sinh viên.\n- Dòng 2: Điểm số (số thực từ $0$ đến $10$).\n\n### Output\nMột dòng duy nhất theo mẫu `<name> - <status>`.\n\n### Ví dụ\n**Input:**\n```text\nNguyen An\n7.5\n```\n**Output:**\n```text\nNguyen An - Dat\n```",
+      "time_limit_ms": 2000,
+      "memory_limit_mb": 256,
+      "input_mode": "stdin",
+      "input_filename": null,
+      "starter_code": "class Student:\n    def __init__(self, name, score):\n        # TODO: Gán name và score cho self.name, self.score\n        pass\n    def status(self):\n        # TODO: Trả về \"Dat\" nếu self.score >= 5.0, ngược lại \"Chua dat\"\n        return \"\"\n\nsv = Student(input().strip(), float(input()))\nprint(f\"{sv.name} - {sv.status()}\")\n",
+      "reference_solution": "class Student:\n    def __init__(self, name, score):\n        self.name = name\n        self.score = score\n\n    def status(self):\n        return \"Dat\" if self.score >= 5.0 else \"Chua dat\"\n\nsv = Student(input().strip(), float(input()))\nprint(f\"{sv.name} - {sv.status()}\")\n",
+      "reference_lang": "python",
+      "source": "warmup",
+      "hints": [
+        {
+          "title": "Lưu thuộc tính vào self",
+          "content": "Trong `__init__(self, name, score)`, viết `self.name = name` và `self.score = score` để gắn dữ liệu vào chính đối tượng đang tạo."
+        },
+        {
+          "title": "Phương thức status(self)",
+          "content": "Kiểm tra `if self.score >= 5.0: return \"Dat\"` còn ngược lại `return \"Chua dat\"`. Nhớ dùng `return`, không dùng `print()` bên trong `status()`."
+        }
+      ],
+      "test_cases": [
+        {
+          "idx": 1,
+          "input_data": "Nguyen An\n7.5",
+          "expected_output": "Nguyen An - Dat",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 2,
+          "input_data": "Tran Binh\n4.5",
+          "expected_output": "Tran Binh - Chua dat",
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 3,
+          "input_data": "Le Cuong\n5.0",
+          "expected_output": "Le Cuong - Dat",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 4,
+          "input_data": "Pham Dung\n0.0",
+          "expected_output": "Pham Dung - Chua dat",
+          "is_sample": false,
+          "is_generated": false,
+          "order_sensitive": true
+        }
+      ]
+    }
+  ]
+}

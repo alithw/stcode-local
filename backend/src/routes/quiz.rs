@@ -11,9 +11,10 @@ use sqlx::{QueryBuilder, Row, Sqlite};
 
 use crate::error::{AppError, AppResult};
 use crate::models::{
-    QuizAttemptSummary, QuizChapterCount, QuizCheckSingleRequest, QuizCheckSingleResponse,
-    QuizMetaResponse, QuizQuestionDto, QuizQuestionsResponse, QuizRandomExamRequest,
-    QuizRandomExamResponse, QuizReviewItem, QuizSubjectSummary, QuizSubmitAttemptRequest,
+    QuizAttemptSummary, QuizBookmarkRequest, QuizBookmarkResponse, QuizChapterCount,
+    QuizCheckSingleRequest, QuizCheckSingleResponse, QuizMetaResponse, QuizQuestionDto,
+    QuizQuestionsResponse, QuizRandomExamRequest, QuizRandomExamResponse,
+    QuizResetProgressRequest, QuizReviewItem, QuizSubjectSummary, QuizSubmitAttemptRequest,
     QuizSubmitAttemptResponse,
 };
 use crate::AppState;
@@ -35,6 +36,7 @@ pub struct QuizQuestionsQuery {
     pub limit: Option<i64>,
     pub offset: Option<i64>,
     pub mistakes_only: Option<bool>,
+    pub bookmarked_only: Option<bool>,
 }
 
 fn normalize_answers(mut v: Vec<i64>) -> Vec<i64> {
@@ -178,11 +180,17 @@ pub async fn get_quiz_meta(
 
     let chapter_rows = sqlx::query(
         r#"
-        SELECT chapter, COUNT(*) AS cnt
-        FROM quiz_questions
-        WHERE LOWER(subject) = ?1
-        GROUP BY chapter
-        ORDER BY MIN(id)
+        SELECT q.chapter,
+               COUNT(*) AS cnt,
+               COUNT(sp.question_id) AS answered_cnt,
+               COALESCE(SUM(CASE WHEN sp.is_correct = 1 THEN 1 ELSE 0 END), 0) AS correct_cnt,
+               COUNT(b.question_id) AS bookmarked_cnt
+        FROM quiz_questions q
+        LEFT JOIN quiz_study_progress sp ON sp.question_id = q.id
+        LEFT JOIN quiz_bookmarks b ON b.question_id = q.id
+        WHERE LOWER(q.subject) = ?1
+        GROUP BY q.chapter
+        ORDER BY MIN(q.id)
         "#,
     )
     .bind(&subject)
@@ -194,8 +202,15 @@ pub async fn get_quiz_meta(
         .map(|r| QuizChapterCount {
             name: r.get("chapter"),
             count: r.get("cnt"),
+            answered_count: r.get("answered_cnt"),
+            correct_count: r.get("correct_cnt"),
+            bookmarked_count: r.get("bookmarked_cnt"),
         })
         .collect();
+
+    let answered_count: i64 = chapters.iter().map(|c| c.answered_count).sum();
+    let correct_count: i64 = chapters.iter().map(|c| c.correct_count).sum();
+    let bookmarked_count: i64 = chapters.iter().map(|c| c.bookmarked_count).sum();
 
     let mistake_count: i64 = sqlx::query_scalar(
         r#"
@@ -213,6 +228,9 @@ pub async fn get_quiz_meta(
         total,
         chapters,
         mistake_count,
+        answered_count,
+        correct_count,
+        bookmarked_count,
     }))
 }
 
@@ -233,6 +251,7 @@ pub async fn list_quiz_questions(
         .map(str::trim)
         .filter(|s| !s.is_empty() && !s.eq_ignore_ascii_case("all"));
     let mistakes_only = q.mistakes_only.unwrap_or(false);
+    let bookmarked_only = q.bookmarked_only.unwrap_or(false);
     let limit = q.limit.unwrap_or(20).clamp(1, 200);
     let offset = q.offset.unwrap_or(0).max(0);
 
@@ -240,6 +259,9 @@ pub async fn list_quiz_questions(
         QueryBuilder::new("SELECT COUNT(*) FROM quiz_questions q ");
     if mistakes_only {
         count_qb.push("JOIN quiz_mistakes m ON m.question_id = q.id AND m.mastered = 0 ");
+    }
+    if bookmarked_only {
+        count_qb.push("JOIN quiz_bookmarks b ON b.question_id = q.id ");
     }
     count_qb
         .push("WHERE LOWER(q.subject) = ")
@@ -256,7 +278,11 @@ pub async fn list_quiz_questions(
         r#"
         SELECT q.id, q.question_code, q.subject, q.chapter, q.difficulty,
                q.prompt_md, q.code_snippet, q.options_json, q.multi_select,
-               m.wrong_count, m.mastered
+               q.correct_answers_json, q.explanation_md,
+               m.wrong_count, m.mastered,
+               sp.selected_json AS study_selected_json,
+               sp.is_correct AS study_is_correct,
+               CASE WHEN b.question_id IS NOT NULL THEN 1 ELSE 0 END AS is_bookmarked
         FROM quiz_questions q
         "#,
     );
@@ -265,6 +291,12 @@ pub async fn list_quiz_questions(
     } else {
         qb.push("LEFT JOIN quiz_mistakes m ON m.question_id = q.id ");
     }
+    if bookmarked_only {
+        qb.push("JOIN quiz_bookmarks b ON b.question_id = q.id ");
+    } else {
+        qb.push("LEFT JOIN quiz_bookmarks b ON b.question_id = q.id ");
+    }
+    qb.push("LEFT JOIN quiz_study_progress sp ON sp.question_id = q.id ");
     qb.push("WHERE LOWER(q.subject) = ").push_bind(&subject);
     if let Some(ch) = chapter {
         qb.push(" AND q.chapter = ").push_bind(ch);
@@ -280,6 +312,20 @@ pub async fn list_quiz_questions(
         .map(|r| {
             let opts: Vec<String> =
                 serde_json::from_str(&r.get::<String, _>("options_json")).unwrap_or_default();
+            let study_sel_raw: Option<String> = r.get("study_selected_json");
+            let (study_selected, study_is_correct, correct_answers, explanation_md) =
+                if let Some(sel_json) = study_sel_raw {
+                    let parsed_sel: Vec<i64> = serde_json::from_str(&sel_json).unwrap_or_default();
+                    let parsed_cor: Vec<i64> =
+                        serde_json::from_str(&r.get::<String, _>("correct_answers_json"))
+                            .unwrap_or_default();
+                    let is_cor = r.get::<Option<i64>, _>("study_is_correct").map(|v| v != 0);
+                    let exp: String = r.get("explanation_md");
+                    (Some(parsed_sel), is_cor, Some(parsed_cor), Some(exp))
+                } else {
+                    (None, None, None, None)
+                };
+
             QuizQuestionDto {
                 id: r.get("id"),
                 question_code: r.get("question_code"),
@@ -290,10 +336,13 @@ pub async fn list_quiz_questions(
                 code_snippet: r.get("code_snippet"),
                 options: opts,
                 multi_select: r.get::<i64, _>("multi_select") != 0,
-                correct_answers: None,
-                explanation_md: None,
+                correct_answers,
+                explanation_md,
                 wrong_count: r.get("wrong_count"),
                 mastered: r.get::<Option<i64>, _>("mastered").map(|v| v != 0),
+                bookmarked: Some(r.get::<i64, _>("is_bookmarked") != 0),
+                study_selected,
+                study_is_correct,
             }
         })
         .collect();
@@ -320,6 +369,23 @@ pub async fn check_single_quiz(
     let norm_selected = normalize_answers(req.selected);
     let norm_correct = normalize_answers(correct.clone());
     let is_correct = !norm_correct.is_empty() && norm_selected == norm_correct;
+
+    let sel_json = serde_json::to_string(&norm_selected).unwrap_or_else(|_| "[]".into());
+    sqlx::query(
+        r#"
+        INSERT INTO quiz_study_progress (question_id, selected_json, is_correct, updated_at)
+        VALUES (?1, ?2, ?3, datetime('now'))
+        ON CONFLICT(question_id) DO UPDATE SET
+            selected_json = excluded.selected_json,
+            is_correct = excluded.is_correct,
+            updated_at = datetime('now')
+        "#,
+    )
+    .bind(req.question_id)
+    .bind(&sel_json)
+    .bind(if is_correct { 1 } else { 0 })
+    .execute(&state.pool)
+    .await?;
 
     if !is_correct {
         sqlx::query(
@@ -401,6 +467,9 @@ pub async fn create_random_exam(
                 explanation_md: None,
                 wrong_count: None,
                 mastered: None,
+                bookmarked: None,
+                study_selected: None,
+                study_is_correct: None,
             }
         })
         .collect();
@@ -662,9 +731,11 @@ pub async fn list_quiz_mistakes(
         r#"
         SELECT q.id, q.question_code, q.subject, q.chapter, q.difficulty,
                q.prompt_md, q.code_snippet, q.options_json, q.correct_answers_json,
-               q.explanation_md, q.multi_select, m.wrong_count, m.mastered
+               q.explanation_md, q.multi_select, m.wrong_count, m.mastered,
+               CASE WHEN b.question_id IS NOT NULL THEN 1 ELSE 0 END AS is_bookmarked
         FROM quiz_mistakes m
         JOIN quiz_questions q ON q.id = m.question_id
+        LEFT JOIN quiz_bookmarks b ON b.question_id = q.id
         WHERE LOWER(q.subject) = ?1 AND m.mastered = 0
         ORDER BY m.last_wrong_at DESC, m.wrong_count DESC
         "#,
@@ -695,6 +766,9 @@ pub async fn list_quiz_mistakes(
                 explanation_md: Some(r.get("explanation_md")),
                 wrong_count: Some(r.get("wrong_count")),
                 mastered: Some(r.get::<i64, _>("mastered") != 0),
+                bookmarked: Some(r.get::<i64, _>("is_bookmarked") != 0),
+                study_selected: None,
+                study_is_correct: None,
             }
         })
         .collect();
@@ -712,4 +786,94 @@ pub async fn master_quiz_mistake(
         .await?;
 
     Ok(Json(json!({ "ok": true, "question_id": question_id, "mastered": true })))
+}
+
+pub async fn toggle_quiz_bookmark(
+    State(state): State<AppState>,
+    Path(question_id): Path<i64>,
+    body: Option<Json<QuizBookmarkRequest>>,
+) -> AppResult<Json<QuizBookmarkResponse>> {
+    let exists: Option<i64> = sqlx::query_scalar("SELECT id FROM quiz_questions WHERE id = ?1")
+        .bind(question_id)
+        .fetch_optional(&state.pool)
+        .await?;
+    if exists.is_none() {
+        return Err(AppError::NotFound(format!("Question {} not found", question_id)));
+    }
+
+    let currently: Option<i64> =
+        sqlx::query_scalar("SELECT question_id FROM quiz_bookmarks WHERE question_id = ?1")
+            .bind(question_id)
+            .fetch_optional(&state.pool)
+            .await?;
+    let target = body
+        .and_then(|Json(b)| b.bookmarked)
+        .unwrap_or(currently.is_none());
+
+    if target {
+        sqlx::query(
+            "INSERT OR IGNORE INTO quiz_bookmarks (question_id, created_at) VALUES (?1, datetime('now'))",
+        )
+        .bind(question_id)
+        .execute(&state.pool)
+        .await?;
+    } else {
+        sqlx::query("DELETE FROM quiz_bookmarks WHERE question_id = ?1")
+            .bind(question_id)
+            .execute(&state.pool)
+            .await?;
+    }
+
+    Ok(Json(QuizBookmarkResponse {
+        question_id,
+        bookmarked: target,
+    }))
+}
+
+pub async fn reset_quiz_progress(
+    State(state): State<AppState>,
+    Json(req): Json<QuizResetProgressRequest>,
+) -> AppResult<Json<Value>> {
+    let subject = req.subject.trim().to_lowercase();
+    if subject.is_empty() {
+        return Err(AppError::BadRequest("Subject cannot be empty".into()));
+    }
+    let chapter = req
+        .chapter
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty() && !s.eq_ignore_ascii_case("all"));
+
+    let deleted = if let Some(ch) = chapter {
+        sqlx::query(
+            r#"
+            DELETE FROM quiz_study_progress
+            WHERE question_id IN (
+                SELECT id FROM quiz_questions
+                WHERE LOWER(subject) = ?1 AND chapter = ?2
+            )
+            "#,
+        )
+        .bind(&subject)
+        .bind(ch)
+        .execute(&state.pool)
+        .await?
+        .rows_affected()
+    } else {
+        sqlx::query(
+            r#"
+            DELETE FROM quiz_study_progress
+            WHERE question_id IN (
+                SELECT id FROM quiz_questions
+                WHERE LOWER(subject) = ?1
+            )
+            "#,
+        )
+        .bind(&subject)
+        .execute(&state.pool)
+        .await?
+        .rows_affected()
+    };
+
+    Ok(Json(json!({ "ok": true, "deleted_count": deleted })))
 }

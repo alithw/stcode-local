@@ -1,5 +1,6 @@
 export type Subject = 'python' | 'java' | 'sql';
-export type Difficulty = 'easy' | 'medium' | 'hard';
+export type Difficulty = 'warmup' | 'easy' | 'medium' | 'hard';
+export type LessonType = 'reading' | 'guided' | 'practice';
 export type ProblemStatus = 'ac' | 'attempted' | 'todo';
 export type InputMode = 'stdin' | 'file' | 'sql';
 export type SqlDialect = 'tsql' | 'mysql';
@@ -37,6 +38,8 @@ export interface LessonBrief {
   title: string;
   order_idx?: number;
   estimated_minutes?: number;
+  lesson_type?: LessonType;
+  problem_count?: number;
   completed: boolean;
   quiz_score?: number | null;
 }
@@ -90,6 +93,7 @@ export interface LessonDetail {
     title: string;
     content_md: string;
     estimated_minutes?: number;
+    lesson_type?: LessonType;
     module_id?: number;
   };
   course_slug: string;
@@ -114,6 +118,7 @@ export interface ProblemListItem {
   subtopic?: string | null;
   difficulty: Difficulty;
   status: ProblemStatus;
+  last_verdict?: Verdict | string | null;
   test_case_count: number;
   sql_type?: string | null;
   input_mode: InputMode;
@@ -186,11 +191,19 @@ export interface ProblemDetail {
   sql_dataset_slug?: string | null;
   supported_dialects?: SqlDialect[];
   supported_dialects_json?: string | null;
+  starter_code?: string | null;
   reference_solution?: string | null;
   reference_lang?: string | null;
   source?: string | null;
   hints?: Array<ProblemHint | string>;
   status: ProblemStatus;
+  last_verdict?: Verdict | string | null;
+  prev_code?: string | null;
+  next_code?: string | null;
+  problem_index?: number;
+  problem_total?: number;
+  latest_submission_code?: string | null;
+  latest_submission_lang?: string | null;
   test_case_count: number;
   test_cases: TestCaseItem[];
   sql_dataset?: SqlDataset | null;
@@ -251,10 +264,21 @@ export interface SqlExecuteResponse {
   error?: string | null;
 }
 
+export interface QuizChapterMeta {
+  name: string;
+  count: number;
+  answered_count?: number;
+  correct_count?: number;
+  bookmarked_count?: number;
+}
+
 export interface QuizMetaResponse {
   total: number;
-  chapters: Array<{ name: string; count: number }>;
+  chapters: QuizChapterMeta[];
   mistake_count: number;
+  answered_count?: number;
+  correct_count?: number;
+  bookmarked_count?: number;
 }
 
 export interface QuizSubjectInfo {
@@ -282,6 +306,9 @@ export interface QuizQuestion {
   explanation_md?: string | null;
   wrong_count?: number;
   mastered?: boolean;
+  bookmarked?: boolean;
+  study_selected?: number[];
+  study_is_correct?: boolean;
 }
 
 export interface QuizQuestionsResponse {
@@ -345,6 +372,7 @@ export interface QuizMistakeItem {
   wrong_count?: number;
   last_wrong_at?: string;
   mastered?: boolean;
+  bookmarked?: boolean;
   question?: QuizQuestion;
   question_code?: string;
   chapter?: string;

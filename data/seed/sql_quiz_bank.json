@@ -169,7 +169,7 @@
       "correct_answers": [
         0
       ],
-      "explanation_md": "Mức trong (Internal Level) nằm thấp nhất trong kiến trúc 3 mức ANSI-SPARC, sử dụng mô hình dữ liệu vật lý để mô tả cách dữ liệu thực sự được lưu trữ trên đĩa (tổ chức tệp, chỉ mục B+Tree, bảng băm, phân vùng).",
+      "explanation_md": "Mức trong (Internal Level) nằm thấp nhất trong kiến trúc 3 mức ANSI-SPARC, sử dụng mô hình dữ liệu vật lý để mô tả cách dữ liệu thực sự được lưu trữ trên đĩa (tổ chức tệp, chỉ mục B+Tree, bảng băm, phân vùng).\n\n```stdiagram\n{\"type\":\"tree\",\"caption\":\"Kiến trúc 3 mức ANSI-SPARC — Mức trong (Internal) mô tả cấu trúc lưu trữ vật lý và chỉ mục\",\"width\":620,\"height\":335,\"nodes\":[{\"id\":\"ext1\",\"label\":\"Mức ngoài (View 1)\",\"sublabel\":\"Khung nhìn Đào tạo\",\"x\":165,\"y\":44,\"tone\":\"default\"},{\"id\":\"ext2\",\"label\":\"Mức ngoài (View 2)\",\"sublabel\":\"Khung nhìn Tài chính\",\"x\":455,\"y\":44,\"tone\":\"default\"},{\"id\":\"conc\",\"label\":\"Mức khái niệm (Conceptual)\",\"sublabel\":\"Lược đồ logic toàn cục\",\"x\":310,\"y\":130,\"tone\":\"default\"},{\"id\":\"int\",\"label\":\"Mức trong (Internal)\",\"sublabel\":\"Tệp dữ liệu, B+Tree, Băm, Nén\",\"x\":310,\"y\":216,\"tone\":\"accent\"},{\"id\":\"disk\",\"label\":\"CSDL Vật lý (Ổ đĩa)\",\"sublabel\":\"Lưu trữ nhị phân thực tế\",\"x\":310,\"y\":296,\"tone\":\"emerald\"}],\"edges\":[{\"from\":\"ext1\",\"to\":\"conc\",\"arrow\":true},{\"from\":\"ext2\",\"to\":\"conc\",\"arrow\":true},{\"from\":\"conc\",\"to\":\"int\",\"arrow\":true},{\"from\":\"int\",\"to\":\"disk\",\"arrow\":true}]}\n```",
       "multi_select": false
     },
     {
@@ -188,7 +188,7 @@
       "correct_answers": [
         1
       ],
-      "explanation_md": "Lược đồ khái niệm (Conceptual Schema) là bức tranh logic thống nhất toàn cục của toàn bộ CSDL (gồm thực thể, thuộc tính, mối quan hệ, ràng buộc), che giấu hoàn toàn các chi tiết cài đặt vật lý ở mức trong.",
+      "explanation_md": "Lược đồ khái niệm (Conceptual Schema) là bức tranh logic thống nhất toàn cục của toàn bộ CSDL (gồm thực thể, thuộc tính, mối quan hệ, ràng buộc), che giấu hoàn toàn các chi tiết cài đặt vật lý ở mức trong.\n\n```stdiagram\n{\"type\":\"tree\",\"caption\":\"Vị trí Mức khái niệm (Conceptual) trong kiến trúc 3 mức ANSI-SPARC\",\"width\":620,\"height\":295,\"nodes\":[{\"id\":\"ext1\",\"label\":\"Lược đồ ngoài 1\",\"sublabel\":\"Nhóm người dùng A\",\"x\":165,\"y\":44,\"tone\":\"default\"},{\"id\":\"ext2\",\"label\":\"Lược đồ ngoài 2\",\"sublabel\":\"Nhóm người dùng B\",\"x\":455,\"y\":44,\"tone\":\"default\"},{\"id\":\"conc\",\"label\":\"Lược đồ khái niệm\",\"sublabel\":\"Thực thể, Liên kết, Ràng buộc\",\"x\":310,\"y\":146,\"tone\":\"emerald\"},{\"id\":\"int\",\"label\":\"Lược đồ trong (Internal)\",\"sublabel\":\"Ẩn chi tiết lưu trữ vật lý\",\"x\":310,\"y\":248,\"tone\":\"default\"}],\"edges\":[{\"from\":\"ext1\",\"to\":\"conc\",\"label\":\"Ngoài–Khái niệm\",\"arrow\":true},{\"from\":\"ext2\",\"to\":\"conc\",\"arrow\":true},{\"from\":\"conc\",\"to\":\"int\",\"label\":\"Khái niệm–Trong\",\"arrow\":true}]}\n```",
       "multi_select": false
     },
     {
@@ -226,7 +226,7 @@
       "correct_answers": [
         3
       ],
-      "explanation_md": "Kiến trúc 3 mức chỉ là 3 mức mô tả lược đồ; dữ liệu thực chỉ tồn tại ở mức vật lý. Mọi truy vấn trên mức ngoài được DBMS biến đổi thông qua ánh xạ Ngoài-Khái niệm và Khái niệm-Trong để truy xuất dữ liệu thật.",
+      "explanation_md": "Kiến trúc 3 mức chỉ là 3 mức mô tả lược đồ; dữ liệu thực chỉ tồn tại ở mức vật lý. Mọi truy vấn trên mức ngoài được DBMS biến đổi thông qua ánh xạ Ngoài-Khái niệm và Khái niệm-Trong để truy xuất dữ liệu thật.\n\n```stdiagram\n{\"type\":\"tree\",\"caption\":\"Hai tầng ánh xạ trong kiến trúc ANSI-SPARC chuyển truy vấn từ Mức ngoài xuống CSDL vật lý\",\"width\":600,\"height\":345,\"nodes\":[{\"id\":\"ext\",\"label\":\"Mức ngoài (External Views)\",\"sublabel\":\"Không lưu dữ liệu thực\",\"x\":300,\"y\":42,\"tone\":\"default\"},{\"id\":\"conc\",\"label\":\"Mức khái niệm (Conceptual)\",\"sublabel\":\"Chỉ mô tả lược đồ logic\",\"x\":300,\"y\":134,\"tone\":\"default\"},{\"id\":\"int\",\"label\":\"Mức trong (Internal)\",\"sublabel\":\"Mô tả cấu trúc lưu trữ\",\"x\":300,\"y\":226,\"tone\":\"default\"},{\"id\":\"db\",\"label\":\"CSDL Vật lý (Disk)\",\"sublabel\":\"Nơi DUY NHẤT lưu dữ liệu thực\",\"x\":300,\"y\":306,\"tone\":\"accent\"}],\"edges\":[{\"from\":\"ext\",\"to\":\"conc\",\"label\":\"Ánh xạ Ngoài / Khái niệm\",\"arrow\":true},{\"from\":\"conc\",\"to\":\"int\",\"label\":\"Ánh xạ Khái niệm / Trong\",\"arrow\":true},{\"from\":\"int\",\"to\":\"db\",\"arrow\":true}]}\n```",
       "multi_select": false
     },
     {
@@ -245,7 +245,7 @@
       "correct_answers": [
         0
       ],
-      "explanation_md": "Độc lập dữ liệu vật lý cho phép DBA tối ưu hóa cách lưu trữ ở mức trong (tạo/xóa chỉ mục, đổi phương pháp băm, nén dữ liệu, di chuyển ổ đĩa) chỉ bằng cách cập nhật ánh xạ Khái niệm-Trong, hoàn toàn không ảnh hưởng đến lược đồ khái niệm và ứng dụng.",
+      "explanation_md": "Độc lập dữ liệu vật lý cho phép DBA tối ưu hóa cách lưu trữ ở mức trong (tạo/xóa chỉ mục, đổi phương pháp băm, nén dữ liệu, di chuyển ổ đĩa) chỉ bằng cách cập nhật ánh xạ Khái niệm-Trong, hoàn toàn không ảnh hưởng đến lược đồ khái niệm và ứng dụng.\n\n```stdiagram\n{\"type\":\"tree\",\"caption\":\"Độc lập dữ liệu vật lý cô lập thay đổi ở Mức trong khỏi Mức khái niệm và Mức ngoài\",\"width\":600,\"height\":295,\"nodes\":[{\"id\":\"ext\",\"label\":\"Mức ngoài & Ứng dụng\",\"sublabel\":\"Không cần sửa đổi\",\"x\":300,\"y\":44,\"tone\":\"emerald\"},{\"id\":\"conc\",\"label\":\"Mức khái niệm (Logic)\",\"sublabel\":\"Giữ nguyên lược đồ bảng\",\"x\":300,\"y\":146,\"tone\":\"emerald\"},{\"id\":\"int\",\"label\":\"Mức trong (Thay đổi)\",\"sublabel\":\"Thêm B+Tree, băm, đổi ổ đĩa\",\"x\":300,\"y\":248,\"tone\":\"amber\"}],\"edges\":[{\"from\":\"ext\",\"to\":\"conc\",\"label\":\"Không ảnh hưởng\",\"arrow\":true},{\"from\":\"conc\",\"to\":\"int\",\"label\":\"Cập nhật ánh xạ\",\"arrow\":true}]}\n```",
       "multi_select": false
     },
     {
@@ -310,7 +310,7 @@
       "subject": "sql",
       "chapter": "Chương 1: Tổng quan Hệ quản trị CSDL & Kiến trúc",
       "difficulty": "medium",
-      "prompt_md": "Nhóm thiết kế tách bảng `NhanVien` thành hai bảng `NhanVienCoBan` và `NhanVienLuong` ở mức khái niệm, sau đó định nghĩa một `VIEW NhanVien` kết nối hai bảng này để phần mềm kế toán cũ vẫn chạy không lỗi. Đây là ứng dụng của tính chất nào?",
+      "prompt_md": "Nhóm thiết kế tách bảng `NhanVien` thành hai bảng `NhanVienCoBan` và `NhanVienLuong` ở mức khái niệm, sau đó định nghĩa một `VIEW NhanVien` kết nối hai bảng này để phần mềm kế toán cũ vẫn chạy không lỗi. Đây là ứng dụng của tính chất nào?\n\n```stdiagram\n{\"type\":\"tree\",\"caption\":\"Sơ đồ kiến trúc tình huống tách bảng NhanVien ở mức khái niệm\",\"width\":620,\"height\":290,\"nodes\":[{\"id\":\"app\",\"label\":\"Phần mềm Kế toán cũ\",\"sublabel\":\"Mức ngoài (External)\",\"x\":310,\"y\":44,\"tone\":\"accent\"},{\"id\":\"view\",\"label\":\"VIEW NhanVien\",\"sublabel\":\"Ánh xạ Ngoài – Khái niệm\",\"x\":310,\"y\":146,\"tone\":\"amber\"},{\"id\":\"t1\",\"label\":\"NhanVienCoBan\",\"sublabel\":\"Mức khái niệm (mới)\",\"x\":175,\"y\":244,\"tone\":\"default\"},{\"id\":\"t2\",\"label\":\"NhanVienLuong\",\"sublabel\":\"Mức khái niệm (mới)\",\"x\":445,\"y\":244,\"tone\":\"default\"}],\"edges\":[{\"from\":\"app\",\"to\":\"view\",\"label\":\"Không sửa code\",\"arrow\":true},{\"from\":\"view\",\"to\":\"t1\",\"arrow\":true},{\"from\":\"view\",\"to\":\"t2\",\"arrow\":true}]}\n```",
       "code_snippet": null,
       "options": [
         "Độc lập dữ liệu logic (Logical Data Independence).",
@@ -903,7 +903,7 @@
       "subject": "sql",
       "chapter": "Chương 2: Mô hình thực thể liên kết ER & EER",
       "difficulty": "easy",
-      "prompt_md": "Thuộc tính `DiaChi` của sinh viên được tách nhỏ thành các thành phần `SoNha`, `Duong`, `QuanHuyen`, `TinhThanh`. Trong mô hình ER, `DiaChi` là loại thuộc tính gì?",
+      "prompt_md": "Thuộc tính `DiaChi` của sinh viên được tách nhỏ thành các thành phần `SoNha`, `Duong`, `QuanHuyen`, `TinhThanh`. Trong mô hình ER, `DiaChi` là loại thuộc tính gì?\n\n```stdiagram\n{\"type\":\"er\",\"caption\":\"Cấu trúc thuộc tính DiaChi của thực thể SINHVIEN\",\"width\":640,\"height\":250,\"nodes\":[{\"id\":\"e1\",\"kind\":\"entity\",\"label\":\"SINHVIEN\",\"x\":110,\"y\":125},{\"id\":\"a0\",\"kind\":\"attr\",\"label\":\"DiaChi\",\"x\":300,\"y\":125},{\"id\":\"a1\",\"kind\":\"attr\",\"label\":\"SoNha\",\"x\":510,\"y\":42},{\"id\":\"a2\",\"kind\":\"attr\",\"label\":\"Duong\",\"x\":510,\"y\":98},{\"id\":\"a3\",\"kind\":\"attr\",\"label\":\"QuanHuyen\",\"x\":510,\"y\":154},{\"id\":\"a4\",\"kind\":\"attr\",\"label\":\"TinhThanh\",\"x\":510,\"y\":210}],\"edges\":[{\"from\":\"e1\",\"to\":\"a0\"},{\"from\":\"a0\",\"to\":\"a1\"},{\"from\":\"a0\",\"to\":\"a2\"},{\"from\":\"a0\",\"to\":\"a3\"},{\"from\":\"a0\",\"to\":\"a4\"}]}\n```",
       "code_snippet": null,
       "options": [
         "Thuộc tính dẫn xuất (Derived Attribute).",
@@ -933,7 +933,7 @@
       "correct_answers": [
         3
       ],
-      "explanation_md": "Thuộc tính đa trị (Multi-valued Attribute) cho phép một thực thể đơn lẻ mang một tập hợp nhiều giá trị cùng lúc và được biểu diễn bằng hình bầu dục viền đôi trong sơ đồ ER.",
+      "explanation_md": "Thuộc tính đa trị (Multi-valued Attribute) cho phép một thực thể đơn lẻ mang một tập hợp nhiều giá trị cùng lúc và được biểu diễn bằng hình bầu dục viền đôi trong sơ đồ ER.\n\n```stdiagram\n{\"type\":\"er\",\"caption\":\"Ký hiệu thuộc tính đa trị (hình bầu dục nét đôi) trong sơ đồ ER Chen\",\"width\":620,\"height\":220,\"nodes\":[{\"id\":\"e1\",\"kind\":\"entity\",\"label\":\"GIANGVIEN\",\"x\":310,\"y\":150},{\"id\":\"k1\",\"kind\":\"attr\",\"label\":\"MaGV\",\"x\":115,\"y\":54,\"key\":true},{\"id\":\"a1\",\"kind\":\"attr\",\"label\":\"SoDienThoai\",\"x\":310,\"y\":54,\"multivalued\":true},{\"id\":\"a2\",\"kind\":\"attr\",\"label\":\"BangCap\",\"x\":505,\"y\":54,\"multivalued\":true}],\"edges\":[{\"from\":\"e1\",\"to\":\"k1\"},{\"from\":\"e1\",\"to\":\"a1\"},{\"from\":\"e1\",\"to\":\"a2\"}]}\n```",
       "multi_select": false
     },
     {
@@ -952,7 +952,7 @@
       "correct_answers": [
         0
       ],
-      "explanation_md": "Thuộc tính dẫn xuất (Derived Attribute) có giá trị suy ra từ các thuộc tính lưu trữ khác (hoặc từ các thực thể liên kết) thay vì phải lưu trực tiếp, được vẽ bằng hình bầu dục nét đứt.",
+      "explanation_md": "Thuộc tính dẫn xuất (Derived Attribute) có giá trị suy ra từ các thuộc tính lưu trữ khác (hoặc từ các thực thể liên kết) thay vì phải lưu trực tiếp, được vẽ bằng hình bầu dục nét đứt.\n\n```stdiagram\n{\"type\":\"er\",\"caption\":\"Ký hiệu thuộc tính dẫn xuất (hình bầu dục nét đứt): Tuoi suy từ NgaySinh\",\"width\":620,\"height\":220,\"nodes\":[{\"id\":\"e1\",\"kind\":\"entity\",\"label\":\"NHANVIEN\",\"x\":310,\"y\":152},{\"id\":\"k1\",\"kind\":\"attr\",\"label\":\"MaNV\",\"x\":120,\"y\":54,\"key\":true},{\"id\":\"a1\",\"kind\":\"attr\",\"label\":\"NgaySinh\",\"x\":310,\"y\":54},{\"id\":\"a2\",\"kind\":\"attr\",\"label\":\"Tuoi\",\"x\":500,\"y\":54,\"derived\":true}],\"edges\":[{\"from\":\"e1\",\"to\":\"k1\"},{\"from\":\"e1\",\"to\":\"a1\"},{\"from\":\"e1\",\"to\":\"a2\",\"dashed\":true}]}\n```",
       "multi_select": false
     },
     {
@@ -960,7 +960,7 @@
       "subject": "sql",
       "chapter": "Chương 2: Mô hình thực thể liên kết ER & EER",
       "difficulty": "medium",
-      "prompt_md": "Thuộc tính `DiaChiLienHe` cho phép mỗi khách hàng có nhiều địa chỉ khác nhau, và mỗi địa chỉ lại gồm `SoNha`, `Phuong`, `ThanhPho`. Trong giáo trình Elmasri & Navathe, dạng lồng ghép này được gọi là gì?",
+      "prompt_md": "Thuộc tính `DiaChiLienHe` cho phép mỗi khách hàng có nhiều địa chỉ khác nhau, và mỗi địa chỉ lại gồm `SoNha`, `Phuong`, `ThanhPho`. Trong giáo trình Elmasri & Navathe, dạng lồng ghép này được gọi là gì?\n\n```stdiagram\n{\"type\":\"er\",\"caption\":\"Biểu diễn thuộc tính DiaChiLienHe của thực thể KHACHHANG\",\"width\":640,\"height\":230,\"nodes\":[{\"id\":\"e1\",\"kind\":\"entity\",\"label\":\"KHACHHANG\",\"x\":110,\"y\":115},{\"id\":\"a0\",\"kind\":\"attr\",\"label\":\"DiaChiLienHe\",\"x\":310,\"y\":115,\"multivalued\":true},{\"id\":\"a1\",\"kind\":\"attr\",\"label\":\"SoNha\",\"x\":520,\"y\":48},{\"id\":\"a2\",\"kind\":\"attr\",\"label\":\"Phuong\",\"x\":520,\"y\":115},{\"id\":\"a3\",\"kind\":\"attr\",\"label\":\"ThanhPho\",\"x\":520,\"y\":182}],\"edges\":[{\"from\":\"e1\",\"to\":\"a0\"},{\"from\":\"a0\",\"to\":\"a1\"},{\"from\":\"a0\",\"to\":\"a2\"},{\"from\":\"a0\",\"to\":\"a3\"}]}\n```",
       "code_snippet": null,
       "options": [
         "Thuộc tính nguyên tố toàn phần (Atomic Attribute).",
@@ -1009,7 +1009,7 @@
       "correct_answers": [
         3
       ],
-      "explanation_md": "Thuộc tính khóa đảm bảo tính duy nhất (uniqueness constraint): không có hai thực thể nào trong cùng tập thực thể mang cùng giá trị khóa. Một khóa có thể gồm một thuộc tính đơn hoặc tổ hợp nhiều thuộc tính (tối thiểu).",
+      "explanation_md": "Thuộc tính khóa đảm bảo tính duy nhất (uniqueness constraint): không có hai thực thể nào trong cùng tập thực thể mang cùng giá trị khóa. Một khóa có thể gồm một thuộc tính đơn hoặc tổ hợp nhiều thuộc tính (tối thiểu).\n\n```stdiagram\n{\"type\":\"er\",\"caption\":\"Thuộc tính khóa (MaSV) được gạch chân nét liền bên trong hình bầu dục\",\"width\":600,\"height\":210,\"nodes\":[{\"id\":\"e1\",\"kind\":\"entity\",\"label\":\"SINHVIEN\",\"x\":300,\"y\":148},{\"id\":\"k1\",\"kind\":\"attr\",\"label\":\"MaSV\",\"x\":120,\"y\":54,\"key\":true},{\"id\":\"a1\",\"kind\":\"attr\",\"label\":\"HoTen\",\"x\":300,\"y\":54},{\"id\":\"a2\",\"kind\":\"attr\",\"label\":\"NgaySinh\",\"x\":480,\"y\":54}],\"edges\":[{\"from\":\"e1\",\"to\":\"k1\"},{\"from\":\"e1\",\"to\":\"a1\"},{\"from\":\"e1\",\"to\":\"a2\"}]}\n```",
       "multi_select": false
     },
     {
@@ -1028,7 +1028,7 @@
       "correct_answers": [
         0
       ],
-      "explanation_md": "Một kiểu thực thể mạnh có thể có nhiều thuộc tính khóa độc lập (tương ứng các khóa ứng viên / candidate keys). Trong ER, mỗi thuộc tính khóa riêng biệt đều được gạch chân (không gộp chung nếu từng cái đã đủ định danh duy nhất).",
+      "explanation_md": "Một kiểu thực thể mạnh có thể có nhiều thuộc tính khóa độc lập (tương ứng các khóa ứng viên / candidate keys). Trong ER, mỗi thuộc tính khóa riêng biệt đều được gạch chân (không gộp chung nếu từng cái đã đủ định danh duy nhất).\n\n```stdiagram\n{\"type\":\"er\",\"caption\":\"PHONGBAN có hai thuộc tính khóa độc lập: cả MaPB và TenPB đều gạch chân nét liền\",\"width\":600,\"height\":210,\"nodes\":[{\"id\":\"e1\",\"kind\":\"entity\",\"label\":\"PHONGBAN\",\"x\":300,\"y\":148},{\"id\":\"k1\",\"kind\":\"attr\",\"label\":\"MaPB\",\"x\":120,\"y\":54,\"key\":true},{\"id\":\"k2\",\"kind\":\"attr\",\"label\":\"TenPB\",\"x\":300,\"y\":54,\"key\":true},{\"id\":\"a1\",\"kind\":\"attr\",\"label\":\"DiaDiem\",\"x\":480,\"y\":54,\"multivalued\":true}],\"edges\":[{\"from\":\"e1\",\"to\":\"k1\"},{\"from\":\"e1\",\"to\":\"k2\"},{\"from\":\"e1\",\"to\":\"a1\"}]}\n```",
       "multi_select": false
     },
     {
@@ -1066,7 +1066,7 @@
       "correct_answers": [
         2
       ],
-      "explanation_md": "Kiểu thực thể yếu (vẽ bằng hình chữ nhật nét đôi) không tự có khóa chính độc lập; mỗi thể hiện của nó chỉ được xác định duy nhất khi kết hợp khóa bộ phận (partial key) của nó với khóa chính của thực thể chủ (owner entity).",
+      "explanation_md": "Kiểu thực thể yếu (vẽ bằng hình chữ nhật nét đôi) không tự có khóa chính độc lập; mỗi thể hiện của nó chỉ được xác định duy nhất khi kết hợp khóa bộ phận (partial key) của nó với khóa chính của thực thể chủ (owner entity).\n\n```stdiagram\n{\"type\":\"er\",\"caption\":\"Thực thể chủ NHANVIEN định danh thực thể yếu NGUOITHAN qua liên kết định danh nét đôi\",\"width\":640,\"height\":240,\"nodes\":[{\"id\":\"e1\",\"kind\":\"entity\",\"label\":\"NHANVIEN\",\"x\":115,\"y\":145},{\"id\":\"k1\",\"kind\":\"attr\",\"label\":\"MaNV\",\"x\":115,\"y\":52,\"key\":true},{\"id\":\"r1\",\"kind\":\"identifying_rel\",\"label\":\"CoNT\",\"x\":320,\"y\":145},{\"id\":\"w1\",\"kind\":\"weak_entity\",\"label\":\"NGUOITHAN\",\"x\":525,\"y\":145},{\"id\":\"pk1\",\"kind\":\"attr\",\"label\":\"TenNT\",\"x\":525,\"y\":52,\"partial_key\":true}],\"edges\":[{\"from\":\"e1\",\"to\":\"k1\"},{\"from\":\"e1\",\"to\":\"r1\",\"label\":\"1\"},{\"from\":\"r1\",\"to\":\"w1\",\"label\":\"N\",\"total\":true},{\"from\":\"w1\",\"to\":\"pk1\"}]}\n```",
       "multi_select": false
     },
     {
@@ -1085,7 +1085,7 @@
       "correct_answers": [
         3
       ],
-      "explanation_md": "Khóa bộ phận (Partial Key / Discriminator) chỉ định danh duy nhất các thực thể yếu gắn với CÙNG một thực thể chủ, được ký hiệu bằng đường gạch chân nét đứt.",
+      "explanation_md": "Khóa bộ phận (Partial Key / Discriminator) chỉ định danh duy nhất các thực thể yếu gắn với CÙNG một thực thể chủ, được ký hiệu bằng đường gạch chân nét đứt.\n\n```stdiagram\n{\"type\":\"er\",\"caption\":\"Khóa bộ phận TenNguoiThan được gạch chân nét đứt trên thực thể yếu NGUOITHAN\",\"width\":640,\"height\":240,\"nodes\":[{\"id\":\"e1\",\"kind\":\"entity\",\"label\":\"NHANVIEN\",\"x\":110,\"y\":150},{\"id\":\"k1\",\"kind\":\"attr\",\"label\":\"MaNV\",\"x\":110,\"y\":54,\"key\":true},{\"id\":\"r1\",\"kind\":\"identifying_rel\",\"label\":\"CoNT\",\"x\":310,\"y\":150},{\"id\":\"w1\",\"kind\":\"weak_entity\",\"label\":\"NGUOITHAN\",\"x\":515,\"y\":150},{\"id\":\"pk1\",\"kind\":\"attr\",\"label\":\"TenNT\",\"x\":455,\"y\":54,\"partial_key\":true},{\"id\":\"a1\",\"kind\":\"attr\",\"label\":\"QuanHe\",\"x\":575,\"y\":54}],\"edges\":[{\"from\":\"e1\",\"to\":\"k1\"},{\"from\":\"e1\",\"to\":\"r1\",\"label\":\"1\"},{\"from\":\"r1\",\"to\":\"w1\",\"label\":\"N\",\"total\":true},{\"from\":\"w1\",\"to\":\"pk1\"},{\"from\":\"w1\",\"to\":\"a1\"}]}\n```",
       "multi_select": false
     },
     {
@@ -1104,7 +1104,7 @@
       "correct_answers": [
         0
       ],
-      "explanation_md": "Trong ký hiệu ER chuẩn: Thực thể yếu vẽ hình chữ nhật nét đôi, Liên kết định danh vẽ hình thoi nét đôi, và đường nối từ thực thể yếu tới liên kết định danh là nét đôi (tham gia toàn phần).",
+      "explanation_md": "Trong ký hiệu ER chuẩn: Thực thể yếu vẽ hình chữ nhật nét đôi, Liên kết định danh vẽ hình thoi nét đôi, và đường nối từ thực thể yếu tới liên kết định danh là nét đôi (tham gia toàn phần).\n\n```stdiagram\n{\"type\":\"er\",\"caption\":\"Bộ ba ký hiệu thực thể yếu: Liên kết định danh (hình thoi nét đôi) + Thực thể yếu (chữ nhật nét đôi) + Tham gia toàn phần (nét đôi)\",\"width\":640,\"height\":180,\"nodes\":[{\"id\":\"e1\",\"kind\":\"entity\",\"label\":\"THUC_THE_CHU\",\"x\":115,\"y\":90,\"width\":135},{\"id\":\"r1\",\"kind\":\"identifying_rel\",\"label\":\"DinhDanh\",\"x\":325,\"y\":90},{\"id\":\"w1\",\"kind\":\"weak_entity\",\"label\":\"THUC_THE_YEU\",\"x\":530,\"y\":90,\"width\":135}],\"edges\":[{\"from\":\"e1\",\"to\":\"r1\",\"label\":\"1\"},{\"from\":\"r1\",\"to\":\"w1\",\"label\":\"N\",\"total\":true}]}\n```",
       "multi_select": false
     },
     {
@@ -1123,7 +1123,7 @@
       "correct_answers": [
         1
       ],
-      "explanation_md": "Thực thể yếu luôn phụ thuộc tồn tại (existence dependency) vào thực thể chủ, do đó phía thực thể yếu BẮT BUỘC tham gia toàn phần (nét đôi, min = 1). Lưu ý: chiều ngược lại (thực thể chủ tham gia vào liên kết định danh) có thể là bộ phận (ví dụ nhân viên chưa có người thân).",
+      "explanation_md": "Thực thể yếu luôn phụ thuộc tồn tại (existence dependency) vào thực thể chủ, do đó phía thực thể yếu BẮT BUỘC tham gia toàn phần (nét đôi, min = 1). Lưu ý: chiều ngược lại (thực thể chủ tham gia vào liên kết định danh) có thể là bộ phận (ví dụ nhân viên chưa có người thân).\n\n```stdiagram\n{\"type\":\"er\",\"caption\":\"PHONG_HOC (thực thể yếu) bắt buộc tham gia toàn phần (nét đôi) vào liên kết định danh với TOA_NHA\",\"width\":640,\"height\":230,\"nodes\":[{\"id\":\"e1\",\"kind\":\"entity\",\"label\":\"TOA_NHA\",\"x\":115,\"y\":145},{\"id\":\"k1\",\"kind\":\"attr\",\"label\":\"MaToaNha\",\"x\":115,\"y\":50,\"key\":true},{\"id\":\"r1\",\"kind\":\"identifying_rel\",\"label\":\"CoPhong\",\"x\":320,\"y\":145},{\"id\":\"w1\",\"kind\":\"weak_entity\",\"label\":\"PHONG_HOC\",\"x\":525,\"y\":145},{\"id\":\"pk1\",\"kind\":\"attr\",\"label\":\"SoPhong\",\"x\":525,\"y\":50,\"partial_key\":true}],\"edges\":[{\"from\":\"e1\",\"to\":\"k1\"},{\"from\":\"e1\",\"to\":\"r1\",\"label\":\"1\"},{\"from\":\"r1\",\"to\":\"w1\",\"label\":\"N\",\"total\":true},{\"from\":\"w1\",\"to\":\"pk1\"}]}\n```",
       "multi_select": false
     },
     {
@@ -1142,7 +1142,7 @@
       "correct_answers": [
         2
       ],
-      "explanation_md": "Mô hình ER cho phép thực thể yếu lồng nhiều cấp (ví dụ `TOA_NHA` [mạnh] → `TANG` [yếu, khóa bộ phận `SoTang`] → `PHONG` [yếu, khóa bộ phận `SoPhong`]). Khóa định danh của `PHONG` sẽ là `(MaToaNha, SoTang, SoPhong)`.",
+      "explanation_md": "Mô hình ER cho phép thực thể yếu lồng nhiều cấp (ví dụ `TOA_NHA` [mạnh] → `TANG` [yếu, khóa bộ phận `SoTang`] → `PHONG` [yếu, khóa bộ phận `SoPhong`]). Khóa định danh của `PHONG` sẽ là `(MaToaNha, SoTang, SoPhong)`.\n\n```stdiagram\n{\"type\":\"er\",\"caption\":\"Thực thể yếu lồng 2 cấp: khóa định danh của PHONG là (MaToaNha, SoTang, SoPhong)\",\"width\":720,\"height\":230,\"nodes\":[{\"id\":\"e1\",\"kind\":\"entity\",\"label\":\"TOA_NHA\",\"x\":92,\"y\":145,\"width\":106},{\"id\":\"k1\",\"kind\":\"attr\",\"label\":\"MaToaNha\",\"x\":92,\"y\":52,\"key\":true},{\"id\":\"r1\",\"kind\":\"identifying_rel\",\"label\":\"CoTang\",\"x\":228,\"y\":145,\"width\":96},{\"id\":\"w1\",\"kind\":\"weak_entity\",\"label\":\"TANG\",\"x\":364,\"y\":145,\"width\":100},{\"id\":\"pk1\",\"kind\":\"attr\",\"label\":\"SoTang\",\"x\":364,\"y\":52,\"partial_key\":true},{\"id\":\"r2\",\"kind\":\"identifying_rel\",\"label\":\"CoPhong\",\"x\":500,\"y\":145,\"width\":96},{\"id\":\"w2\",\"kind\":\"weak_entity\",\"label\":\"PHONG\",\"x\":634,\"y\":145,\"width\":100},{\"id\":\"pk2\",\"kind\":\"attr\",\"label\":\"SoPhong\",\"x\":634,\"y\":52,\"partial_key\":true}],\"edges\":[{\"from\":\"e1\",\"to\":\"k1\"},{\"from\":\"e1\",\"to\":\"r1\",\"label\":\"1\"},{\"from\":\"r1\",\"to\":\"w1\",\"label\":\"N\",\"total\":true},{\"from\":\"w1\",\"to\":\"pk1\"},{\"from\":\"w1\",\"to\":\"r2\",\"label\":\"1\"},{\"from\":\"r2\",\"to\":\"w2\",\"label\":\"N\",\"total\":true},{\"from\":\"w2\",\"to\":\"pk2\"}]}\n```",
       "multi_select": false
     },
     {
@@ -1161,7 +1161,7 @@
       "correct_answers": [
         3
       ],
-      "explanation_md": "Nếu đối tượng phụ thuộc có nhiều thuộc tính hoặc tự nó tham gia vào các liên kết riêng với kiểu thực thể khác, bắt buộc phải biểu diễn nó như một Kiểu thực thể yếu (vì thuộc tính không thể tự tham gia liên kết).",
+      "explanation_md": "Nếu đối tượng phụ thuộc có nhiều thuộc tính hoặc tự nó tham gia vào các liên kết riêng với kiểu thực thể khác, bắt buộc phải biểu diễn nó như một Kiểu thực thể yếu (vì thuộc tính không thể tự tham gia liên kết).\n\n```stdiagram\n{\"type\":\"er\",\"caption\":\"Mô hình hóa NGUOITHAN thành thực thể yếu để tự tham gia liên kết HuongBH với GOI_BH\",\"width\":700,\"height\":200,\"nodes\":[{\"id\":\"e1\",\"kind\":\"entity\",\"label\":\"NHANVIEN\",\"x\":88,\"y\":100,\"width\":104},{\"id\":\"r1\",\"kind\":\"identifying_rel\",\"label\":\"CoNT\",\"x\":218,\"y\":100,\"width\":92},{\"id\":\"w1\",\"kind\":\"weak_entity\",\"label\":\"NGUOITHAN\",\"x\":356,\"y\":100,\"width\":116},{\"id\":\"r2\",\"kind\":\"relationship\",\"label\":\"HuongBH\",\"x\":494,\"y\":100,\"width\":96},{\"id\":\"e2\",\"kind\":\"entity\",\"label\":\"GOI_BH\",\"x\":620,\"y\":100,\"width\":100}],\"edges\":[{\"from\":\"e1\",\"to\":\"r1\",\"label\":\"1\"},{\"from\":\"r1\",\"to\":\"w1\",\"label\":\"N\",\"total\":true},{\"from\":\"w1\",\"to\":\"r2\",\"label\":\"N\"},{\"from\":\"r2\",\"to\":\"e2\",\"label\":\"1\"}]}\n```",
       "multi_select": false
     },
     {
@@ -1188,7 +1188,7 @@
       "subject": "sql",
       "chapter": "Chương 2: Mô hình thực thể liên kết ER & EER",
       "difficulty": "easy",
-      "prompt_md": "Trong hệ thống quản lý đào tạo, mỗi môn học có thể yêu cầu một hoặc nhiều môn học khác làm môn tiên quyết (`MONHOC` — `TienQuyet` — `MONHOC`). Liên kết `TienQuyet` thuộc loại nào?",
+      "prompt_md": "Trong hệ thống quản lý đào tạo, mỗi môn học có thể yêu cầu một hoặc nhiều môn học khác làm môn tiên quyết (`MONHOC` — `TienQuyet` — `MONHOC`). Liên kết `TienQuyet` thuộc loại nào?\n\n```stdiagram\n{\"type\":\"er\",\"caption\":\"Sơ đồ liên kết TienQuyet trên duy nhất một kiểu thực thể MONHOC (hai vai trò MonSau và MonTienQuyet)\",\"width\":620,\"height\":170,\"nodes\":[{\"id\":\"e1\",\"kind\":\"entity\",\"label\":\"MONHOC\",\"x\":115,\"y\":85},{\"id\":\"r1\",\"kind\":\"relationship\",\"label\":\"TienQuyet\",\"x\":505,\"y\":85}],\"edges\":[{\"from\":\"e1\",\"to\":\"r1\",\"label\":\"M: MonSau ⇄ N: TienQuyet\"}]}\n```",
       "code_snippet": null,
       "options": [
         "Liên kết ba ngôi (Ternary Relationship).",
@@ -1207,7 +1207,7 @@
       "subject": "sql",
       "chapter": "Chương 2: Mô hình thực thể liên kết ER & EER",
       "difficulty": "medium",
-      "prompt_md": "Tại sao việc ghi rõ tên vai trò (Role Name) trên các nhánh nối của một liên kết đệ quy (ví dụ `NHANVIEN` — `GiamSat` — `NHANVIEN`) là cực kỳ quan trọng?",
+      "prompt_md": "Tại sao việc ghi rõ tên vai trò (Role Name) trên các nhánh nối của một liên kết đệ quy (ví dụ `NHANVIEN` — `GiamSat` — `NHANVIEN`) là cực kỳ quan trọng?\n\n```stdiagram\n{\"type\":\"er\",\"caption\":\"Liên kết đệ quy GiamSat trên NHANVIEN cần ghi rõ tên hai vai trò (NguoiGiamSat vs NguoiBiGiamSat)\",\"width\":640,\"height\":220,\"nodes\":[{\"id\":\"e1\",\"kind\":\"entity\",\"label\":\"NHANVIEN\",\"x\":115,\"y\":135},{\"id\":\"k1\",\"kind\":\"attr\",\"label\":\"MaNV\",\"x\":115,\"y\":46,\"key\":true},{\"id\":\"r1\",\"kind\":\"relationship\",\"label\":\"GiamSat\",\"x\":525,\"y\":135}],\"edges\":[{\"from\":\"e1\",\"to\":\"k1\"},{\"from\":\"e1\",\"to\":\"r1\",\"label\":\"1: NguoiGiamSat ⇄ N: BiGiamSat\"}]}\n```",
       "code_snippet": null,
       "options": [
         "Vì nếu không ghi tên vai trò, DBMS không thể tạo chỉ mục cho bảng.",
@@ -1256,7 +1256,7 @@
       "correct_answers": [
         0
       ],
-      "explanation_md": "Mỗi phòng ban có tối đa 1 trưởng phòng và mỗi nhân viên quản lý tối đa 1 phòng ban → bản số 1:1. Mỗi phòng ban BẮT BUỘC có 1 trưởng phòng → `PHONGBAN` tham gia toàn phần (nét đôi). Không phải nhân viên nào cũng là trưởng phòng → `NHANVIEN` tham gia bộ phận (nét đơn).",
+      "explanation_md": "Mỗi phòng ban có tối đa 1 trưởng phòng và mỗi nhân viên quản lý tối đa 1 phòng ban → bản số 1:1. Mỗi phòng ban BẮT BUỘC có 1 trưởng phòng → `PHONGBAN` tham gia toàn phần (nét đôi). Không phải nhân viên nào cũng là trưởng phòng → `NHANVIEN` tham gia bộ phận (nét đơn).\n\n```stdiagram\n{\"type\":\"er\",\"caption\":\"Liên kết 1:1 LaTruongPhong: NHANVIEN tham gia bộ phận (nét đơn), PHONGBAN tham gia toàn phần (nét đôi)\",\"width\":640,\"height\":180,\"nodes\":[{\"id\":\"e1\",\"kind\":\"entity\",\"label\":\"NHANVIEN\",\"x\":110,\"y\":90},{\"id\":\"r1\",\"kind\":\"relationship\",\"label\":\"TruongPhong\",\"x\":320,\"y\":90,\"width\":124},{\"id\":\"e2\",\"kind\":\"entity\",\"label\":\"PHONGBAN\",\"x\":530,\"y\":90}],\"edges\":[{\"from\":\"e1\",\"to\":\"r1\",\"label\":\"1\"},{\"from\":\"r1\",\"to\":\"e2\",\"label\":\"1\",\"total\":true}]}\n```",
       "multi_select": false
     },
     {
@@ -1275,7 +1275,7 @@
       "correct_answers": [
         1
       ],
-      "explanation_md": "Một lớp có nhiều (N) sinh viên, một sinh viên thuộc 1 lớp → theo ký hiệu Chen đặt `1` bên `LOP` và `N` bên `SINHVIEN`. Vì mọi sinh viên phải có lớp và không có lớp rỗng → cả hai đều tham gia toàn phần (nét đôi).",
+      "explanation_md": "Một lớp có nhiều (N) sinh viên, một sinh viên thuộc 1 lớp → theo ký hiệu Chen đặt `1` bên `LOP` và `N` bên `SINHVIEN`. Vì mọi sinh viên phải có lớp và không có lớp rỗng → cả hai đều tham gia toàn phần (nét đôi).\n\n```stdiagram\n{\"type\":\"er\",\"caption\":\"Ký hiệu Chen cho liên kết 1:N ThuocLop với cả hai phía tham gia toàn phần (nét đôi)\",\"width\":640,\"height\":180,\"nodes\":[{\"id\":\"e1\",\"kind\":\"entity\",\"label\":\"LOP\",\"x\":110,\"y\":90},{\"id\":\"r1\",\"kind\":\"relationship\",\"label\":\"ThuocLop\",\"x\":320,\"y\":90},{\"id\":\"e2\",\"kind\":\"entity\",\"label\":\"SINHVIEN\",\"x\":530,\"y\":90}],\"edges\":[{\"from\":\"e1\",\"to\":\"r1\",\"label\":\"1\",\"total\":true},{\"from\":\"r1\",\"to\":\"e2\",\"label\":\"N\",\"total\":true}]}\n```",
       "multi_select": false
     },
     {
@@ -1294,7 +1294,7 @@
       "correct_answers": [
         2
       ],
-      "explanation_md": "Một sinh viên học nhiều môn và một môn có nhiều sinh viên → bản số nhiều-nhiều (M:N). Vì có môn chưa có sinh viên đăng ký nên phía `MONHOC` có tham gia bộ phận (tối thiểu 0, vẽ nét đơn).",
+      "explanation_md": "Một sinh viên học nhiều môn và một môn có nhiều sinh viên → bản số nhiều-nhiều (M:N). Vì có môn chưa có sinh viên đăng ký nên phía `MONHOC` có tham gia bộ phận (tối thiểu 0, vẽ nét đơn).\n\n```stdiagram\n{\"type\":\"er\",\"caption\":\"Liên kết M:N DangKy với MONHOC tham gia bộ phận (nét đơn)\",\"width\":640,\"height\":180,\"nodes\":[{\"id\":\"e1\",\"kind\":\"entity\",\"label\":\"SINHVIEN\",\"x\":110,\"y\":90},{\"id\":\"r1\",\"kind\":\"relationship\",\"label\":\"DangKy\",\"x\":320,\"y\":90},{\"id\":\"e2\",\"kind\":\"entity\",\"label\":\"MONHOC\",\"x\":530,\"y\":90}],\"edges\":[{\"from\":\"e1\",\"to\":\"r1\",\"label\":\"M\"},{\"from\":\"r1\",\"to\":\"e2\",\"label\":\"N\"}]}\n```",
       "multi_select": false
     },
     {
@@ -1332,7 +1332,7 @@
       "correct_answers": [
         0
       ],
-      "explanation_md": "Đây là điểm sinh viên rất hay nhầm! Trong ký hiệu `(min, max)` của Elmasri, cặp `(min, max)` gắn sát thực thể E cho biết MỖI thực thể e ∈ E tham gia bao nhiêu lần vào liên kết: mỗi `NHANVIEN` tham gia đúng 1 lần → `(1, 1)` đặt sát `NHANVIEN`; mỗi `PHONGBAN` có từ 1 đến 50 nhân viên tham gia → `(1, 50)` đặt sát `PHONGBAN` (vị trí 1 và N ngược bên với ký hiệu Chen cổ điển!).",
+      "explanation_md": "Đây là điểm sinh viên rất hay nhầm! Trong ký hiệu `(min, max)` của Elmasri, cặp `(min, max)` gắn sát thực thể E cho biết MỖI thực thể e ∈ E tham gia bao nhiêu lần vào liên kết: mỗi `NHANVIEN` tham gia đúng 1 lần → `(1, 1)` đặt sát `NHANVIEN`; mỗi `PHONGBAN` có từ 1 đến 50 nhân viên tham gia → `(1, 50)` đặt sát `PHONGBAN` (vị trí 1 và N ngược bên với ký hiệu Chen cổ điển!).\n\n```stdiagram\n{\"type\":\"er\",\"caption\":\"Ký hiệu (min, max) của Elmasri đặt cặp số ngay cạnh thực thể tương ứng: NHANVIEN (1,1) và PHONGBAN (1,50)\",\"width\":640,\"height\":180,\"nodes\":[{\"id\":\"e1\",\"kind\":\"entity\",\"label\":\"NHANVIEN\",\"x\":110,\"y\":90},{\"id\":\"r1\",\"kind\":\"relationship\",\"label\":\"LamViec\",\"x\":320,\"y\":90},{\"id\":\"e2\",\"kind\":\"entity\",\"label\":\"PHONGBAN\",\"x\":530,\"y\":90}],\"edges\":[{\"from\":\"e1\",\"to\":\"r1\",\"label\":\"(1, 1)\"},{\"from\":\"r1\",\"to\":\"e2\",\"label\":\"(1, 50)\"}]}\n```",
       "multi_select": false
     },
     {
@@ -1340,7 +1340,7 @@
       "subject": "sql",
       "chapter": "Chương 2: Mô hình thực thể liên kết ER & EER",
       "difficulty": "hard",
-      "prompt_md": "Một sơ đồ ER dùng ký hiệu `(min, max)` ghi: `KHACHHANG` — `(0, N)` — `DatHang` — `(1, 1)` — `DONHANG`. Khi chuyển sang ký hiệu Chen truyền thống (tỷ số bản số + nét đơn/đôi), biểu diễn tương đương là gì?",
+      "prompt_md": "Một sơ đồ ER dùng ký hiệu `(min, max)` ghi: `KHACHHANG` — `(0, N)` — `DatHang` — `(1, 1)` — `DONHANG`. Khi chuyển sang ký hiệu Chen truyền thống (tỷ số bản số + nét đơn/đôi), biểu diễn tương đương là gì?\n\n```stdiagram\n{\"type\":\"er\",\"caption\":\"Sơ đồ ER đã cho theo ký hiệu (min, max) của Elmasri\",\"width\":640,\"height\":180,\"nodes\":[{\"id\":\"e1\",\"kind\":\"entity\",\"label\":\"KHACHHANG\",\"x\":110,\"y\":90},{\"id\":\"r1\",\"kind\":\"relationship\",\"label\":\"DatHang\",\"x\":320,\"y\":90},{\"id\":\"e2\",\"kind\":\"entity\",\"label\":\"DONHANG\",\"x\":530,\"y\":90}],\"edges\":[{\"from\":\"e1\",\"to\":\"r1\",\"label\":\"(0, N)\"},{\"from\":\"r1\",\"to\":\"e2\",\"label\":\"(1, 1)\"}]}\n```",
       "code_snippet": null,
       "options": [
         "`KHACHHANG` —(N, nét đôi)— `DatHang` —(1, nét đơn)— `DONHANG`.",
@@ -1351,7 +1351,7 @@
       "correct_answers": [
         1
       ],
-      "explanation_md": "Đọc từ `(min, max)`: mỗi `KHACHHANG` đặt từ 0 đến N đơn → tham gia bộ phận (nét đơn) và đặt `N` ở phía đối diện (`DONHANG`) theo kiểu Chen. Mỗi `DONHANG` thuộc đúng 1 `KHACHHANG` → tham gia toàn phần (nét đôi) và đặt `1` ở phía đối diện (`KHACHHANG`). Kết quả: 1 bên `KHACHHANG` (nét đơn), N bên `DONHANG` (nét đôi).",
+      "explanation_md": "Đọc từ `(min, max)`: mỗi `KHACHHANG` đặt từ 0 đến N đơn → tham gia bộ phận (nét đơn) và đặt `N` ở phía đối diện (`DONHANG`) theo kiểu Chen. Mỗi `DONHANG` thuộc đúng 1 `KHACHHANG` → tham gia toàn phần (nét đôi) và đặt `1` ở phía đối diện (`KHACHHANG`). Kết quả: 1 bên `KHACHHANG` (nét đơn), N bên `DONHANG` (nét đôi).\n\n```stdiagram\n{\"type\":\"er\",\"caption\":\"Biểu diễn tương đương theo ký hiệu Chen cổ điển (1 nét đơn bên KHACHHANG, N nét đôi bên DONHANG)\",\"width\":640,\"height\":180,\"nodes\":[{\"id\":\"e1\",\"kind\":\"entity\",\"label\":\"KHACHHANG\",\"x\":110,\"y\":90},{\"id\":\"r1\",\"kind\":\"relationship\",\"label\":\"DatHang\",\"x\":320,\"y\":90},{\"id\":\"e2\",\"kind\":\"entity\",\"label\":\"DONHANG\",\"x\":530,\"y\":90}],\"edges\":[{\"from\":\"e1\",\"to\":\"r1\",\"label\":\"1\"},{\"from\":\"r1\",\"to\":\"e2\",\"label\":\"N\",\"total\":true}]}\n```",
       "multi_select": false
     },
     {
@@ -1389,7 +1389,7 @@
       "correct_answers": [
         3
       ],
-      "explanation_md": "`DiemThi` không thuộc riêng `SINHVIEN` (một sinh viên có nhiều điểm cho nhiều môn) cũng không thuộc riêng `MONHOC` (một môn có nhiều sinh viên học với điểm khác nhau), mà mô tả chính mối liên kết giữa cặp `(SINHVIEN, MONHOC)`.",
+      "explanation_md": "`DiemThi` không thuộc riêng `SINHVIEN` (một sinh viên có nhiều điểm cho nhiều môn) cũng không thuộc riêng `MONHOC` (một môn có nhiều sinh viên học với điểm khác nhau), mà mô tả chính mối liên kết giữa cặp `(SINHVIEN, MONHOC)`.\n\n```stdiagram\n{\"type\":\"er\",\"caption\":\"DiemThi và HocKy là thuộc tính gắn trực tiếp lên liên kết M:N DangKy\",\"width\":640,\"height\":240,\"nodes\":[{\"id\":\"e1\",\"kind\":\"entity\",\"label\":\"SINHVIEN\",\"x\":110,\"y\":150},{\"id\":\"r1\",\"kind\":\"relationship\",\"label\":\"DangKy\",\"x\":320,\"y\":150},{\"id\":\"e2\",\"kind\":\"entity\",\"label\":\"MONHOC\",\"x\":530,\"y\":150},{\"id\":\"a1\",\"kind\":\"attr\",\"label\":\"DiemThi\",\"x\":245,\"y\":50},{\"id\":\"a2\",\"kind\":\"attr\",\"label\":\"HocKy\",\"x\":395,\"y\":50}],\"edges\":[{\"from\":\"e1\",\"to\":\"r1\",\"label\":\"M\"},{\"from\":\"r1\",\"to\":\"e2\",\"label\":\"N\"},{\"from\":\"r1\",\"to\":\"a1\"},{\"from\":\"r1\",\"to\":\"a2\"}]}\n```",
       "multi_select": false
     },
     {
@@ -1397,7 +1397,7 @@
       "subject": "sql",
       "chapter": "Chương 2: Mô hình thực thể liên kết ER & EER",
       "difficulty": "medium",
-      "prompt_md": "Trong liên kết 1:N `LamViec(PHONGBAN [1], NHANVIEN [N])`, thuộc tính `NgayVaoPhong` (ngày nhân viên bắt đầu làm tại phòng ban hiện tại) có thể được chuyển thành thuộc tính của kiểu thực thể nào mà không làm mất ngữ nghĩa?",
+      "prompt_md": "Trong liên kết 1:N `LamViec(PHONGBAN [1], NHANVIEN [N])`, thuộc tính `NgayVaoPhong` (ngày nhân viên bắt đầu làm tại phòng ban hiện tại) có thể được chuyển thành thuộc tính của kiểu thực thể nào mà không làm mất ngữ nghĩa?\n\n```stdiagram\n{\"type\":\"er\",\"caption\":\"Liên kết 1:N LamViec có thuộc tính NgayVaoPhong\",\"width\":640,\"height\":230,\"nodes\":[{\"id\":\"e1\",\"kind\":\"entity\",\"label\":\"PHONGBAN\",\"x\":110,\"y\":145},{\"id\":\"r1\",\"kind\":\"relationship\",\"label\":\"LamViec\",\"x\":320,\"y\":145},{\"id\":\"e2\",\"kind\":\"entity\",\"label\":\"NHANVIEN\",\"x\":530,\"y\":145},{\"id\":\"a1\",\"kind\":\"attr\",\"label\":\"NgayVaoPhong\",\"x\":320,\"y\":48,\"width\":124}],\"edges\":[{\"from\":\"e1\",\"to\":\"r1\",\"label\":\"1\"},{\"from\":\"r1\",\"to\":\"e2\",\"label\":\"N\"},{\"from\":\"r1\",\"to\":\"a1\"}]}\n```",
       "code_snippet": null,
       "options": [
         "Kiểu thực thể `NHANVIEN` (phía N), vì mỗi nhân viên chỉ thuộc tối đa một phòng ban nên có duy nhất một `NgayVaoPhong`.",
@@ -1416,7 +1416,7 @@
       "subject": "sql",
       "chapter": "Chương 2: Mô hình thực thể liên kết ER & EER",
       "difficulty": "medium",
-      "prompt_md": "Vì sao thuộc tính `SoGioLam` của liên kết M:N `PhanCong(NHANVIEN, DUAN)` KHÔNG thể chuyển sang làm thuộc tính đơn trị của `NHANVIEN` hay `DUAN`?",
+      "prompt_md": "Vì sao thuộc tính `SoGioLam` của liên kết M:N `PhanCong(NHANVIEN, DUAN)` KHÔNG thể chuyển sang làm thuộc tính đơn trị của `NHANVIEN` hay `DUAN`?\n\n```stdiagram\n{\"type\":\"er\",\"caption\":\"Liên kết M:N PhanCong giữa NHANVIEN và DUAN kèm thuộc tính SoGioLam\",\"width\":640,\"height\":230,\"nodes\":[{\"id\":\"e1\",\"kind\":\"entity\",\"label\":\"NHANVIEN\",\"x\":110,\"y\":145},{\"id\":\"r1\",\"kind\":\"relationship\",\"label\":\"PhanCong\",\"x\":320,\"y\":145},{\"id\":\"e2\",\"kind\":\"entity\",\"label\":\"DUAN\",\"x\":530,\"y\":145},{\"id\":\"a1\",\"kind\":\"attr\",\"label\":\"SoGioLam\",\"x\":320,\"y\":48}],\"edges\":[{\"from\":\"e1\",\"to\":\"r1\",\"label\":\"M\"},{\"from\":\"r1\",\"to\":\"e2\",\"label\":\"N\"},{\"from\":\"r1\",\"to\":\"a1\"}]}\n```",
       "code_snippet": null,
       "options": [
         "Vì `SoGioLam` là kiểu số thực nên mô hình ER cấm đặt trên thực thể mạnh.",
@@ -1435,7 +1435,7 @@
       "subject": "sql",
       "chapter": "Chương 2: Mô hình thực thể liên kết ER & EER",
       "difficulty": "hard",
-      "prompt_md": "Xét liên kết ba ngôi `CungCap(NHA_CUNG_CAP, LINH_KIEN, DU_AN)` có thuộc tính `SoLuong`. Nếu thay thế liên kết ba ngôi này bằng ba liên kết hai ngôi rời rạc `(NCC-LK)`, `(LK-DA)`, `(NCC-DA)`, hiện tượng nào sẽ xảy ra?",
+      "prompt_md": "Xét liên kết ba ngôi `CungCap(NHA_CUNG_CAP, LINH_KIEN, DU_AN)` có thuộc tính `SoLuong`. Nếu thay thế liên kết ba ngôi này bằng ba liên kết hai ngôi rời rạc `(NCC-LK)`, `(LK-DA)`, `(NCC-DA)`, hiện tượng nào sẽ xảy ra?\n\n```stdiagram\n{\"type\":\"er\",\"caption\":\"Liên kết ba ngôi CungCap nối NHA_CUNG_CAP, LINH_KIEN và DU_AN kèm thuộc tính SoLuong\",\"width\":640,\"height\":280,\"nodes\":[{\"id\":\"e1\",\"kind\":\"entity\",\"label\":\"NHA_CUNG_CAP\",\"x\":115,\"y\":60,\"width\":135},{\"id\":\"e2\",\"kind\":\"entity\",\"label\":\"DU_AN\",\"x\":525,\"y\":60},{\"id\":\"r1\",\"kind\":\"relationship\",\"label\":\"CungCap\",\"x\":320,\"y\":136},{\"id\":\"a1\",\"kind\":\"attr\",\"label\":\"SoLuong\",\"x\":515,\"y\":156},{\"id\":\"e3\",\"kind\":\"entity\",\"label\":\"LINH_KIEN\",\"x\":320,\"y\":232}],\"edges\":[{\"from\":\"e1\",\"to\":\"r1\",\"label\":\"N\"},{\"from\":\"e2\",\"to\":\"r1\",\"label\":\"M\"},{\"from\":\"e3\",\"to\":\"r1\",\"label\":\"P\"},{\"from\":\"r1\",\"to\":\"a1\"}]}\n```",
       "code_snippet": null,
       "options": [
         "Ba liên kết hai ngôi luôn hoàn toàn tương đương về thông tin với một liên kết ba ngôi.",
@@ -1454,7 +1454,7 @@
       "subject": "sql",
       "chapter": "Chương 2: Mô hình thực thể liên kết ER & EER",
       "difficulty": "hard",
-      "prompt_md": "Trong liên kết ba ngôi `GiangDay(GIANGVIEN, MONHOC, LOP)` có bản số `1` đặt tại phía `GIANGVIEN`, `N` tại `MONHOC` và `M` tại `LOP` (theo chuẩn Elmasri). Ý nghĩa chính xác của con số `1` ở phía `GIANGVIEN` là gì?",
+      "prompt_md": "Trong liên kết ba ngôi `GiangDay(GIANGVIEN, MONHOC, LOP)` có bản số `1` đặt tại phía `GIANGVIEN`, `N` tại `MONHOC` và `M` tại `LOP` (theo chuẩn Elmasri). Ý nghĩa chính xác của con số `1` ở phía `GIANGVIEN` là gì?\n\n```stdiagram\n{\"type\":\"er\",\"caption\":\"Liên kết ba ngôi GiangDay với bản số 1 tại GIANGVIEN, N tại MONHOC, M tại LOP\",\"width\":640,\"height\":270,\"nodes\":[{\"id\":\"e1\",\"kind\":\"entity\",\"label\":\"GIANGVIEN\",\"x\":320,\"y\":48},{\"id\":\"r1\",\"kind\":\"relationship\",\"label\":\"GiangDay\",\"x\":320,\"y\":146},{\"id\":\"e2\",\"kind\":\"entity\",\"label\":\"MONHOC\",\"x\":120,\"y\":226},{\"id\":\"e3\",\"kind\":\"entity\",\"label\":\"LOP\",\"x\":520,\"y\":226}],\"edges\":[{\"from\":\"e1\",\"to\":\"r1\",\"label\":\"1\"},{\"from\":\"r1\",\"to\":\"e2\",\"label\":\"N\"},{\"from\":\"r1\",\"to\":\"e3\",\"label\":\"M\"}]}\n```",
       "code_snippet": null,
       "options": [
         "Mỗi giảng viên chỉ được dạy đúng 1 môn học cho đúng 1 lớp trong cả học kỳ.",
@@ -1484,7 +1484,7 @@
       "correct_answers": [
         0
       ],
-      "explanation_md": "Thực thể kết hợp (Associative Entity) chuyển liên kết M:N (ví dụ giữa `HOADON` và `SANPHAM`) thành một kiểu thực thể riêng (`CHITIET_HOADON`) kèm hai liên kết 1:N, rất tự nhiên để chứa thuộc tính (`SoLuong`, `DonGia`) và liên kết tiếp với thực thể khác.",
+      "explanation_md": "Thực thể kết hợp (Associative Entity) chuyển liên kết M:N (ví dụ giữa `HOADON` và `SANPHAM`) thành một kiểu thực thể riêng (`CHITIET_HOADON`) kèm hai liên kết 1:N, rất tự nhiên để chứa thuộc tính (`SoLuong`, `DonGia`) và liên kết tiếp với thực thể khác.\n\n```stdiagram\n{\"type\":\"er\",\"caption\":\"Tách liên kết M:N thành thực thể kết hợp CHITIET_HD nối qua hai liên kết 1:N\",\"width\":700,\"height\":240,\"nodes\":[{\"id\":\"e1\",\"kind\":\"entity\",\"label\":\"HOADON\",\"x\":85,\"y\":152,\"width\":100},{\"id\":\"r1\",\"kind\":\"relationship\",\"label\":\"GomCT\",\"x\":212,\"y\":152,\"width\":88},{\"id\":\"e2\",\"kind\":\"entity\",\"label\":\"CHITIET_HD\",\"x\":350,\"y\":152,\"width\":116},{\"id\":\"r2\",\"kind\":\"relationship\",\"label\":\"ThuocSP\",\"x\":488,\"y\":152,\"width\":92},{\"id\":\"e3\",\"kind\":\"entity\",\"label\":\"SANPHAM\",\"x\":615,\"y\":152,\"width\":100},{\"id\":\"a1\",\"kind\":\"attr\",\"label\":\"SoLuong\",\"x\":285,\"y\":50},{\"id\":\"a2\",\"kind\":\"attr\",\"label\":\"DonGia\",\"x\":415,\"y\":50}],\"edges\":[{\"from\":\"e1\",\"to\":\"r1\",\"label\":\"1\"},{\"from\":\"r1\",\"to\":\"e2\",\"label\":\"N\",\"total\":true},{\"from\":\"e2\",\"to\":\"r2\",\"label\":\"N\",\"total\":true},{\"from\":\"r2\",\"to\":\"e3\",\"label\":\"1\"},{\"from\":\"e2\",\"to\":\"a1\"},{\"from\":\"e2\",\"to\":\"a2\"}]}\n```",
       "multi_select": false
     },
     {
@@ -1503,7 +1503,7 @@
       "correct_answers": [
         1
       ],
-      "explanation_md": "Fan Trap xảy ra khi mô hình có hai liên kết 1:N tỏa ra từ cùng một thực thể trung tâm (ví dụ `CHI_NHANH` 1:N `NHAN_VIEN` và `CHI_NHANH` 1:N `PHONG_BAN`), khiến ta biết nhân viên và phòng ban cùng thuộc một chi nhánh nhưng không biết nhân viên đó thuộc phòng ban nào. Khắc phục bằng cách cấu trúc lại đường liên kết (`CHI_NHANH` → `PHONG_BAN` → `NHAN_VIEN`).",
+      "explanation_md": "Fan Trap xảy ra khi mô hình có hai liên kết 1:N tỏa ra từ cùng một thực thể trung tâm (ví dụ `CHI_NHANH` 1:N `NHAN_VIEN` và `CHI_NHANH` 1:N `PHONG_BAN`), khiến ta biết nhân viên và phòng ban cùng thuộc một chi nhánh nhưng không biết nhân viên đó thuộc phòng ban nào. Khắc phục bằng cách cấu trúc lại đường liên kết (`CHI_NHANH` → `PHONG_BAN` → `NHAN_VIEN`).\n\n```stdiagram\n{\"type\":\"er\",\"caption\":\"Cấu trúc gây Fan Trap (2 liên kết 1:N tỏa ra từ CHI_NHANH → không biết nhân viên thuộc phòng ban nào)\",\"width\":700,\"height\":180,\"nodes\":[{\"id\":\"e1\",\"kind\":\"entity\",\"label\":\"NHAN_VIEN\",\"x\":92,\"y\":90,\"width\":110},{\"id\":\"r1\",\"kind\":\"relationship\",\"label\":\"LamTai\",\"x\":220,\"y\":90,\"width\":90},{\"id\":\"e2\",\"kind\":\"entity\",\"label\":\"CHI_NHANH\",\"x\":350,\"y\":90,\"width\":114},{\"id\":\"r2\",\"kind\":\"relationship\",\"label\":\"CoPhong\",\"x\":480,\"y\":90,\"width\":92},{\"id\":\"e3\",\"kind\":\"entity\",\"label\":\"PHONG_BAN\",\"x\":608,\"y\":90,\"width\":112}],\"edges\":[{\"from\":\"e1\",\"to\":\"r1\",\"label\":\"N\"},{\"from\":\"r1\",\"to\":\"e2\",\"label\":\"1\"},{\"from\":\"e2\",\"to\":\"r2\",\"label\":\"1\"},{\"from\":\"r2\",\"to\":\"e3\",\"label\":\"N\"}]}\n```\n\n```stdiagram\n{\"type\":\"er\",\"caption\":\"Cách sửa Fan Trap: sắp lại chuỗi tuyến tính CHI_NHANH (1:N) PHONG_BAN (1:N) NHAN_VIEN\",\"width\":700,\"height\":180,\"nodes\":[{\"id\":\"e1\",\"kind\":\"entity\",\"label\":\"CHI_NHANH\",\"x\":92,\"y\":90,\"width\":112},{\"id\":\"r1\",\"kind\":\"relationship\",\"label\":\"CoPhong\",\"x\":220,\"y\":90,\"width\":92},{\"id\":\"e2\",\"kind\":\"entity\",\"label\":\"PHONG_BAN\",\"x\":350,\"y\":90,\"width\":114},{\"id\":\"r2\",\"kind\":\"relationship\",\"label\":\"GomNV\",\"x\":480,\"y\":90,\"width\":90},{\"id\":\"e3\",\"kind\":\"entity\",\"label\":\"NHAN_VIEN\",\"x\":608,\"y\":90,\"width\":112}],\"edges\":[{\"from\":\"e1\",\"to\":\"r1\",\"label\":\"1\"},{\"from\":\"r1\",\"to\":\"e2\",\"label\":\"N\",\"total\":true},{\"from\":\"e2\",\"to\":\"r2\",\"label\":\"1\"},{\"from\":\"r2\",\"to\":\"e3\",\"label\":\"N\",\"total\":true}]}\n```",
       "multi_select": false
     },
     {
@@ -1522,7 +1522,7 @@
       "correct_answers": [
         2
       ],
-      "explanation_md": "Chasm Trap ví dụ: `CHI_NHANH` (1:N) `NHAN_VIEN` (0..1 : 0..N) `BAT_DONG_SAN`. Nếu một bất động sản chưa được phân công nhân viên phụ trách (tham gia bộ phận), ta mất luôn thông tin bất động sản đó thuộc chi nhánh nào. Khắc phục bằng cách bổ sung liên kết trực tiếp `CHI_NHANH` — `BAT_DONG_SAN`.",
+      "explanation_md": "Chasm Trap ví dụ: `CHI_NHANH` (1:N) `NHAN_VIEN` (0..1 : 0..N) `BAT_DONG_SAN`. Nếu một bất động sản chưa được phân công nhân viên phụ trách (tham gia bộ phận), ta mất luôn thông tin bất động sản đó thuộc chi nhánh nào. Khắc phục bằng cách bổ sung liên kết trực tiếp `CHI_NHANH` — `BAT_DONG_SAN`.\n\n```stdiagram\n{\"type\":\"er\",\"caption\":\"Chasm Trap: đường đi CHI_NHANH → NHAN_VIEN → BAT_DONG_SAN bị đứt khi tham gia bộ phận (0..1); sửa bằng liên kết trực tiếp QuanLy (nét đứt)\",\"width\":780,\"height\":265,\"nodes\":[{\"id\":\"e1\",\"kind\":\"entity\",\"label\":\"CHI_NHANH\",\"x\":86,\"y\":78,\"width\":112},{\"id\":\"r1\",\"kind\":\"relationship\",\"label\":\"CoNV\",\"x\":224,\"y\":78,\"width\":88},{\"id\":\"e2\",\"kind\":\"entity\",\"label\":\"NHAN_VIEN\",\"x\":374,\"y\":78,\"width\":112},{\"id\":\"r2\",\"kind\":\"relationship\",\"label\":\"PhuTrach\",\"x\":532,\"y\":78,\"width\":96},{\"id\":\"e3\",\"kind\":\"entity\",\"label\":\"BAT_DONG_SAN\",\"x\":694,\"y\":78,\"width\":124},{\"id\":\"r3\",\"kind\":\"relationship\",\"label\":\"QuanLy\",\"x\":374,\"y\":200,\"width\":96}],\"edges\":[{\"from\":\"e1\",\"to\":\"r1\",\"label\":\"1\"},{\"from\":\"r1\",\"to\":\"e2\",\"label\":\"N\"},{\"from\":\"e2\",\"to\":\"r2\",\"label\":\"0..1\"},{\"from\":\"r2\",\"to\":\"e3\",\"label\":\"0..N\"},{\"from\":\"e1\",\"to\":\"r3\",\"label\":\"1 (Sửa lỗi)\",\"dashed\":true},{\"from\":\"r3\",\"to\":\"e3\",\"label\":\"N (Bắt buộc)\",\"dashed\":true}]}\n```",
       "multi_select": false
     },
     {
@@ -1530,7 +1530,7 @@
       "subject": "sql",
       "chapter": "Chương 2: Mô hình thực thể liên kết ER & EER",
       "difficulty": "medium",
-      "prompt_md": "Một sinh viên vẽ sơ đồ ER cho hai thực thể `NHANVIEN` và `PHONGBAN` nối với nhau bởi liên kết `LamViec`, đồng thời lại vẽ thêm thuộc tính `MaPB` (khóa ngoại) gắn vào hình chữ nhật `NHANVIEN`. Nhận xét nào sau đây là chuẩn xác theo phương pháp thiết kế ER?",
+      "prompt_md": "Một sinh viên vẽ sơ đồ ER cho hai thực thể `NHANVIEN` và `PHONGBAN` nối với nhau bởi liên kết `LamViec`, đồng thời lại vẽ thêm thuộc tính `MaPB` (khóa ngoại) gắn vào hình chữ nhật `NHANVIEN`. Nhận xét nào sau đây là chuẩn xác theo phương pháp thiết kế ER?\n\n```stdiagram\n{\"type\":\"er\",\"caption\":\"Sơ đồ ER sinh viên đã vẽ (đưa thêm thuộc tính MaPB vào NHANVIEN bên cạnh liên kết LamViec)\",\"width\":660,\"height\":240,\"nodes\":[{\"id\":\"e1\",\"kind\":\"entity\",\"label\":\"NHANVIEN\",\"x\":140,\"y\":152},{\"id\":\"k1\",\"kind\":\"attr\",\"label\":\"MaNV\",\"x\":85,\"y\":50,\"key\":true},{\"id\":\"a1\",\"kind\":\"attr\",\"label\":\"MaPB (FK?)\",\"x\":210,\"y\":50},{\"id\":\"r1\",\"kind\":\"relationship\",\"label\":\"LamViec\",\"x\":345,\"y\":152},{\"id\":\"e2\",\"kind\":\"entity\",\"label\":\"PHONGBAN\",\"x\":545,\"y\":152},{\"id\":\"k2\",\"kind\":\"attr\",\"label\":\"MaPB\",\"x\":545,\"y\":50,\"key\":true}],\"edges\":[{\"from\":\"e1\",\"to\":\"k1\"},{\"from\":\"e1\",\"to\":\"a1\",\"dashed\":true},{\"from\":\"e1\",\"to\":\"r1\",\"label\":\"N\"},{\"from\":\"r1\",\"to\":\"e2\",\"label\":\"1\"},{\"from\":\"e2\",\"to\":\"k2\"}]}\n```",
       "code_snippet": null,
       "options": [
         "Hoàn toàn bắt buộc phải vẽ sẵn khóa ngoại `MaPB` trong sơ đồ ER thì mới chuyển sang bảng được.",
@@ -1568,7 +1568,7 @@
       "subject": "sql",
       "chapter": "Chương 2: Mô hình thực thể liên kết ER & EER",
       "difficulty": "easy",
-      "prompt_md": "Trong mối quan hệ Lớp cha (`NHANVIEN`) — Lớp con (`KY_SU`, `THU_KY`) của mô hình EER, cơ chế kế thừa (Inheritance) hoạt động như thế nào?",
+      "prompt_md": "Trong mối quan hệ Lớp cha (`NHANVIEN`) — Lớp con (`KY_SU`, `THU_KY`) của mô hình EER, cơ chế kế thừa (Inheritance) hoạt động như thế nào?\n\n```stdiagram\n{\"type\":\"er\",\"caption\":\"Cấu trúc Lớp cha (NHANVIEN) và Lớp con (KY_SU, THU_KY) trong mô hình EER\",\"width\":640,\"height\":290,\"nodes\":[{\"id\":\"p\",\"kind\":\"entity\",\"label\":\"NHANVIEN\",\"x\":320,\"y\":54},{\"id\":\"pk\",\"kind\":\"attr\",\"label\":\"MaNV\",\"x\":140,\"y\":54,\"key\":true},{\"id\":\"pa\",\"kind\":\"attr\",\"label\":\"HoTen\",\"x\":500,\"y\":54},{\"id\":\"isa\",\"kind\":\"isa\",\"label\":\"ISA\",\"x\":320,\"y\":138},{\"id\":\"c1\",\"kind\":\"entity\",\"label\":\"KY_SU\",\"x\":185,\"y\":220},{\"id\":\"c2\",\"kind\":\"entity\",\"label\":\"THU_KY\",\"x\":455,\"y\":220},{\"id\":\"ca1\",\"kind\":\"attr\",\"label\":\"ChuyenNganh\",\"x\":80,\"y\":148,\"width\":114},{\"id\":\"ca2\",\"kind\":\"attr\",\"label\":\"TocDoGo\",\"x\":560,\"y\":148}],\"edges\":[{\"from\":\"p\",\"to\":\"pk\"},{\"from\":\"p\",\"to\":\"pa\"},{\"from\":\"p\",\"to\":\"isa\"},{\"from\":\"isa\",\"to\":\"c1\"},{\"from\":\"isa\",\"to\":\"c2\"},{\"from\":\"c1\",\"to\":\"ca1\"},{\"from\":\"c2\",\"to\":\"ca2\"}]}\n```",
       "code_snippet": null,
       "options": [
         "Lớp cha kế thừa tất cả thuộc tính riêng của mọi lớp con.",
@@ -1598,7 +1598,7 @@
       "correct_answers": [
         2
       ],
-      "explanation_md": "Specialization (top-down) xuất phát từ một kiểu thực thể chung rồi phân nhóm thành các lớp con có thuộc tính/liên kết đặc thù. Generalization (bottom-up) làm ngược lại: nhận ra điểm chung giữa nhiều kiểu thực thể (như `OTO` và `XE_TAI`) để trừu tượng hóa thành lớp cha (`PHUONG_TIEN`). Kết quả biểu diễn cuối cùng trên sơ đồ EER có cùng cấu trúc.",
+      "explanation_md": "Specialization (top-down) xuất phát từ một kiểu thực thể chung rồi phân nhóm thành các lớp con có thuộc tính/liên kết đặc thù. Generalization (bottom-up) làm ngược lại: nhận ra điểm chung giữa nhiều kiểu thực thể (như `OTO` và `XE_TAI`) để trừu tượng hóa thành lớp cha (`PHUONG_TIEN`). Kết quả biểu diễn cuối cùng trên sơ đồ EER có cùng cấu trúc.\n\n```stdiagram\n{\"type\":\"er\",\"caption\":\"Chuyên biệt hóa (từ trên xuống) và Tổng quát hóa (từ dưới lên) đều hội tụ về cùng cấu trúc EER\",\"width\":640,\"height\":280,\"nodes\":[{\"id\":\"p\",\"kind\":\"entity\",\"label\":\"PHUONG_TIEN\",\"x\":320,\"y\":52,\"width\":130},{\"id\":\"k1\",\"kind\":\"attr\",\"label\":\"BienSo\",\"x\":135,\"y\":52,\"key\":true},{\"id\":\"a1\",\"kind\":\"attr\",\"label\":\"Gia\",\"x\":505,\"y\":52},{\"id\":\"isa\",\"kind\":\"isa\",\"label\":\"d\",\"x\":320,\"y\":140},{\"id\":\"c1\",\"kind\":\"entity\",\"label\":\"OTO\",\"x\":180,\"y\":225},{\"id\":\"c2\",\"kind\":\"entity\",\"label\":\"XE_TAI\",\"x\":460,\"y\":225}],\"edges\":[{\"from\":\"p\",\"to\":\"k1\"},{\"from\":\"p\",\"to\":\"a1\"},{\"from\":\"p\",\"to\":\"isa\",\"total\":true},{\"from\":\"isa\",\"to\":\"c1\"},{\"from\":\"isa\",\"to\":\"c2\"}]}\n```",
       "multi_select": false
     },
     {
@@ -1606,7 +1606,7 @@
       "subject": "sql",
       "chapter": "Chương 2: Mô hình thực thể liên kết ER & EER",
       "difficulty": "medium",
-      "prompt_md": "Trong mô hình EER, chuyên biệt hóa `NHANVIEN` thành `THU_KY`, `KY_SU`, `KY_THUAT_VIEN` dựa trên giá trị của thuộc tính `LoaiNV` của lớp cha thuộc loại chuyên biệt hóa nào?",
+      "prompt_md": "Trong mô hình EER, chuyên biệt hóa `NHANVIEN` thành `THU_KY`, `KY_SU`, `KY_THUAT_VIEN` dựa trên giá trị của thuộc tính `LoaiNV` của lớp cha thuộc loại chuyên biệt hóa nào?\n\n```stdiagram\n{\"type\":\"er\",\"caption\":\"Chuyên biệt hóa NHANVIEN dựa trên giá trị của thuộc tính LoaiNV\",\"width\":660,\"height\":270,\"nodes\":[{\"id\":\"p\",\"kind\":\"entity\",\"label\":\"NHANVIEN\",\"x\":330,\"y\":50},{\"id\":\"a1\",\"kind\":\"attr\",\"label\":\"LoaiNV\",\"x\":520,\"y\":50},{\"id\":\"isa\",\"kind\":\"isa\",\"label\":\"d\",\"x\":330,\"y\":136},{\"id\":\"c1\",\"kind\":\"entity\",\"label\":\"THU_KY\",\"x\":120,\"y\":224},{\"id\":\"c2\",\"kind\":\"entity\",\"label\":\"KY_SU\",\"x\":330,\"y\":224},{\"id\":\"c3\",\"kind\":\"entity\",\"label\":\"KY_THUAT_VIEN\",\"x\":540,\"y\":224,\"width\":136}],\"edges\":[{\"from\":\"p\",\"to\":\"a1\"},{\"from\":\"p\",\"to\":\"isa\",\"label\":\"LoaiNV\"},{\"from\":\"isa\",\"to\":\"c1\",\"label\":\"'ThuKy'\"},{\"from\":\"isa\",\"to\":\"c2\",\"label\":\"'KySu'\"},{\"from\":\"isa\",\"to\":\"c3\",\"label\":\"'KTV'\"}]}\n```",
       "code_snippet": null,
       "options": [
         "Chuyên biệt hóa do người dùng định nghĩa (User-defined Specialization).",
@@ -1636,7 +1636,7 @@
       "correct_answers": [
         0
       ],
-      "explanation_md": "Ràng buộc tách rời (Disjointness Constraint) có hai giá trị: `d` (Disjoint — các lớp con đôi một rời nhau, mỗi thực thể chỉ thuộc nhiều nhất 1 lớp con) và `o` (Overlapping — một thực thể có thể thuộc cùng lúc nhiều lớp con).",
+      "explanation_md": "Ràng buộc tách rời (Disjointness Constraint) có hai giá trị: `d` (Disjoint — các lớp con đôi một rời nhau, mỗi thực thể chỉ thuộc nhiều nhất 1 lớp con) và `o` (Overlapping — một thực thể có thể thuộc cùng lúc nhiều lớp con).\n\n```stdiagram\n{\"type\":\"er\",\"caption\":\"So sánh vòng tròn 'd' (Rời nhau — tối đa 1 lớp con) và vòng tròn 'o' (Chồng lấn — có thể thuộc nhiều lớp con)\",\"width\":680,\"height\":250,\"nodes\":[{\"id\":\"p1\",\"kind\":\"entity\",\"label\":\"NHANVIEN\",\"x\":175,\"y\":48},{\"id\":\"d1\",\"kind\":\"isa\",\"label\":\"d\",\"x\":175,\"y\":126},{\"id\":\"c1\",\"kind\":\"entity\",\"label\":\"BIEN_CHE\",\"x\":95,\"y\":205,\"width\":106},{\"id\":\"c2\",\"kind\":\"entity\",\"label\":\"THOI_VU\",\"x\":255,\"y\":205,\"width\":106},{\"id\":\"p2\",\"kind\":\"entity\",\"label\":\"LINH_KIEN\",\"x\":505,\"y\":48},{\"id\":\"o1\",\"kind\":\"isa\",\"label\":\"o\",\"x\":505,\"y\":126},{\"id\":\"c3\",\"kind\":\"entity\",\"label\":\"TU_SX\",\"x\":425,\"y\":205,\"width\":106},{\"id\":\"c4\",\"kind\":\"entity\",\"label\":\"MUA_NGOAI\",\"x\":585,\"y\":205,\"width\":106}],\"edges\":[{\"from\":\"p1\",\"to\":\"d1\"},{\"from\":\"d1\",\"to\":\"c1\"},{\"from\":\"d1\",\"to\":\"c2\"},{\"from\":\"p2\",\"to\":\"o1\"},{\"from\":\"o1\",\"to\":\"c3\"},{\"from\":\"o1\",\"to\":\"c4\"}]}\n```",
       "multi_select": false
     },
     {
@@ -1674,7 +1674,7 @@
       "correct_answers": [
         2
       ],
-      "explanation_md": "Không ai đồng thời thuộc cả hai lớp con → Disjoint (`d`). Mọi nhân viên đều phải thuộc một trong hai lớp con → Total (nét đôi). Do đó tổ hợp đúng là `(d, Total)`.",
+      "explanation_md": "Không ai đồng thời thuộc cả hai lớp con → Disjoint (`d`). Mọi nhân viên đều phải thuộc một trong hai lớp con → Total (nét đôi). Do đó tổ hợp đúng là `(d, Total)`.\n\n```stdiagram\n{\"type\":\"er\",\"caption\":\"Ràng buộc (d, Total): nét đôi từ NHANVIEN xuống vòng tròn chữ d\",\"width\":620,\"height\":260,\"nodes\":[{\"id\":\"p\",\"kind\":\"entity\",\"label\":\"NHANVIEN\",\"x\":310,\"y\":50},{\"id\":\"isa\",\"kind\":\"isa\",\"label\":\"d\",\"x\":310,\"y\":132},{\"id\":\"c1\",\"kind\":\"entity\",\"label\":\"NV_BIENCHE\",\"x\":165,\"y\":214,\"width\":130},{\"id\":\"c2\",\"kind\":\"entity\",\"label\":\"NV_THOIVU\",\"x\":455,\"y\":214,\"width\":130}],\"edges\":[{\"from\":\"p\",\"to\":\"isa\",\"total\":true},{\"from\":\"isa\",\"to\":\"c1\"},{\"from\":\"isa\",\"to\":\"c2\"}]}\n```",
       "multi_select": false
     },
     {
@@ -1693,7 +1693,7 @@
       "correct_answers": [
         3
       ],
-      "explanation_md": "Một linh kiện có thể thuộc đồng thời cả hai lớp con → Overlapping (`o`). Mọi linh kiện bắt buộc phải có ít nhất một trong hai nguồn → Total (nét đôi). Tổ hợp đúng là `(o, Total)`.",
+      "explanation_md": "Một linh kiện có thể thuộc đồng thời cả hai lớp con → Overlapping (`o`). Mọi linh kiện bắt buộc phải có ít nhất một trong hai nguồn → Total (nét đôi). Tổ hợp đúng là `(o, Total)`.\n\n```stdiagram\n{\"type\":\"er\",\"caption\":\"Ràng buộc (o, Total): nét đôi từ LINH_KIEN xuống vòng tròn chữ o\",\"width\":620,\"height\":260,\"nodes\":[{\"id\":\"p\",\"kind\":\"entity\",\"label\":\"LINH_KIEN\",\"x\":310,\"y\":50},{\"id\":\"isa\",\"kind\":\"isa\",\"label\":\"o\",\"x\":310,\"y\":132},{\"id\":\"c1\",\"kind\":\"entity\",\"label\":\"LK_TU_SX\",\"x\":165,\"y\":214,\"width\":130},{\"id\":\"c2\",\"kind\":\"entity\",\"label\":\"LK_MUA_NGOAI\",\"x\":455,\"y\":214,\"width\":136}],\"edges\":[{\"from\":\"p\",\"to\":\"isa\",\"total\":true},{\"from\":\"isa\",\"to\":\"c1\"},{\"from\":\"isa\",\"to\":\"c2\"}]}\n```",
       "multi_select": false
     },
     {
@@ -1712,7 +1712,7 @@
       "correct_answers": [
         0
       ],
-      "explanation_md": "Mỗi nhân viên giữ tối đa 1 trong 3 chức danh → Disjoint (`d`). Có những nhân viên không thuộc bất kỳ lớp con nào trong 3 lớp trên → Partial (nét đơn). Do đó tổ hợp là `(d, Partial)`.",
+      "explanation_md": "Mỗi nhân viên giữ tối đa 1 trong 3 chức danh → Disjoint (`d`). Có những nhân viên không thuộc bất kỳ lớp con nào trong 3 lớp trên → Partial (nét đơn). Do đó tổ hợp là `(d, Partial)`.\n\n```stdiagram\n{\"type\":\"er\",\"caption\":\"Ràng buộc (d, Partial): nét đơn từ NHAN_VIEN xuống vòng tròn chữ d (có nhân viên không thuộc 3 lớp con)\",\"width\":660,\"height\":260,\"nodes\":[{\"id\":\"p\",\"kind\":\"entity\",\"label\":\"NHAN_VIEN\",\"x\":330,\"y\":50},{\"id\":\"isa\",\"kind\":\"isa\",\"label\":\"d\",\"x\":330,\"y\":132},{\"id\":\"c1\",\"kind\":\"entity\",\"label\":\"KY_SU\",\"x\":120,\"y\":216},{\"id\":\"c2\",\"kind\":\"entity\",\"label\":\"THU_KY\",\"x\":330,\"y\":216},{\"id\":\"c3\",\"kind\":\"entity\",\"label\":\"KY_THUAT_VIEN\",\"x\":540,\"y\":216,\"width\":136}],\"edges\":[{\"from\":\"p\",\"to\":\"isa\"},{\"from\":\"isa\",\"to\":\"c1\"},{\"from\":\"isa\",\"to\":\"c2\"},{\"from\":\"isa\",\"to\":\"c3\"}]}\n```",
       "multi_select": false
     },
     {
@@ -1739,7 +1739,7 @@
       "subject": "sql",
       "chapter": "Chương 2: Mô hình thực thể liên kết ER & EER",
       "difficulty": "medium",
-      "prompt_md": "Trong mô hình EER của trường đại học, lớp con `TRO_GIANG` kế thừa đồng thời từ cả hai lớp cha `NHAN_VIEN` và `SINH_VIEN` (cùng chung gốc `CON_NGUOI`). `TRO_GIANG` được gọi là gì và quy tắc kế thừa hoạt động ra sao?",
+      "prompt_md": "Trong mô hình EER của trường đại học, lớp con `TRO_GIANG` kế thừa đồng thời từ cả hai lớp cha `NHAN_VIEN` và `SINH_VIEN` (cùng chung gốc `CON_NGUOI`). `TRO_GIANG` được gọi là gì và quy tắc kế thừa hoạt động ra sao?\n\n```stdiagram\n{\"type\":\"er\",\"caption\":\"Mạng kế thừa (Specialization Lattice) cho lớp con TRO_GIANG\",\"width\":620,\"height\":300,\"nodes\":[{\"id\":\"root\",\"kind\":\"entity\",\"label\":\"CON_NGUOI\",\"x\":310,\"y\":46},{\"id\":\"o1\",\"kind\":\"isa\",\"label\":\"o\",\"x\":310,\"y\":116},{\"id\":\"p1\",\"kind\":\"entity\",\"label\":\"NHAN_VIEN\",\"x\":160,\"y\":176},{\"id\":\"p2\",\"kind\":\"entity\",\"label\":\"SINH_VIEN\",\"x\":460,\"y\":176},{\"id\":\"sub\",\"kind\":\"entity\",\"label\":\"TRO_GIANG\",\"x\":310,\"y\":256}],\"edges\":[{\"from\":\"root\",\"to\":\"o1\"},{\"from\":\"o1\",\"to\":\"p1\"},{\"from\":\"o1\",\"to\":\"p2\"},{\"from\":\"p1\",\"to\":\"sub\"},{\"from\":\"p2\",\"to\":\"sub\"}]}\n```",
       "code_snippet": null,
       "options": [
         "Thực thể yếu; chỉ kế thừa khóa chính của `SINH_VIEN`.",
@@ -1769,7 +1769,7 @@
       "correct_answers": [
         3
       ],
-      "explanation_md": "Category (Union Type, ký hiệu `U`) biểu diễn một lớp con là tập con của phép HỢP (union) nhiều lớp cha thuộc các kiểu thực thể khác nhau: mỗi `CHU_SO_HUU` là một `CA_NHAN` HOẶC một `CONG_TY` HOẶC một `NGAN_HANG`.",
+      "explanation_md": "Category (Union Type, ký hiệu `U`) biểu diễn một lớp con là tập con của phép HỢP (union) nhiều lớp cha thuộc các kiểu thực thể khác nhau: mỗi `CHU_SO_HUU` là một `CA_NHAN` HOẶC một `CONG_TY` HOẶC một `NGAN_HANG`.\n\n```stdiagram\n{\"type\":\"er\",\"caption\":\"Loại hợp (Category / Union Type — ký hiệu U): CHU_SO_HUU là tập con hợp của CA_NHAN, CONG_TY và NGAN_HANG\",\"width\":660,\"height\":260,\"nodes\":[{\"id\":\"s1\",\"kind\":\"entity\",\"label\":\"CA_NHAN\",\"x\":120,\"y\":50},{\"id\":\"s2\",\"kind\":\"entity\",\"label\":\"CONG_TY\",\"x\":330,\"y\":50},{\"id\":\"s3\",\"kind\":\"entity\",\"label\":\"NGAN_HANG\",\"x\":540,\"y\":50},{\"id\":\"u\",\"kind\":\"isa\",\"label\":\"U\",\"x\":330,\"y\":134},{\"id\":\"cat\",\"kind\":\"entity\",\"label\":\"CHU_SO_HUU\",\"x\":330,\"y\":218,\"width\":132}],\"edges\":[{\"from\":\"s1\",\"to\":\"u\"},{\"from\":\"s2\",\"to\":\"u\"},{\"from\":\"s3\",\"to\":\"u\"},{\"from\":\"u\",\"to\":\"cat\"}]}\n```",
       "multi_select": false
     },
     {
@@ -1807,7 +1807,7 @@
       "correct_answers": [
         1
       ],
-      "explanation_md": "Total Category (nét đôi) nghĩa là C = E₁ ∪ E₂ ∪ … ∪ Eₙ (ví dụ `TAI_SAN` là hợp toàn phần của `NHA_DAT` và `PHUONG_TIEN` nếu mọi nhà đất và phương tiện đều là tài sản). Partial Category (nét đơn) nghĩa là C ⊆ E₁ ∪ … ∪ Eₙ (ví dụ không phải mọi `CA_NHAN` đều là `CHU_SO_HUU` xe).",
+      "explanation_md": "Total Category (nét đôi) nghĩa là C = E₁ ∪ E₂ ∪ … ∪ Eₙ (ví dụ `TAI_SAN` là hợp toàn phần của `NHA_DAT` và `PHUONG_TIEN` nếu mọi nhà đất và phương tiện đều là tài sản). Partial Category (nét đơn) nghĩa là C ⊆ E₁ ∪ … ∪ Eₙ (ví dụ không phải mọi `CA_NHAN` đều là `CHU_SO_HUU` xe).\n\n```stdiagram\n{\"type\":\"er\",\"caption\":\"Loại hợp Toàn phần (Total Category — nét đôi từ U xuống TAI_SAN): TAI_SAN = NHA_DAT ∪ PHUONG_TIEN\",\"width\":620,\"height\":260,\"nodes\":[{\"id\":\"s1\",\"kind\":\"entity\",\"label\":\"NHA_DAT\",\"x\":175,\"y\":50},{\"id\":\"s2\",\"kind\":\"entity\",\"label\":\"PHUONG_TIEN\",\"x\":445,\"y\":50,\"width\":130},{\"id\":\"u\",\"kind\":\"isa\",\"label\":\"U\",\"x\":310,\"y\":134},{\"id\":\"cat\",\"kind\":\"entity\",\"label\":\"TAI_SAN\",\"x\":310,\"y\":218}],\"edges\":[{\"from\":\"s1\",\"to\":\"u\"},{\"from\":\"s2\",\"to\":\"u\"},{\"from\":\"u\",\"to\":\"cat\",\"total\":true}]}\n```",
       "multi_select": false
     },
     {
@@ -2172,7 +2172,7 @@
       "correct_answers": [
         1
       ],
-      "explanation_md": "Một sinh viên có thể thi nhiều môn và thi nhiều lần cùng một môn nên `{MaSV}`, `{MaMH}`, hay thậm chí `{MaSV, MaMH}` đều có thể lặp lại; ngoài ra hai lần thi có thể trùng điểm nên `{MaSV, Diem}` không duy nhất. Tổ hợp **`{MaSV, MaMH, LanThi}`** mới xác định duy nhất mỗi bản ghi kết quả thi.",
+      "explanation_md": "Một sinh viên có thể thi nhiều môn và thi nhiều lần cùng một môn nên `{MaSV}`, `{MaMH}`, hay thậm chí `{MaSV, MaMH}` đều có thể lặp lại; ngoài ra hai lần thi có thể trùng điểm nên `{MaSV, Diem}` không duy nhất. Tổ hợp **`{MaSV, MaMH, LanThi}`** mới xác định duy nhất mỗi bản ghi kết quả thi.\n\n```stdiagram\n{\"type\":\"schema\",\"caption\":\"Lược đồ quan hệ KETQUA với khóa chính tổ hợp (MaSV, MaMH, LanThi) và hai khóa ngoại\",\"tables\":[{\"id\":\"sv\",\"name\":\"SINHVIEN\",\"columns\":[{\"name\":\"MaSV\",\"pk\":true},{\"name\":\"HoTen\"}]},{\"id\":\"kq\",\"name\":\"KETQUA\",\"columns\":[{\"name\":\"MaSV\",\"pk\":true,\"fk\":true},{\"name\":\"MaMH\",\"pk\":true,\"fk\":true},{\"name\":\"LanThi\",\"pk\":true},{\"name\":\"Diem\"}]},{\"id\":\"mh\",\"name\":\"MONHOC\",\"columns\":[{\"name\":\"MaMH\",\"pk\":true},{\"name\":\"TenMH\"}]}],\"links\":[{\"from\":\"kq.MaSV\",\"to\":\"sv.MaSV\",\"label\":\"FK\"},{\"from\":\"kq.MaMH\",\"to\":\"mh.MaMH\",\"label\":\"FK\"}]}\n```",
       "multi_select": false
     },
     {
@@ -2275,7 +2275,7 @@
       "subject": "sql",
       "chapter": "Chương 3: Mô hình dữ liệu quan hệ & Khóa/Toàn vẹn",
       "difficulty": "medium",
-      "prompt_md": "Trong lược đồ `NHANVIEN(MaNV, HoTen, MaNQL)` với khóa chính `MaNV` và khóa ngoại tự tham chiếu `MaNQL` tham chiếu `NHANVIEN(MaNV)`, tại sao cột `MaNQL` cần được phép nhận giá trị `NULL`?",
+      "prompt_md": "Trong lược đồ `NHANVIEN(MaNV, HoTen, MaNQL)` với khóa chính `MaNV` và khóa ngoại tự tham chiếu `MaNQL` tham chiếu `NHANVIEN(MaNV)`, tại sao cột `MaNQL` cần được phép nhận giá trị `NULL`?\n\n```stdiagram\n{\"type\":\"schema\",\"caption\":\"Khóa ngoại tự tham chiếu MaNQL trỏ về khóa chính MaNV trên cùng bảng NHANVIEN\",\"tables\":[{\"id\":\"nv\",\"name\":\"NHANVIEN\",\"columns\":[{\"name\":\"MaNV\",\"pk\":true},{\"name\":\"HoTen\"},{\"name\":\"MaNQL\",\"fk\":true}]}],\"links\":[{\"from\":\"nv.MaNQL\",\"to\":\"nv.MaNV\",\"label\":\"FK\"}]}\n```",
       "code_snippet": "NHANVIEN(MaNV [PK], HoTen, MaNQL [FK -> NHANVIEN.MaNV])",
       "options": [
         "Vì khóa ngoại tự tham chiếu bị hệ quản trị cấm nhận giá trị giống bất kỳ `MaNV` nào khác",
@@ -2334,7 +2334,7 @@
       "subject": "sql",
       "chapter": "Chương 3: Mô hình dữ liệu quan hệ & Khóa/Toàn vẹn",
       "difficulty": "hard",
-      "prompt_md": "Trong bảng `PHANCONG(MaNV, MaDA, SoGio)` có khóa chính tổ hợp là `(MaNV, MaDA)`, trong đó `MaNV` là khóa ngoại tham chiếu `NHANVIEN(MaNV)` và `MaDA` là khóa ngoại tham chiếu `DUAN(MaDA)`. Khẳng định nào sau đây là **đúng**?",
+      "prompt_md": "Trong bảng `PHANCONG(MaNV, MaDA, SoGio)` có khóa chính tổ hợp là `(MaNV, MaDA)`, trong đó `MaNV` là khóa ngoại tham chiếu `NHANVIEN(MaNV)` và `MaDA` là khóa ngoại tham chiếu `DUAN(MaDA)`. Khẳng định nào sau đây là **đúng**?\n\n```stdiagram\n{\"type\":\"schema\",\"caption\":\"Lược đồ bảng liên kết PHANCONG: MaNV và MaDA vừa là FK vừa hợp thành khóa chính tổ hợp\",\"tables\":[{\"id\":\"nv\",\"name\":\"NHANVIEN\",\"columns\":[{\"name\":\"MaNV\",\"pk\":true},{\"name\":\"HoTen\"}]},{\"id\":\"pc\",\"name\":\"PHANCONG\",\"columns\":[{\"name\":\"MaNV\",\"pk\":true,\"fk\":true},{\"name\":\"MaDA\",\"pk\":true,\"fk\":true},{\"name\":\"SoGio\"}]},{\"id\":\"da\",\"name\":\"DUAN\",\"columns\":[{\"name\":\"MaDA\",\"pk\":true},{\"name\":\"TenDA\"}]}],\"links\":[{\"from\":\"pc.MaNV\",\"to\":\"nv.MaNV\",\"label\":\"FK\"},{\"from\":\"pc.MaDA\",\"to\":\"da.MaDA\",\"label\":\"FK\"}]}\n```",
       "code_snippet": "PHANCONG(MaNV [PK, FK->NHANVIEN], MaDA [PK, FK->DUAN], SoGio)",
       "options": [
         "Cột `MaDA` vẫn được phép nhận giá trị `NULL` vì nó là khóa ngoại",
@@ -2467,7 +2467,7 @@
       "subject": "sql",
       "chapter": "Chương 3: Mô hình dữ liệu quan hệ & Khóa/Toàn vẹn",
       "difficulty": "medium",
-      "prompt_md": "Trong 4 loại ràng buộc toàn vẹn dựa trên lược đồ (Domain, Key, Entity Integrity, Referential Integrity), phép **`DELETE`** một bộ ra khỏi bảng cha `PHONGBAN` chỉ có thể vi phạm loại ràng buộc nào?",
+      "prompt_md": "Trong 4 loại ràng buộc toàn vẹn dựa trên lược đồ (Domain, Key, Entity Integrity, Referential Integrity), phép **`DELETE`** một bộ ra khỏi bảng cha `PHONGBAN` chỉ có thể vi phạm loại ràng buộc nào?\n\n```stdiagram\n{\"type\":\"schema\",\"caption\":\"Quan hệ tham chiếu giữa NHANVIEN (bảng con) và PHONGBAN (bảng cha)\",\"tables\":[{\"id\":\"pb\",\"name\":\"PHONGBAN\",\"columns\":[{\"name\":\"MaPB\",\"pk\":true},{\"name\":\"TenPB\"}]},{\"id\":\"nv\",\"name\":\"NHANVIEN\",\"columns\":[{\"name\":\"MaNV\",\"pk\":true},{\"name\":\"HoTen\"},{\"name\":\"MaPB\",\"fk\":true}]}],\"links\":[{\"from\":\"nv.MaPB\",\"to\":\"pb.MaPB\",\"label\":\"FK\"}]}\n```",
       "code_snippet": "PHONGBAN(MaPB [PK], TenPB)\nNHANVIEN(MaNV [PK], HoTen, MaPB [FK -> PHONGBAN.MaPB])",
       "options": [
         "Chỉ có thể vi phạm toàn vẹn tham chiếu (Referential Integrity)",
@@ -2581,7 +2581,7 @@
       "subject": "sql",
       "chapter": "Chương 3: Mô hình dữ liệu quan hệ & Khóa/Toàn vẹn",
       "difficulty": "hard",
-      "prompt_md": "Cho chuỗi ràng buộc khóa ngoại đều cấu hình `ON DELETE CASCADE`: `KHOA(MaK)` $\\leftarrow$ `LOP(MaL, MaK)` $\\leftarrow$ `SINHVIEN(MaSV, MaL)` $\\leftarrow$ `KETQUA(MaSV, MaMH, Diem)`. Với trạng thái dữ liệu bên dưới, sau khi xóa khoa `K1`, tổng số bộ còn lại trong bảng **`KETQUA`** là bao nhiêu?",
+      "prompt_md": "Cho chuỗi ràng buộc khóa ngoại đều cấu hình `ON DELETE CASCADE`: `KHOA(MaK)` $\\leftarrow$ `LOP(MaL, MaK)` $\\leftarrow$ `SINHVIEN(MaSV, MaL)` $\\leftarrow$ `KETQUA(MaSV, MaMH, Diem)`. Với trạng thái dữ liệu bên dưới, sau khi xóa khoa `K1`, tổng số bộ còn lại trong bảng **`KETQUA`** là bao nhiêu?\n\n```stdiagram\n{\"type\":\"schema\",\"caption\":\"Chuỗi 4 bảng liên kết với hành động ON DELETE CASCADE\",\"tables\":[{\"id\":\"k\",\"name\":\"KHOA\",\"columns\":[{\"name\":\"MaK\",\"pk\":true}]},{\"id\":\"l\",\"name\":\"LOP\",\"columns\":[{\"name\":\"MaL\",\"pk\":true},{\"name\":\"MaK\",\"fk\":true}]},{\"id\":\"kq\",\"name\":\"KETQUA\",\"columns\":[{\"name\":\"MaSV\",\"pk\":true,\"fk\":true},{\"name\":\"MaMH\",\"pk\":true},{\"name\":\"Diem\"}]},{\"id\":\"sv\",\"name\":\"SINHVIEN\",\"columns\":[{\"name\":\"MaSV\",\"pk\":true},{\"name\":\"MaL\",\"fk\":true}]}],\"links\":[{\"from\":\"l.MaK\",\"to\":\"k.MaK\",\"label\":\"CASCADE\"},{\"from\":\"sv.MaL\",\"to\":\"l.MaL\",\"label\":\"CASCADE\"},{\"from\":\"kq.MaSV\",\"to\":\"sv.MaSV\",\"label\":\"CASCADE\"}]}\n```",
       "code_snippet": "KHOA:     (K1), (K2)\nLOP:      (L1, K1), (L2, K1), (L3, K2)\nSINHVIEN: (SV1, L1), (SV2, L2), (SV3, L3)\nKETQUA:   (SV1, MH1, 8), (SV1, MH2, 7), (SV2, MH1, 9), (SV3, MH1, 6), (SV3, MH2, 8)",
       "options": [
         "0 bộ",
@@ -2619,7 +2619,7 @@
       "subject": "sql",
       "chapter": "Chương 3: Mô hình dữ liệu quan hệ & Khóa/Toàn vẹn",
       "difficulty": "hard",
-      "prompt_md": "Hai bảng có ràng buộc khóa ngoại tham chiếu vòng lẫn nhau: `NHANVIEN(MaNV, MaPB)` có `MaPB -> PHONGBAN(MaPB)` và `PHONGBAN(MaPB, MaTP)` có `MaTP -> NHANVIEN(MaNV)`. Khi cả hai bảng đang **rỗng**, cách nào sau đây giúp chèn được bộ dữ liệu đầu tiên mà **không vi phạm toàn vẹn tham chiếu**?",
+      "prompt_md": "Hai bảng có ràng buộc khóa ngoại tham chiếu vòng lẫn nhau: `NHANVIEN(MaNV, MaPB)` có `MaPB -> PHONGBAN(MaPB)` và `PHONGBAN(MaPB, MaTP)` có `MaTP -> NHANVIEN(MaNV)`. Khi cả hai bảng đang **rỗng**, cách nào sau đây giúp chèn được bộ dữ liệu đầu tiên mà **không vi phạm toàn vẹn tham chiếu**?\n\n```stdiagram\n{\"type\":\"schema\",\"caption\":\"Tham chiếu khóa ngoại vòng giữa NHANVIEN (MaPB → PHONGBAN) và PHONGBAN (MaTP → NHANVIEN)\",\"tables\":[{\"id\":\"nv\",\"name\":\"NHANVIEN\",\"columns\":[{\"name\":\"MaNV\",\"pk\":true},{\"name\":\"HoTen\"},{\"name\":\"Luong\"},{\"name\":\"MaPB\",\"fk\":true}]},{\"id\":\"pb\",\"name\":\"PHONGBAN\",\"columns\":[{\"name\":\"MaPB\",\"pk\":true},{\"name\":\"MaTP\",\"fk\":true}]}],\"links\":[{\"from\":\"nv.MaPB\",\"to\":\"pb.MaPB\",\"label\":\"MaPB\"},{\"from\":\"pb.MaTP\",\"to\":\"nv.MaNV\",\"label\":\"MaTP\"}]}\n```",
       "code_snippet": "NHANVIEN(MaNV [PK], MaPB [FK -> PHONGBAN.MaPB])\nPHONGBAN(MaPB [PK], MaTP [FK -> NHANVIEN.MaNV])",
       "options": [
         "Chèn một phòng ban với `MaTP = NULL`, tiếp theo chèn nhân viên trỏ về phòng ban đó, rồi `UPDATE` lại `MaTP` của phòng ban (hoặc dùng ràng buộc trì hoãn `DEFERRABLE` trong giao dịch)",
@@ -2727,7 +2727,7 @@
       "correct_answers": [
         0
       ],
-      "explanation_md": "Liên kết N-M bắt buộc phải chuyển thành một **quan hệ mới** (bảng liên kết) chứa khóa chính của hai thực thể tham gia làm khóa ngoại, tổ hợp của chúng làm khóa chính (nếu không cần phân biệt nhiều lần đăng ký), đồng thời chứa các thuộc tính đơn của chính liên kết (`NgayDK`). Đưa FK vào một trong hai bảng gốc sẽ vi phạm 1NF.",
+      "explanation_md": "Liên kết N-M bắt buộc phải chuyển thành một **quan hệ mới** (bảng liên kết) chứa khóa chính của hai thực thể tham gia làm khóa ngoại, tổ hợp của chúng làm khóa chính (nếu không cần phân biệt nhiều lần đăng ký), đồng thời chứa các thuộc tính đơn của chính liên kết (`NgayDK`). Đưa FK vào một trong hai bảng gốc sẽ vi phạm 1NF.\n\n```stdiagram\n{\"type\":\"schema\",\"caption\":\"Kết quả chuyển đổi liên kết M:N DANGKY(NgayDK) sang mô hình quan hệ\",\"tables\":[{\"id\":\"sv\",\"name\":\"SINHVIEN\",\"columns\":[{\"name\":\"MaSV\",\"pk\":true},{\"name\":\"HoTen\"}]},{\"id\":\"dk\",\"name\":\"DANGKY\",\"columns\":[{\"name\":\"MaSV\",\"pk\":true,\"fk\":true},{\"name\":\"MaMH\",\"pk\":true,\"fk\":true},{\"name\":\"NgayDK\"}]},{\"id\":\"mh\",\"name\":\"MONHOC\",\"columns\":[{\"name\":\"MaMH\",\"pk\":true},{\"name\":\"TenMH\"}]}],\"links\":[{\"from\":\"dk.MaSV\",\"to\":\"sv.MaSV\",\"label\":\"FK\"},{\"from\":\"dk.MaMH\",\"to\":\"mh.MaMH\",\"label\":\"FK\"}]}\n```",
       "multi_select": false
     },
     {
@@ -2746,7 +2746,7 @@
       "correct_answers": [
         1
       ],
-      "explanation_md": "Thực thể yếu không thể tự định danh độc lập nên bảng tương ứng phải mang theo **khóa chính của thực thể chủ (`MaNV`) làm khóa ngoại**, và **khóa chính của thực thể yếu là tổ hợp `(MaNV, TenTN)`**. Nếu chỉ lấy `TenTN` làm PK thì hai nhân viên khác nhau sẽ không thể có thân nhân trùng tên.",
+      "explanation_md": "Thực thể yếu không thể tự định danh độc lập nên bảng tương ứng phải mang theo **khóa chính của thực thể chủ (`MaNV`) làm khóa ngoại**, và **khóa chính của thực thể yếu là tổ hợp `(MaNV, TenTN)`**. Nếu chỉ lấy `TenTN` làm PK thì hai nhân viên khác nhau sẽ không thể có thân nhân trùng tên.\n\n```stdiagram\n{\"type\":\"schema\",\"caption\":\"Chuyển đổi thực thể yếu THANNHAN: PK tổ hợp = (PK chủ MaNV, khóa bộ phận TenTN)\",\"tables\":[{\"id\":\"nv\",\"name\":\"NHANVIEN\",\"columns\":[{\"name\":\"MaNV\",\"pk\":true},{\"name\":\"HoTen\"}]},{\"id\":\"tn\",\"name\":\"THANNHAN\",\"columns\":[{\"name\":\"MaNV\",\"pk\":true,\"fk\":true},{\"name\":\"TenTN\",\"pk\":true},{\"name\":\"GioiTinh\"},{\"name\":\"QuanHe\"}]}],\"links\":[{\"from\":\"tn.MaNV\",\"to\":\"nv.MaNV\",\"label\":\"FK\"}]}\n```",
       "multi_select": false
     },
     {
@@ -2765,7 +2765,7 @@
       "correct_answers": [
         2
       ],
-      "explanation_md": "Khi thực thể yếu lồng nhiều cấp, ta chuyển từ ngoài vào trong: `TANG` nhận khóa chính của `TOANHA` nên có PK là `(MaTN, SoTang)`. Tiếp theo `PHONG` nhận toàn bộ PK của thực thể chủ `TANG` ghép với khóa bộ phận của mình, tạo thành PK **`(MaTN, SoTang, SoPhong)`** (với `(MaTN, SoTang)` là FK tổ hợp trỏ về `TANG`).",
+      "explanation_md": "Khi thực thể yếu lồng nhiều cấp, ta chuyển từ ngoài vào trong: `TANG` nhận khóa chính của `TOANHA` nên có PK là `(MaTN, SoTang)`. Tiếp theo `PHONG` nhận toàn bộ PK của thực thể chủ `TANG` ghép với khóa bộ phận của mình, tạo thành PK **`(MaTN, SoTang, SoPhong)`** (với `(MaTN, SoTang)` là FK tổ hợp trỏ về `TANG`).\n\n```stdiagram\n{\"type\":\"schema\",\"caption\":\"Lan truyền khóa chính qua chuỗi thực thể yếu 2 cấp TOANHA → TANG → PHONG\",\"tables\":[{\"id\":\"tn\",\"name\":\"TOANHA\",\"columns\":[{\"name\":\"MaTN\",\"pk\":true},{\"name\":\"TenTN\"}]},{\"id\":\"tg\",\"name\":\"TANG\",\"columns\":[{\"name\":\"MaTN\",\"pk\":true,\"fk\":true},{\"name\":\"SoTang\",\"pk\":true}]},{\"id\":\"ph\",\"name\":\"PHONG\",\"columns\":[{\"name\":\"MaTN\",\"pk\":true,\"fk\":true},{\"name\":\"SoTang\",\"pk\":true,\"fk\":true},{\"name\":\"SoPhong\",\"pk\":true}]}],\"links\":[{\"from\":\"tg.MaTN\",\"to\":\"tn.MaTN\",\"label\":\"FK\"},{\"from\":\"ph.MaTN\",\"to\":\"tg.MaTN\",\"label\":\"FK\"}]}\n```",
       "multi_select": false
     },
     {
@@ -2822,7 +2822,7 @@
       "correct_answers": [
         1
       ],
-      "explanation_md": "Trong liên kết 1-1 với một phía tham gia toàn phần và một phía tham gia bộ phận, đặt khóa ngoại ở **phía tham gia toàn phần (`PHONGBAN`)** sẽ đảm bảo không sinh ra giá trị `NULL` dư thừa (mọi phòng đều có trưởng phòng). Nếu đặt ở `NHANVIEN` thì đa số nhân viên không phải trưởng phòng sẽ bị `NULL`; còn đặt cả hai bên gây dư thừa và khó duy trì nhất quán.",
+      "explanation_md": "Trong liên kết 1-1 với một phía tham gia toàn phần và một phía tham gia bộ phận, đặt khóa ngoại ở **phía tham gia toàn phần (`PHONGBAN`)** sẽ đảm bảo không sinh ra giá trị `NULL` dư thừa (mọi phòng đều có trưởng phòng). Nếu đặt ở `NHANVIEN` thì đa số nhân viên không phải trưởng phòng sẽ bị `NULL`; còn đặt cả hai bên gây dư thừa và khó duy trì nhất quán.\n\n```stdiagram\n{\"type\":\"schema\",\"caption\":\"Chuyển đổi liên kết 1:1 QUANLY: đặt FK MaTruongPhong (UNIQUE NOT NULL) và NgayNhanChuc ở phía tham gia toàn phần PHONGBAN\",\"tables\":[{\"id\":\"nv\",\"name\":\"NHANVIEN\",\"columns\":[{\"name\":\"MaNV\",\"pk\":true},{\"name\":\"HoTen\"}]},{\"id\":\"pb\",\"name\":\"PHONGBAN\",\"columns\":[{\"name\":\"MaPB\",\"pk\":true},{\"name\":\"TenPB\"},{\"name\":\"MaTruongPhong\",\"fk\":true,\"type\":\"UNIQUE\"},{\"name\":\"NgayNhanChuc\"}]}],\"links\":[{\"from\":\"pb.MaTruongPhong\",\"to\":\"nv.MaNV\",\"label\":\"1:1 FK\"}]}\n```",
       "multi_select": false
     },
     {
@@ -2944,7 +2944,7 @@
       "subject": "sql",
       "chapter": "Chương 3: Mô hình dữ liệu quan hệ & Khóa/Toàn vẹn",
       "difficulty": "hard",
-      "prompt_md": "Trong 4 tùy chọn chuyển đổi chuyên biệt hóa/tổng quát hóa (EER Specialization) sang mô hình quan hệ theo Elmasri & Navathe (8A, 8B, 8C, 8D), tùy chọn **8A (Tạo bảng cho cả lớp cha và từng lớp con)** có đặc điểm nào sau đây?",
+      "prompt_md": "Trong 4 tùy chọn chuyển đổi chuyên biệt hóa/tổng quát hóa (EER Specialization) sang mô hình quan hệ theo Elmasri & Navathe (8A, 8B, 8C, 8D), tùy chọn **8A (Tạo bảng cho cả lớp cha và từng lớp con)** có đặc điểm nào sau đây?\n\n```stdiagram\n{\"type\":\"schema\",\"caption\":\"Lược đồ quan hệ chuyển đổi EER theo tùy chọn 8A (Bảng cha ở giữa + Các bảng con)\",\"tables\":[{\"id\":\"ks\",\"name\":\"KYSU\",\"columns\":[{\"name\":\"MaNV\",\"pk\":true,\"fk\":true},{\"name\":\"ChuyenNganh\"}]},{\"id\":\"nv\",\"name\":\"NHANVIEN\",\"columns\":[{\"name\":\"MaNV\",\"pk\":true},{\"name\":\"HoTen\"},{\"name\":\"NgaySinh\"}]},{\"id\":\"tk\",\"name\":\"THUKY\",\"columns\":[{\"name\":\"MaNV\",\"pk\":true,\"fk\":true},{\"name\":\"TocDoGo\"}]}],\"links\":[{\"from\":\"ks.MaNV\",\"to\":\"nv.MaNV\",\"label\":\"IS-A\"},{\"from\":\"tk.MaNV\",\"to\":\"nv.MaNV\",\"label\":\"IS-A\"}]}\n```",
       "code_snippet": "8A:\n  NHANVIEN(MaNV [PK], HoTen, NgaySinh)\n  KYSU(MaNV [PK, FK->NHANVIEN], ChuyenNganh)\n  THUKY(MaNV [PK, FK->NHANVIEN], TocDoGo)",
       "options": [
         "Áp dụng được cho mọi loại chuyên biệt hóa (cả Disjoint lẫn Overlapping, cả Total lẫn Partial), nhưng khi lấy đầy đủ thông tin một thực thể con phải thực hiện phép kết nối (`JOIN`) với bảng cha",
@@ -3050,7 +3050,7 @@
       "correct_answers": [
         1
       ],
-      "explanation_md": "Trong đại số quan hệ lý thuyết, mọi quan hệ đều là **tập hợp**, nên phép chiếu $\\pi_L(R)$ **tự động loại bỏ các bộ trùng nhau** (tương ứng `SELECT DISTINCT L FROM R` trong SQL). Ngược lại, `SELECT L FROM R` trong SQL hoạt động trên đa tập (multiset/bag) nên không tự khử trùng lặp để tiết kiệm chi phí sắp xếp/băm.",
+      "explanation_md": "Trong đại số quan hệ lý thuyết, mọi quan hệ đều là **tập hợp**, nên phép chiếu $\\pi_L(R)$ **tự động loại bỏ các bộ trùng nhau** (tương ứng `SELECT DISTINCT L FROM R` trong SQL). Ngược lại, `SELECT L FROM R` trong SQL hoạt động trên đa tập (multiset/bag) nên không tự khử trùng lặp để tiết kiệm chi phí sắp xếp/băm.\n\n**Ví dụ minh họa trên `SINHVIEN(MaSV, MaLop)`:**\n\n| MaSV | MaLop |\n| --- | --- |\n| SV1 | CN1 |\n| SV2 | CN1 |\n| SV3 | CN2 |\n\n- $\\pi_{MaLop}(SINHVIEN)$ (Tập hợp): `{(CN1), (CN2)}` → **2 dòng**.\n- `SELECT MaLop FROM SINHVIEN` (Đa tập): `CN1, CN1, CN2` → **3 dòng**.",
       "multi_select": false
     },
     {
@@ -3153,7 +3153,7 @@
       "subject": "sql",
       "chapter": "Chương 4: Đại số quan hệ & Phép tính quan hệ",
       "difficulty": "medium",
-      "prompt_md": "Cho trạng thái quan hệ `SINHVIEN` bên dưới. Kết quả của biểu thức $\\pi_{HoTen}(\\sigma_{DiemTB \\ge 8.0 \\land MaLop = 'CN1'}(SINHVIEN))$ chứa bao nhiêu bộ và gồm những giá trị nào?",
+      "prompt_md": "Cho trạng thái quan hệ `SINHVIEN` bên dưới. Kết quả của biểu thức $\\pi_{HoTen}(\\sigma_{DiemTB \\ge 8.0 \\land MaLop = 'CN1'}(SINHVIEN))$ chứa bao nhiêu bộ và gồm những giá trị nào?\n\n```stdiagram\n{\"type\":\"tree\",\"caption\":\"Cây biểu thức đại số quan hệ: thực hiện từ lá lên gốc\",\"width\":520,\"height\":240,\"nodes\":[{\"id\":\"n1\",\"label\":\"π HoTen\",\"sublabel\":\"Chiếu & khử trùng\",\"x\":260,\"y\":42,\"tone\":\"accent\"},{\"id\":\"n2\",\"label\":\"σ DiemTB ≥ 8.0 ∧ MaLop = 'CN1'\",\"sublabel\":\"Chọn dòng thỏa điều kiện\",\"x\":260,\"y\":122,\"tone\":\"amber\"},{\"id\":\"n3\",\"label\":\"SINHVIEN\",\"sublabel\":\"Quan hệ gốc (5 bộ)\",\"x\":260,\"y\":200,\"tone\":\"default\"}],\"edges\":[{\"from\":\"n1\",\"to\":\"n2\"},{\"from\":\"n2\",\"to\":\"n3\"}]}\n```",
       "code_snippet": "SINHVIEN(MaSV, HoTen, MaLop, DiemTB)\n-------------------------------------\nSV1 | An   | CN1 | 8.5\nSV2 | Binh | CN1 | 7.5\nSV3 | An   | CN1 | 9.0\nSV4 | Chi  | CN2 | 8.8\nSV5 | Dung | CN1 | 8.0",
       "options": [
         "3 bộ: `(An)`, `(An)`, `(Dung)`",
@@ -3164,7 +3164,7 @@
       "correct_answers": [
         3
       ],
-      "explanation_md": "Bước 1: Phép chọn $\\sigma_{DiemTB \\ge 8.0 \\land MaLop = 'CN1'}$ giữ lại 3 bộ: `(SV1, An, CN1, 8.5)`, `(SV3, An, CN1, 9.0)`, `(SV5, Dung, CN1, 8.0)` (`SV2` có điểm $7.5 < 8.0$, `SV4` thuộc `CN2`). Bước 2: Phép chiếu $\\pi_{HoTen}$ lấy cột `HoTen` và **tự động khử trùng lặp** hai giá trị `An`, còn lại **2 bộ**: `(An)` và `(Dung)`.",
+      "explanation_md": "Bước 1: Phép chọn $\\sigma_{DiemTB \\ge 8.0 \\land MaLop = 'CN1'}$ giữ lại 3 bộ: `(SV1, An, CN1, 8.5)`, `(SV3, An, CN1, 9.0)`, `(SV5, Dung, CN1, 8.0)` (`SV2` có điểm $7.5 < 8.0$, `SV4` thuộc `CN2`). Bước 2: Phép chiếu $\\pi_{HoTen}$ lấy cột `HoTen` và **tự động khử trùng lặp** hai giá trị `An`, còn lại **2 bộ**: `(An)` và `(Dung)`.\n\n**Bảng kết quả sau phép chiếu $\\pi_{HoTen}$ (tự động khử trùng lặp `'An'`):**\n\n| HoTen |\n| --- |\n| An |\n| Dung |",
       "multi_select": false
     },
     {
@@ -3191,7 +3191,7 @@
       "subject": "sql",
       "chapter": "Chương 4: Đại số quan hệ & Phép tính quan hệ",
       "difficulty": "hard",
-      "prompt_md": "Cho bảng `KETQUA(MaSV, MaMH, Diem)` lưu các môn đã thi của sinh viên. Biểu thức $E = \\pi_{MaSV}(\\sigma_{Diem \\ge 8}(KETQUA)) - \\pi_{MaSV}(\\sigma_{Diem < 8}(KETQUA))$ trả về tập sinh viên nào?",
+      "prompt_md": "Cho bảng `KETQUA(MaSV, MaMH, Diem)` lưu các môn đã thi của sinh viên. Biểu thức $E = \\pi_{MaSV}(\\sigma_{Diem \\ge 8}(KETQUA)) - \\pi_{MaSV}(\\sigma_{Diem < 8}(KETQUA))$ trả về tập sinh viên nào?\n\n```stdiagram\n{\"type\":\"tree\",\"caption\":\"Cây biểu thức đại số quan hệ của truy vấn E\",\"width\":620,\"height\":290,\"nodes\":[{\"id\":\"diff\",\"label\":\"− (Phép hiệu)\",\"sublabel\":\"Trái trừ Phải\",\"x\":310,\"y\":40,\"tone\":\"rose\"},{\"id\":\"pl\",\"label\":\"π MaSV\",\"x\":165,\"y\":116,\"tone\":\"accent\"},{\"id\":\"pr\",\"label\":\"π MaSV\",\"x\":455,\"y\":116,\"tone\":\"accent\"},{\"id\":\"sl\",\"label\":\"σ Diem ≥ 8\",\"x\":165,\"y\":188,\"tone\":\"emerald\"},{\"id\":\"sr\",\"label\":\"σ Diem < 8\",\"x\":455,\"y\":188,\"tone\":\"amber\"},{\"id\":\"tl\",\"label\":\"KETQUA\",\"x\":165,\"y\":254,\"tone\":\"default\"},{\"id\":\"tr\",\"label\":\"KETQUA\",\"x\":455,\"y\":254,\"tone\":\"default\"}],\"edges\":[{\"from\":\"diff\",\"to\":\"pl\"},{\"from\":\"diff\",\"to\":\"pr\"},{\"from\":\"pl\",\"to\":\"sl\"},{\"from\":\"pr\",\"to\":\"sr\"},{\"from\":\"sl\",\"to\":\"tl\"},{\"from\":\"sr\",\"to\":\"tr\"}]}\n```",
       "code_snippet": "E = π_MaSV(σ_{Diem >= 8}(KETQUA)) − π_MaSV(σ_{Diem < 8}(KETQUA))",
       "options": [
         "Tất cả sinh viên có ít nhất một môn đạt điểm từ 8 trở lên",
@@ -3305,7 +3305,7 @@
       "subject": "sql",
       "chapter": "Chương 4: Đại số quan hệ & Phép tính quan hệ",
       "difficulty": "medium",
-      "prompt_md": "Trên lược đồ `SINHVIEN(MaSV, HoTen, MaLop)` và `KETQUA(MaSV, MaMH, Diem)`, biểu thức đại số quan hệ $\\pi_{MaSV}(SINHVIEN) - \\pi_{MaSV}(KETQUA)$ trả về thông tin gì?",
+      "prompt_md": "Trên lược đồ `SINHVIEN(MaSV, HoTen, MaLop)` và `KETQUA(MaSV, MaMH, Diem)`, biểu thức đại số quan hệ $\\pi_{MaSV}(SINHVIEN) - \\pi_{MaSV}(KETQUA)$ trả về thông tin gì?\n\n```stdiagram\n{\"type\":\"tree\",\"caption\":\"Cây truy vấn phép hiệu giữa tập mã sinh viên của SINHVIEN và KETQUA\",\"width\":560,\"height\":230,\"nodes\":[{\"id\":\"diff\",\"label\":\"− (Phép hiệu)\",\"x\":280,\"y\":40,\"tone\":\"rose\"},{\"id\":\"p1\",\"label\":\"π MaSV\",\"x\":150,\"y\":118,\"tone\":\"accent\"},{\"id\":\"p2\",\"label\":\"π MaSV\",\"x\":410,\"y\":118,\"tone\":\"accent\"},{\"id\":\"t1\",\"label\":\"SINHVIEN\",\"x\":150,\"y\":192,\"tone\":\"default\"},{\"id\":\"t2\",\"label\":\"KETQUA\",\"x\":410,\"y\":192,\"tone\":\"default\"}],\"edges\":[{\"from\":\"diff\",\"to\":\"p1\"},{\"from\":\"diff\",\"to\":\"p2\"},{\"from\":\"p1\",\"to\":\"t1\"},{\"from\":\"p2\",\"to\":\"t2\"}]}\n```",
       "code_snippet": null,
       "options": [
         "Mã của những sinh viên đã thi đạt tất cả các môn học",
@@ -3335,7 +3335,7 @@
       "correct_answers": [
         0
       ],
-      "explanation_md": "Phép chọn $\\sigma$ kiểm tra điều kiện trên **từng bộ đơn lẻ**: mỗi dòng của `KETQUA` chỉ có một giá trị `MaMH` duy nhất nên `MaMH='CSDL' ∧ MaMH='CTDL'` luôn sai ($E_1 = \\emptyset$). $E_2$ lấy tập sinh viên học `CSDL` giao với tập sinh viên học `CTDL`, cho kết quả chính xác. Nếu dùng phép hợp ($\\cup$) thì lại ra \"học ít nhất một trong hai môn\".",
+      "explanation_md": "Phép chọn $\\sigma$ kiểm tra điều kiện trên **từng bộ đơn lẻ**: mỗi dòng của `KETQUA` chỉ có một giá trị `MaMH` duy nhất nên `MaMH='CSDL' ∧ MaMH='CTDL'` luôn sai ($E_1 = \\emptyset$). $E_2$ lấy tập sinh viên học `CSDL` giao với tập sinh viên học `CTDL`, cho kết quả chính xác. Nếu dùng phép hợp ($\\cup$) thì lại ra \"học ít nhất một trong hai môn\".\n\n**Ví dụ bảng `KETQUA`:**\n\n| MaSV | MaMH | Diem |\n| --- | --- | --- |\n| SV1 | CSDL | 8.5 |\n| SV1 | CTDL | 7.5 |\n| SV2 | CSDL | 9.0 |\n\n- Nhánh 1 ($\\pi_{MaSV}(\\sigma_{MaMH='CSDL'})$): `{SV1, SV2}`\n- Nhánh 2 ($\\pi_{MaSV}(\\sigma_{MaMH='CTDL'})$): `{SV1}`\n- Phép giao $E_2$: `{SV1, SV2} ∩ {SV1} = {SV1}` (trong khi $E_1$ kiểm tra từng dòng đơn lẻ nên rỗng $\\emptyset$).",
       "multi_select": false
     },
     {
@@ -3476,7 +3476,7 @@
       "subject": "sql",
       "chapter": "Chương 4: Đại số quan hệ & Phép tính quan hệ",
       "difficulty": "medium",
-      "prompt_md": "Cho hai lược đồ `NHANVIEN(MaNV, Ten, MaPB)` (trong đó `Ten` là tên nhân viên) và `PHONGBAN(MaPB, Ten)` (trong đó `Ten` là tên phòng ban). Điều gì xảy ra nếu ta thực hiện trực tiếp phép kết nối tự nhiên `NHANVIEN ⋈ PHONGBAN` mà không đổi tên cột `Ten`?",
+      "prompt_md": "Cho hai lược đồ `NHANVIEN(MaNV, Ten, MaPB)` (trong đó `Ten` là tên nhân viên) và `PHONGBAN(MaPB, Ten)` (trong đó `Ten` là tên phòng ban). Điều gì xảy ra nếu ta thực hiện trực tiếp phép kết nối tự nhiên `NHANVIEN ⋈ PHONGBAN` mà không đổi tên cột `Ten`?\n\n**Dữ liệu mẫu minh họa:**\n\n| MaNV | Ten *(NHANVIEN)* | MaPB |\n| --- | --- | --- |\n| NV1 | An | P1 |\n| NV2 | Binh | P2 |\n\n| MaPB | Ten *(PHONGBAN)* |\n| --- | --- |\n| P1 | CNTT |\n| P2 | NCKH |",
       "code_snippet": "NHANVIEN(MaNV, Ten, MaPB)\nPHONGBAN(MaPB, Ten)",
       "options": [
         "Natural Join sẽ tự động ghép bằng trên CẢ `MaPB` lẫn `Ten` (`NHANVIEN.MaPB = PHONGBAN.MaPB ∧ NHANVIEN.Ten = PHONGBAN.Ten`), làm mất hầu hết hoặc toàn bộ nhân viên vì tên người khác tên phòng ban",
@@ -3495,7 +3495,7 @@
       "subject": "sql",
       "chapter": "Chương 4: Đại số quan hệ & Phép tính quan hệ",
       "difficulty": "medium",
-      "prompt_md": "Cho hai trạng thái quan hệ $R(A, B)$ và $S(B, C)$ bên dưới. Kết quả của phép kết nối tự nhiên $R \\bowtie S$ có **bậc** và **lực lượng** bằng bao nhiêu?",
+      "prompt_md": "Cho hai trạng thái quan hệ $R(A, B)$ và $S(B, C)$ bên dưới. Kết quả của phép kết nối tự nhiên $R \\bowtie S$ có **bậc** và **lực lượng** bằng bao nhiêu?\n\n**Quan hệ `R(A, B)`:**\n\n| A | B |\n| --- | --- |\n| 1 | x |\n| 2 | y |\n| 3 | x |\n| 4 | z |\n\n**Quan hệ `S(B, C)`:**\n\n| B | C |\n| --- | --- |\n| x | 10 |\n| x | 20 |\n| y | 30 |\n| w | 40 |",
       "code_snippet": "R(A, B): (1, x), (2, y), (3, x), (4, z)\nS(B, C): (x, 10), (x, 20), (y, 30), (w, 40)",
       "options": [
         "Bậc = 4, lực lượng = 5",
@@ -3506,7 +3506,7 @@
       "correct_answers": [
         1
       ],
-      "explanation_md": "Thuộc tính chung là `B` nên lược đồ kết quả là `(A, B, C)` $\\to$ **bậc = 3**. Xét các cặp khớp trên `B`:\n- `B = x`: 2 bộ ở $R$ (`(1,x)`, `(3,x)`) ghép với 2 bộ ở $S$ (`(x,10)`, `(x,20)`) $\\to 2 \\times 2 = 4$ bộ.\n- `B = y`: 1 bộ ở $R$ (`(2,y)`) ghép với 1 bộ ở $S$ (`(y,30)`) $\\to 1$ bộ.\n- `B = z` và `B = w`: không khớp.\nTổng **lực lượng = 4 + 1 = 5** bộ.",
+      "explanation_md": "Thuộc tính chung là `B` nên lược đồ kết quả là `(A, B, C)` $\\to$ **bậc = 3**. Xét các cặp khớp trên `B`:\n- `B = x`: 2 bộ ở $R$ (`(1,x)`, `(3,x)`) ghép với 2 bộ ở $S$ (`(x,10)`, `(x,20)`) $\\to 2 \\times 2 = 4$ bộ.\n- `B = y`: 1 bộ ở $R$ (`(2,y)`) ghép với 1 bộ ở $S$ (`(y,30)`) $\\to 1$ bộ.\n- `B = z` và `B = w`: không khớp.\nTổng **lực lượng = 4 + 1 = 5** bộ.\n\n**Bảng kết quả $R \\bowtie S$ (bậc = 3, lực lượng = 5):**\n\n| A | B | C |\n| --- | --- | --- |\n| 1 | x | 10 |\n| 1 | x | 20 |\n| 3 | x | 10 |\n| 3 | x | 20 |\n| 2 | y | 30 |",
       "multi_select": false
     },
     {
@@ -3514,7 +3514,7 @@
       "subject": "sql",
       "chapter": "Chương 4: Đại số quan hệ & Phép tính quan hệ",
       "difficulty": "medium",
-      "prompt_md": "Với hai quan hệ $R(A, B)$ và $S(B, C)$ bên dưới, hãy xác định số bộ kết quả của **Left Outer Join** ($R \\;\\text{⟕}\\; S$) và **Full Outer Join** ($R \\;\\text{⟗}\\; S$) lần lượt là bao nhiêu?",
+      "prompt_md": "Với hai quan hệ $R(A, B)$ và $S(B, C)$ bên dưới, hãy xác định số bộ kết quả của **Left Outer Join** ($R \\;\\text{⟕}\\; S$) và **Full Outer Join** ($R \\;\\text{⟗}\\; S$) lần lượt là bao nhiêu?\n\n**Quan hệ `R(A, B)`:**\n\n| A | B |\n| --- | --- |\n| 1 | x |\n| 2 | y |\n| 3 | z |\n\n**Quan hệ `S(B, C)`:**\n\n| B | C |\n| --- | --- |\n| x | 10 |\n| x | 20 |\n| w | 40 |",
       "code_snippet": "R(A, B): (1, x), (2, y), (3, z)\nS(B, C): (x, 10), (x, 20), (w, 40)",
       "options": [
         "Left Outer Join: 3 bộ; Full Outer Join: 4 bộ",
@@ -3525,7 +3525,7 @@
       "correct_answers": [
         2
       ],
-      "explanation_md": "- Phần khớp Natural Join ($R \\bowtie S$): `(1, x, 10)` và `(1, x, 20)` (2 bộ).\n- Bộ treo của $R$: `(2, y, NULL)` và `(3, z, NULL)` (2 bộ).\n- Bộ treo của $S$: `(NULL, w, 40)` (1 bộ).\nDo đó: **Left Outer Join** $= 2 + 2 = 4$ bộ; **Full Outer Join** $= 2 + 2 + 1 = 5$ bộ.",
+      "explanation_md": "- Phần khớp Natural Join ($R \\bowtie S$): `(1, x, 10)` và `(1, x, 20)` (2 bộ).\n- Bộ treo của $R$: `(2, y, NULL)` và `(3, z, NULL)` (2 bộ).\n- Bộ treo của $S$: `(NULL, w, 40)` (1 bộ).\nDo đó: **Left Outer Join** $= 2 + 2 = 4$ bộ; **Full Outer Join** $= 2 + 2 + 1 = 5$ bộ.\n\n**Bảng kết quả Full Outer Join ($R \\;\\text{⟗}\\; S$) — 4 dòng đầu chính là Left Outer Join:**\n\n| A | B | C | Nguồn |\n| --- | --- | --- | --- |\n| 1 | x | 10 | Khớp `B = x` |\n| 1 | x | 20 | Khớp `B = x` |\n| 2 | y | `NULL` | Bộ treo của `R` |\n| 3 | z | `NULL` | Bộ treo của `R` |\n| `NULL` | w | 40 | Bộ treo của `S` |",
       "multi_select": false
     },
     {
@@ -3660,7 +3660,7 @@
       "correct_answers": [
         0
       ],
-      "explanation_md": "Phép chia trả lời chính xác câu hỏi mang lượng từ phổ quát **\"TẤT CẢ\"**: $t \\in R \\div S \\iff \\forall s \\in S,\\; (t, s) \\in R$. Do đó một sinh viên đã học đủ mọi môn trong `MON_BATBUOC` vẫn nằm trong kết quả ngay cả khi họ học thêm các môn tự chọn khác (nghĩa là \"ít nhất tất cả\", không phải \"chỉ\").",
+      "explanation_md": "Phép chia trả lời chính xác câu hỏi mang lượng từ phổ quát **\"TẤT CẢ\"**: $t \\in R \\div S \\iff \\forall s \\in S,\\; (t, s) \\in R$. Do đó một sinh viên đã học đủ mọi môn trong `MON_BATBUOC` vẫn nằm trong kết quả ngay cả khi họ học thêm các môn tự chọn khác (nghĩa là \"ít nhất tất cả\", không phải \"chỉ\").\n\n**Minh họa `HOC ÷ MON_BATBUOC`:**\n\n| MaSV | MaMH *(HOC)* |\n| --- | --- |\n| SV1 | CSDL |\n| SV1 | CTDL |\n| SV1 | AI *(tự chọn)* |\n| SV2 | CSDL |\n\n| MaMH *(MON_BATBUOC)* |\n| --- |\n| CSDL |\n| CTDL |\n\n→ Kết quả `HOC ÷ MON_BATBUOC` = `{(SV1)}`: `SV1` học đủ `{CSDL, CTDL}` dù có học thêm `AI`.",
       "multi_select": false
     },
     {
@@ -3687,7 +3687,7 @@
       "subject": "sql",
       "chapter": "Chương 4: Đại số quan hệ & Phép tính quan hệ",
       "difficulty": "medium",
-      "prompt_md": "Cho hai trạng thái quan hệ `DANGKY(MaSV, MaMH)` và `MH_CHUAN(MaMH)` bên dưới. Kết quả của phép chia `DANGKY ÷ MH_CHUAN` là tập nào?",
+      "prompt_md": "Cho hai trạng thái quan hệ `DANGKY(MaSV, MaMH)` và `MH_CHUAN(MaMH)` bên dưới. Kết quả của phép chia `DANGKY ÷ MH_CHUAN` là tập nào?\n\n**Bảng `DANGKY(MaSV, MaMH)`:**\n\n| MaSV | MaMH |\n| --- | --- |\n| SV1 | M1 |\n| SV1 | M2 |\n| SV1 | M3 |\n| SV2 | M1 |\n| SV2 | M3 |\n| SV3 | M1 |\n| SV3 | M2 |\n| SV4 | M2 |\n| SV4 | M3 |\n\n**Bảng `MH_CHUAN(MaMH)`:**\n\n| MaMH |\n| --- |\n| M1 |\n| M2 |",
       "code_snippet": "DANGKY(MaSV, MaMH):\n  (SV1, M1), (SV1, M2), (SV1, M3)\n  (SV2, M1), (SV2, M3)\n  (SV3, M1), (SV3, M2)\n  (SV4, M2), (SV4, M3)\nMH_CHUAN(MaMH):\n  (M1), (M2)",
       "options": [
         "`{(SV1)}`",
@@ -3698,7 +3698,7 @@
       "correct_answers": [
         2
       ],
-      "explanation_md": "`MH_CHUAN` gồm `{M1, M2}`:\n- `SV1` học `{M1, M2, M3}` $\\supseteq \\{M1, M2\\}$ $\\to$ **thỏa mãn** (học thừa `M3` vẫn được chấp nhận).\n- `SV2` học `{M1, M3}` (thiếu `M2`) $\\to$ loại.\n- `SV3` học `{M1, M2}` $\\supseteq \\{M1, M2\\}$ $\\to$ **thỏa mãn**.\n- `SV4` học `{M2, M3}` (thiếu `M1`) $\\to$ loại.\nKết quả là `{(SV1), (SV3)}`.",
+      "explanation_md": "`MH_CHUAN` gồm `{M1, M2}`:\n- `SV1` học `{M1, M2, M3}` $\\supseteq \\{M1, M2\\}$ $\\to$ **thỏa mãn** (học thừa `M3` vẫn được chấp nhận).\n- `SV2` học `{M1, M3}` (thiếu `M2`) $\\to$ loại.\n- `SV3` học `{M1, M2}` $\\supseteq \\{M1, M2\\}$ $\\to$ **thỏa mãn**.\n- `SV4` học `{M2, M3}` (thiếu `M1`) $\\to$ loại.\nKết quả là `{(SV1), (SV3)}`.\n\n| MaSV | Tập môn đã đăng ký | Chứa đủ `{M1, M2}`? |\n| --- | --- | --- |\n| SV1 | `{M1, M2, M3}` | Có (nhận) |\n| SV2 | `{M1, M3}` | Không (thiếu `M2`) |\n| SV3 | `{M1, M2}` | Có (nhận) |\n| SV4 | `{M2, M3}` | Không (thiếu `M1`) |",
       "multi_select": false
     },
     {
@@ -3717,7 +3717,7 @@
       "correct_answers": [
         3
       ],
-      "explanation_md": "Với `KETQUA(MaSV, MaMH, Diem) ÷ DS_MON(MaMH)`, phần thuộc tính dư là $Y = (\\text{MaSV}, \\text{Diem})$. Một cặp `(sv, d)` chỉ xuất hiện trong kết quả nếu `(sv, m, d)` có mặt trong `KETQUA` với mọi $m \\in \\text{DS\\_MON}$ — tức sinh viên đó phải đạt **cùng một điểm `d`** cho mọi môn! Vì vậy bắt buộc phải viết $\\pi_{MaSV, MaMH}(KETQUA) \\div DS\\_MON$.",
+      "explanation_md": "Với `KETQUA(MaSV, MaMH, Diem) ÷ DS_MON(MaMH)`, phần thuộc tính dư là $Y = (\\text{MaSV}, \\text{Diem})$. Một cặp `(sv, d)` chỉ xuất hiện trong kết quả nếu `(sv, m, d)` có mặt trong `KETQUA` với mọi $m \\in \\text{DS\\_MON}$ — tức sinh viên đó phải đạt **cùng một điểm `d`** cho mọi môn! Vì vậy bắt buộc phải viết $\\pi_{MaSV, MaMH}(KETQUA) \\div DS\\_MON$.\n\n**Ví dụ minh họa lỗi khi quên chiếu bỏ `Diem` (`DS_MON = {M1, M2}`):**\n\n| MaSV | MaMH | Diem |\n| --- | --- | --- |\n| SV1 | M1 | 8 |\n| SV1 | M2 | 9 |\n| SV2 | M1 | 7 |\n| SV2 | M2 | 7 |\n\n- `KETQUA ÷ DS_MON` chỉ giữ `{(SV2, 7)}` và **bỏ sót `SV1`** vì cặp `(SV1, 8)` thiếu `M2` còn `(SV1, 9)` thiếu `M1`!\n- $\\pi_{MaSV, MaMH}(KETQUA) \\div DS\\_MON$ mới cho đúng `{(SV1), (SV2)}`.",
       "multi_select": false
     },
     {
@@ -3755,7 +3755,7 @@
       "correct_answers": [
         1
       ],
-      "explanation_md": "Lọc phòng `'NCKH'` từ `PHONGBAN`, nối tự nhiên với `NHANVIEN` qua `MaPB`, nối tiếp với các dòng `MaDA='DA01'` của `PHANCONG` qua `MaNV`, cuối cùng chiếu lấy `HoTen` sẽ thu được nhân viên thỏa mãn đồng thời cả hai điều kiện. Dùng toán tử tuyển $\\lor$ sai thành \"hoặc\"; chiếu `HoTen` trực tiếp trên `PHONGBAN` hay `PHANCONG` sai cú pháp vì các bảng đó không có cột `HoTen`; dùng phép hiệu lại lấy người KHÔNG tham gia `'DA01'`.",
+      "explanation_md": "Lọc phòng `'NCKH'` từ `PHONGBAN`, nối tự nhiên với `NHANVIEN` qua `MaPB`, nối tiếp với các dòng `MaDA='DA01'` của `PHANCONG` qua `MaNV`, cuối cùng chiếu lấy `HoTen` sẽ thu được nhân viên thỏa mãn đồng thời cả hai điều kiện. Dùng toán tử tuyển $\\lor$ sai thành \"hoặc\"; chiếu `HoTen` trực tiếp trên `PHONGBAN` hay `PHANCONG` sai cú pháp vì các bảng đó không có cột `HoTen`; dùng phép hiệu lại lấy người KHÔNG tham gia `'DA01'`.\n\n```stdiagram\n{\"type\":\"tree\",\"caption\":\"Cây truy vấn nối 3 bảng với các phép chọn σ đẩy sát xuống bảng gốc\",\"width\":660,\"height\":345,\"nodes\":[{\"id\":\"proj\",\"label\":\"π HoTen\",\"x\":330,\"y\":36,\"tone\":\"accent\"},{\"id\":\"j2\",\"label\":\"⋈ (MaNV)\",\"x\":330,\"y\":102,\"tone\":\"emerald\"},{\"id\":\"j1\",\"label\":\"⋈ (MaPB)\",\"x\":215,\"y\":172,\"tone\":\"emerald\"},{\"id\":\"s2\",\"label\":\"σ MaDA = 'DA01'\",\"x\":510,\"y\":172,\"tone\":\"amber\"},{\"id\":\"s1\",\"label\":\"σ TenPB = 'NCKH'\",\"x\":115,\"y\":244,\"tone\":\"amber\"},{\"id\":\"nv\",\"label\":\"NHANVIEN\",\"x\":315,\"y\":244,\"tone\":\"default\"},{\"id\":\"pb\",\"label\":\"PHONGBAN\",\"x\":115,\"y\":310,\"tone\":\"default\"},{\"id\":\"pc\",\"label\":\"PHANCONG\",\"x\":510,\"y\":244,\"tone\":\"default\"}],\"edges\":[{\"from\":\"proj\",\"to\":\"j2\"},{\"from\":\"j2\",\"to\":\"j1\"},{\"from\":\"j2\",\"to\":\"s2\"},{\"from\":\"j1\",\"to\":\"s1\"},{\"from\":\"j1\",\"to\":\"nv\"},{\"from\":\"s1\",\"to\":\"pb\"},{\"from\":\"s2\",\"to\":\"pc\"}]}\n```",
       "multi_select": false
     },
     {
@@ -3793,7 +3793,7 @@
       "correct_answers": [
         3
       ],
-      "explanation_md": "Để phép chia đúng cả về lược đồ lẫn ngữ nghĩa:\n1. Số bị chia phải chiếu bỏ `Diem`: $\\pi_{MaSV, MaMH}(KETQUA)$.\n2. Số chia phải chiếu chỉ còn `MaMH`: $\\pi_{MaMH}(\\sigma_{Khoa='CNTT'}(MONHOC))$.\n3. Phép chia cho tập `(MaSV)`, sau đó nối tự nhiên với `SINHVIEN` và chiếu `HoTen`.\nNếu quên chiếu bỏ `Diem` sẽ đòi sinh viên đạt cùng điểm ở mọi môn; nếu quên chiếu `MaMH` ở số chia sẽ vi phạm điều kiện tập con lược đồ (`TenMH, Khoa` không có trong số bị chia); còn chỉ dùng phép kết nối $\\bowtie$ chỉ tìm SV học *ít nhất một* môn CNTT.",
+      "explanation_md": "Để phép chia đúng cả về lược đồ lẫn ngữ nghĩa:\n1. Số bị chia phải chiếu bỏ `Diem`: $\\pi_{MaSV, MaMH}(KETQUA)$.\n2. Số chia phải chiếu chỉ còn `MaMH`: $\\pi_{MaMH}(\\sigma_{Khoa='CNTT'}(MONHOC))$.\n3. Phép chia cho tập `(MaSV)`, sau đó nối tự nhiên với `SINHVIEN` và chiếu `HoTen`.\nNếu quên chiếu bỏ `Diem` sẽ đòi sinh viên đạt cùng điểm ở mọi môn; nếu quên chiếu `MaMH` ở số chia sẽ vi phạm điều kiện tập con lược đồ (`TenMH, Khoa` không có trong số bị chia); còn chỉ dùng phép kết nối $\\bowtie$ chỉ tìm SV học *ít nhất một* môn CNTT.\n\n```stdiagram\n{\"type\":\"tree\",\"caption\":\"Cây truy vấn phép chia: chiếu đúng 2 cột (MaSV, MaMH) ở số bị chia và 1 cột (MaMH) ở số chia\",\"width\":660,\"height\":345,\"nodes\":[{\"id\":\"root\",\"label\":\"π HoTen\",\"x\":300,\"y\":38,\"tone\":\"accent\"},{\"id\":\"jn\",\"label\":\"⋈ (MaSV)\",\"x\":300,\"y\":104,\"tone\":\"emerald\"},{\"id\":\"sv\",\"label\":\"SINHVIEN\",\"x\":120,\"y\":172,\"tone\":\"default\"},{\"id\":\"div\",\"label\":\"÷ (Phép chia)\",\"x\":430,\"y\":172,\"tone\":\"rose\"},{\"id\":\"p1\",\"label\":\"π MaSV, MaMH\",\"sublabel\":\"Bỏ cột Diem!\",\"x\":295,\"y\":244,\"tone\":\"amber\"},{\"id\":\"p2\",\"label\":\"π MaMH\",\"sublabel\":\"Từ σ Khoa='CNTT'\",\"x\":545,\"y\":244,\"tone\":\"amber\"},{\"id\":\"kq\",\"label\":\"KETQUA\",\"x\":295,\"y\":308,\"tone\":\"default\"},{\"id\":\"mh\",\"label\":\"MONHOC\",\"x\":545,\"y\":308,\"tone\":\"default\"}],\"edges\":[{\"from\":\"root\",\"to\":\"jn\"},{\"from\":\"jn\",\"to\":\"sv\"},{\"from\":\"jn\",\"to\":\"div\"},{\"from\":\"div\",\"to\":\"p1\"},{\"from\":\"div\",\"to\":\"p2\"},{\"from\":\"p1\",\"to\":\"kq\"},{\"from\":\"p2\",\"to\":\"mh\"}]}\n```",
       "multi_select": false
     },
     {
@@ -3869,7 +3869,7 @@
       "correct_answers": [
         3
       ],
-      "explanation_md": "Phép chọn giảm **số hàng** và phép chiếu giảm **số cột** (kích thước mỗi bộ). Đẩy $\\sigma$ và $\\pi$ xuống sớm trước khi thực hiện $\\bowtie$ hay $\\times$ làm giảm đáng kể kích thước các quan hệ trung gian, qua đó giảm mạnh chi phí CPU, bộ nhớ và đọc/ghi đĩa.",
+      "explanation_md": "Phép chọn giảm **số hàng** và phép chiếu giảm **số cột** (kích thước mỗi bộ). Đẩy $\\sigma$ và $\\pi$ xuống sớm trước khi thực hiện $\\bowtie$ hay $\\times$ làm giảm đáng kể kích thước các quan hệ trung gian, qua đó giảm mạnh chi phí CPU, bộ nhớ và đọc/ghi đĩa.\n\n```stdiagram\n{\"type\":\"tree\",\"caption\":\"Tối ưu hóa heuristic: đẩy chọn (σ) và chiếu (π) xuống gần các bảng lá trước khi nối (⋈)\",\"width\":620,\"height\":270,\"nodes\":[{\"id\":\"top\",\"label\":\"π (Cột đầu ra)\",\"x\":310,\"y\":38,\"tone\":\"accent\"},{\"id\":\"jn\",\"label\":\"⋈ (Phép kết nối)\",\"sublabel\":\"Đầu vào đã nhỏ đi nhiều\",\"x\":310,\"y\":112,\"tone\":\"emerald\"},{\"id\":\"f1\",\"label\":\"π / σ (Lọc sớm R)\",\"x\":160,\"y\":186,\"tone\":\"amber\"},{\"id\":\"f2\",\"label\":\"π / σ (Lọc sớm S)\",\"x\":460,\"y\":186,\"tone\":\"amber\"},{\"id\":\"r\",\"label\":\"Bảng R\",\"x\":160,\"y\":244,\"tone\":\"default\"},{\"id\":\"s\",\"label\":\"Bảng S\",\"x\":460,\"y\":244,\"tone\":\"default\"}],\"edges\":[{\"from\":\"top\",\"to\":\"jn\"},{\"from\":\"jn\",\"to\":\"f1\"},{\"from\":\"jn\",\"to\":\"f2\"},{\"from\":\"f1\",\"to\":\"r\"},{\"from\":\"f2\",\"to\":\"s\"}]}\n```",
       "multi_select": false
     },
     {
@@ -3896,7 +3896,7 @@
       "subject": "sql",
       "chapter": "Chương 4: Đại số quan hệ & Phép tính quan hệ",
       "difficulty": "medium",
-      "prompt_md": "Cho hai quan hệ `NHANVIEN(MaNV, HoTen, Luong, MaPB)` và `PHONGBAN(MaPB, TenPB, DiaDiem)`. Biểu thức tối ưu nào tương đương với $\\sigma_{Luong > 20 \\land DiaDiem = 'HaNoi'}(NHANVIEN \\bowtie PHONGBAN)$ sau khi tách và đẩy phép chọn xuống các nhánh?",
+      "prompt_md": "Cho hai quan hệ `NHANVIEN(MaNV, HoTen, Luong, MaPB)` và `PHONGBAN(MaPB, TenPB, DiaDiem)`. Biểu thức tối ưu nào tương đương với $\\sigma_{Luong > 20 \\land DiaDiem = 'HaNoi'}(NHANVIEN \\bowtie PHONGBAN)$ sau khi tách và đẩy phép chọn xuống các nhánh?\n\n```stdiagram\n{\"type\":\"tree\",\"caption\":\"Cây truy vấn ban đầu (trước khi tách và đẩy phép chọn σ xuống các nhánh)\",\"width\":580,\"height\":230,\"nodes\":[{\"id\":\"s\",\"label\":\"σ Luong > 20 ∧ DiaDiem = 'HaNoi'\",\"x\":290,\"y\":40,\"tone\":\"rose\"},{\"id\":\"jn\",\"label\":\"⋈ (MaPB)\",\"x\":290,\"y\":118,\"tone\":\"accent\"},{\"id\":\"nv\",\"label\":\"NHANVIEN\",\"x\":160,\"y\":192,\"tone\":\"default\"},{\"id\":\"pb\",\"label\":\"PHONGBAN\",\"x\":420,\"y\":192,\"tone\":\"default\"}],\"edges\":[{\"from\":\"s\",\"to\":\"jn\"},{\"from\":\"jn\",\"to\":\"nv\"},{\"from\":\"jn\",\"to\":\"pb\"}]}\n```",
       "code_snippet": null,
       "options": [
         "$\\sigma_{Luong > 20 \\land DiaDiem = 'HaNoi'}(NHANVIEN) \\bowtie PHONGBAN$",
@@ -3907,7 +3907,7 @@
       "correct_answers": [
         1
       ],
-      "explanation_md": "Vị từ `Luong > 20` chỉ liên quan đến thuộc tính của `NHANVIEN`, còn `DiaDiem = 'HaNoi'` chỉ liên quan đến thuộc tính của `PHONGBAN`. Do đó ta phân tách hội và đẩy từng điều kiện xuống đúng bảng chứa thuộc tính đó trước khi nối: $(\\sigma_{Luong > 20}(NHANVIEN)) \\bowtie (\\sigma_{DiaDiem = 'HaNoi'}(PHONGBAN))$. Đẩy điều kiện sang sai bảng sẽ báo lỗi thuộc tính không tồn tại; còn đổi sang phép hợp ($\\cup$) vừa sai điều kiện tương thích hợp vừa sai ngữ nghĩa.",
+      "explanation_md": "Vị từ `Luong > 20` chỉ liên quan đến thuộc tính của `NHANVIEN`, còn `DiaDiem = 'HaNoi'` chỉ liên quan đến thuộc tính của `PHONGBAN`. Do đó ta phân tách hội và đẩy từng điều kiện xuống đúng bảng chứa thuộc tính đó trước khi nối: $(\\sigma_{Luong > 20}(NHANVIEN)) \\bowtie (\\sigma_{DiaDiem = 'HaNoi'}(PHONGBAN))$. Đẩy điều kiện sang sai bảng sẽ báo lỗi thuộc tính không tồn tại; còn đổi sang phép hợp ($\\cup$) vừa sai điều kiện tương thích hợp vừa sai ngữ nghĩa.\n\n```stdiagram\n{\"type\":\"tree\",\"caption\":\"Cây truy vấn tối ưu sau khi tách hội và đẩy từng phép chọn xuống đúng bảng nguồn\",\"width\":580,\"height\":240,\"nodes\":[{\"id\":\"jn\",\"label\":\"⋈ (MaPB)\",\"x\":290,\"y\":42,\"tone\":\"emerald\"},{\"id\":\"s1\",\"label\":\"σ Luong > 20\",\"x\":155,\"y\":122,\"tone\":\"amber\"},{\"id\":\"s2\",\"label\":\"σ DiaDiem = 'HaNoi'\",\"x\":425,\"y\":122,\"tone\":\"amber\"},{\"id\":\"nv\",\"label\":\"NHANVIEN\",\"x\":155,\"y\":200,\"tone\":\"default\"},{\"id\":\"pb\",\"label\":\"PHONGBAN\",\"x\":425,\"y\":200,\"tone\":\"default\"}],\"edges\":[{\"from\":\"jn\",\"to\":\"s1\"},{\"from\":\"jn\",\"to\":\"s2\"},{\"from\":\"s1\",\"to\":\"nv\"},{\"from\":\"s2\",\"to\":\"pb\"}]}\n```",
       "multi_select": false
     },
     {
@@ -3926,7 +3926,7 @@
       "correct_answers": [
         2
       ],
-      "explanation_md": "Quy tắc đẩy phép chiếu qua phép kết nối yêu cầu mỗi nhánh phải giữ lại: **(1) các thuộc tính cần cho đầu ra cuối cùng** thuộc nhánh đó, VÀ **(2) các thuộc tính tham gia điều kiện kết nối** (`MaPB`). Do đó `NHANVIEN` cần chiếu `{HoTen, MaPB}` và `PHONGBAN` cần chiếu `{MaPB, TenPB}` (rồi chiếu ngoài cùng lấy `{HoTen, TenPB}`). Nếu chỉ giữ `{HoTen}` và `{TenPB}` sẽ mất cột kết nối `MaPB`.",
+      "explanation_md": "Quy tắc đẩy phép chiếu qua phép kết nối yêu cầu mỗi nhánh phải giữ lại: **(1) các thuộc tính cần cho đầu ra cuối cùng** thuộc nhánh đó, VÀ **(2) các thuộc tính tham gia điều kiện kết nối** (`MaPB`). Do đó `NHANVIEN` cần chiếu `{HoTen, MaPB}` và `PHONGBAN` cần chiếu `{MaPB, TenPB}` (rồi chiếu ngoài cùng lấy `{HoTen, TenPB}`). Nếu chỉ giữ `{HoTen}` và `{TenPB}` sẽ mất cột kết nối `MaPB`.\n\n```stdiagram\n{\"type\":\"tree\",\"caption\":\"Đẩy phép chiếu qua ⋈: mỗi nhánh phải giữ lại cả cột đầu ra lẫn cột kết nối MaPB\",\"width\":600,\"height\":265,\"nodes\":[{\"id\":\"top\",\"label\":\"π HoTen, TenPB\",\"x\":300,\"y\":38,\"tone\":\"accent\"},{\"id\":\"jn\",\"label\":\"⋈ (MaPB)\",\"x\":300,\"y\":108,\"tone\":\"emerald\"},{\"id\":\"p1\",\"label\":\"π HoTen, MaPB\",\"sublabel\":\"Giữ MaPB để nối\",\"x\":155,\"y\":182,\"tone\":\"amber\"},{\"id\":\"p2\",\"label\":\"π MaPB, TenPB\",\"sublabel\":\"Giữ MaPB để nối\",\"x\":445,\"y\":182,\"tone\":\"amber\"},{\"id\":\"nv\",\"label\":\"NHANVIEN\",\"x\":155,\"y\":240,\"tone\":\"default\"},{\"id\":\"pb\",\"label\":\"PHONGBAN\",\"x\":445,\"y\":240,\"tone\":\"default\"}],\"edges\":[{\"from\":\"top\",\"to\":\"jn\"},{\"from\":\"jn\",\"to\":\"p1\"},{\"from\":\"jn\",\"to\":\"p2\"},{\"from\":\"p1\",\"to\":\"nv\"},{\"from\":\"p2\",\"to\":\"pb\"}]}\n```",
       "multi_select": false
     },
     {
@@ -4145,7 +4145,7 @@
       "subject": "sql",
       "chapter": "Chương 5: Phụ thuộc hàm, Bao đóng & Chuẩn hóa 1NF-BCNF",
       "difficulty": "easy",
-      "prompt_md": "Xét bảng `SinhVien_Khoa(MaSV, HoTen, MaKhoa, TenKhoa, DiaChiKhoa)` với khóa chính là `MaSV`. Không thể lưu thông tin về một khoa mới thành lập khi khoa đó chưa có sinh viên nào đăng ký. Hiện tượng này gọi là gì?",
+      "prompt_md": "Xét bảng `SinhVien_Khoa(MaSV, HoTen, MaKhoa, TenKhoa, DiaChiKhoa)` với khóa chính là `MaSV`. Không thể lưu thông tin về một khoa mới thành lập khi khoa đó chưa có sinh viên nào đăng ký. Hiện tượng này gọi là gì?\n\n```stdiagram\n{\"type\":\"schema\",\"caption\":\"Lược đồ gộp SinhVien_Khoa và các phụ thuộc hàm bên trong\",\"tables\":[{\"id\":\"svk\",\"name\":\"SinhVien_Khoa\",\"columns\":[{\"name\":\"MaSV\",\"pk\":true},{\"name\":\"HoTen\"},{\"name\":\"MaKhoa\"},{\"name\":\"TenKhoa\"},{\"name\":\"DiaChiKhoa\"}]}],\"fds\":[{\"lhs\":\"MaSV\",\"rhs\":\"HoTen, MaKhoa\"},{\"lhs\":\"MaKhoa\",\"rhs\":\"TenKhoa, DiaChiKhoa\"}]}\n```",
       "code_snippet": null,
       "options": [
         "Dị thường xóa (Deletion anomaly)",
@@ -4202,7 +4202,7 @@
       "subject": "sql",
       "chapter": "Chương 5: Phụ thuộc hàm, Bao đóng & Chuẩn hóa 1NF-BCNF",
       "difficulty": "medium",
-      "prompt_md": "Xét lược đồ chưa chuẩn hóa `DangKy(MaSV, HoTen, MaMH, TenMH, SoTC, Diem)` có khóa chính `(MaSV, MaMH)`. Những dị thường nào sau đây có thể xảy ra trên bảng này? (Chọn tất cả đáp án đúng)",
+      "prompt_md": "Xét lược đồ chưa chuẩn hóa `DangKy(MaSV, HoTen, MaMH, TenMH, SoTC, Diem)` có khóa chính `(MaSV, MaMH)`. Những dị thường nào sau đây có thể xảy ra trên bảng này? (Chọn tất cả đáp án đúng)\n\n```stdiagram\n{\"type\":\"schema\",\"caption\":\"Bảng chưa chuẩn hóa DangKy với khóa chính tổ hợp (MaSV, MaMH)\",\"tables\":[{\"id\":\"dk\",\"name\":\"DangKy\",\"columns\":[{\"name\":\"MaSV\",\"pk\":true},{\"name\":\"HoTen\"},{\"name\":\"MaMH\",\"pk\":true},{\"name\":\"TenMH\"},{\"name\":\"SoTC\"},{\"name\":\"Diem\"}]}],\"fds\":[{\"lhs\":\"MaSV\",\"rhs\":\"HoTen\"},{\"lhs\":\"MaMH\",\"rhs\":\"TenMH, SoTC\"},{\"lhs\":\"MaSV, MaMH\",\"rhs\":\"Diem\"}]}\n```",
       "code_snippet": null,
       "options": [
         "Không thể thêm một môn học mới vào bảng nếu chưa có sinh viên nào đăng ký môn đó",
@@ -4318,7 +4318,7 @@
       "subject": "sql",
       "chapter": "Chương 5: Phụ thuộc hàm, Bao đóng & Chuẩn hóa 1NF-BCNF",
       "difficulty": "easy",
-      "prompt_md": "Cho lược đồ `ChiTietDonHang(MaDH, MaSP, TenSP, SoLuong)` có khóa dự tuyển duy nhất là `{MaDH, MaSP}` và tập phụ thuộc hàm `F = { {MaDH, MaSP} -> SoLuong; MaSP -> TenSP }`. Phụ thuộc hàm `MaSP -> TenSP` là ví dụ của loại phụ thuộc nào?",
+      "prompt_md": "Cho lược đồ `ChiTietDonHang(MaDH, MaSP, TenSP, SoLuong)` có khóa dự tuyển duy nhất là `{MaDH, MaSP}` và tập phụ thuộc hàm `F = { {MaDH, MaSP} -> SoLuong; MaSP -> TenSP }`. Phụ thuộc hàm `MaSP -> TenSP` là ví dụ của loại phụ thuộc nào?\n\n```stdiagram\n{\"type\":\"schema\",\"caption\":\"Lược đồ ChiTietDonHang với khóa dự tuyển {MaDH, MaSP} và tập FD đã cho\",\"tables\":[{\"id\":\"ct\",\"name\":\"ChiTietDonHang\",\"columns\":[{\"name\":\"MaDH\",\"pk\":true},{\"name\":\"MaSP\",\"pk\":true},{\"name\":\"TenSP\"},{\"name\":\"SoLuong\"}]}],\"fds\":[{\"lhs\":\"MaDH, MaSP\",\"rhs\":\"SoLuong\"},{\"lhs\":\"MaSP\",\"rhs\":\"TenSP\"}]}\n```",
       "code_snippet": null,
       "options": [
         "Phụ thuộc hàm đầy đủ vào khóa",
@@ -4337,7 +4337,7 @@
       "subject": "sql",
       "chapter": "Chương 5: Phụ thuộc hàm, Bao đóng & Chuẩn hóa 1NF-BCNF",
       "difficulty": "medium",
-      "prompt_md": "Trong lược đồ `SinhVien(MaSV, HoTen, MaLop, TenLop)` với khóa dự tuyển duy nhất là `MaSV` và `F = {MaSV -> HoTen, MaSV -> MaLop, MaLop -> TenLop}`, tại sao `MaSV -> TenLop` được coi là một phụ thuộc hàm bắc cầu vi phạm 3NF?",
+      "prompt_md": "Trong lược đồ `SinhVien(MaSV, HoTen, MaLop, TenLop)` với khóa dự tuyển duy nhất là `MaSV` và `F = {MaSV -> HoTen, MaSV -> MaLop, MaLop -> TenLop}`, tại sao `MaSV -> TenLop` được coi là một phụ thuộc hàm bắc cầu vi phạm 3NF?\n\n```stdiagram\n{\"type\":\"schema\",\"caption\":\"Chuỗi phụ thuộc hàm trong bảng SinhVien\",\"tables\":[{\"id\":\"sv\",\"name\":\"SinhVien\",\"columns\":[{\"name\":\"MaSV\",\"pk\":true},{\"name\":\"HoTen\"},{\"name\":\"MaLop\"},{\"name\":\"TenLop\"}]}],\"fds\":[{\"lhs\":\"MaSV\",\"rhs\":\"HoTen, MaLop\"},{\"lhs\":\"MaLop\",\"rhs\":\"TenLop\"}]}\n```",
       "code_snippet": null,
       "options": [
         "Vì `MaLop` là khóa dự tuyển duy nhất của bảng và chứa giá trị trùng lặp",
@@ -4527,7 +4527,7 @@
       "subject": "sql",
       "chapter": "Chương 5: Phụ thuộc hàm, Bao đóng & Chuẩn hóa 1NF-BCNF",
       "difficulty": "easy",
-      "prompt_md": "Cho lược đồ $R(A, B, C, D, E)$ và tập phụ thuộc hàm $F = \\{A \\to B, B \\to C, C \\to D\\}$. Bao đóng $(A)^+$ của thuộc tính $A$ đối với $F$ là tập nào?",
+      "prompt_md": "Cho lược đồ $R(A, B, C, D, E)$ và tập phụ thuộc hàm $F = \\{A \\to B, B \\to C, C \\to D\\}$. Bao đóng $(A)^+$ của thuộc tính $A$ đối với $F$ là tập nào?\n\n```stdiagram\n{\"type\":\"schema\",\"caption\":\"Lược đồ R(A, B, C, D, E) và tập phụ thuộc hàm F\",\"tables\":[{\"id\":\"r\",\"name\":\"R\",\"columns\":[{\"name\":\"A\"},{\"name\":\"B\"},{\"name\":\"C\"},{\"name\":\"D\"},{\"name\":\"E\"}]}],\"fds\":[{\"lhs\":\"A\",\"rhs\":\"B\"},{\"lhs\":\"B\",\"rhs\":\"C\"},{\"lhs\":\"C\",\"rhs\":\"D\"}]}\n```",
       "code_snippet": null,
       "options": [
         "$\\{A, B, C, D\\}$",
@@ -4660,7 +4660,7 @@
       "subject": "sql",
       "chapter": "Chương 5: Phụ thuộc hàm, Bao đóng & Chuẩn hóa 1NF-BCNF",
       "difficulty": "medium",
-      "prompt_md": "Xét lược đồ `ChiTietDH(MaDH, MaKH, TenKH, SDT, MaSP, TenSP, DonGia, SoLuong)` với tập FD:\n- `MaDH -> MaKH`\n- `MaKH -> TenKH, SDT`\n- `MaSP -> TenSP, DonGia`\n- `{MaDH, MaSP} -> SoLuong`\n\nBao đóng `(MaDH)+` gồm đúng những thuộc tính nào?",
+      "prompt_md": "Xét lược đồ `ChiTietDH(MaDH, MaKH, TenKH, SDT, MaSP, TenSP, DonGia, SoLuong)` với tập FD:\n- `MaDH -> MaKH`\n- `MaKH -> TenKH, SDT`\n- `MaSP -> TenSP, DonGia`\n- `{MaDH, MaSP} -> SoLuong`\n\nBao đóng `(MaDH)+` gồm đúng những thuộc tính nào?\n\n```stdiagram\n{\"type\":\"schema\",\"caption\":\"Lược đồ ChiTietDH và 4 phụ thuộc hàm để tính bao đóng (MaDH)+\",\"tables\":[{\"id\":\"ctdh\",\"name\":\"ChiTietDH\",\"columns\":[{\"name\":\"MaDH\"},{\"name\":\"MaKH\"},{\"name\":\"TenKH\"},{\"name\":\"SDT\"},{\"name\":\"MaSP\"},{\"name\":\"TenSP\"},{\"name\":\"DonGia\"},{\"name\":\"SoLuong\"}]}],\"fds\":[{\"lhs\":\"MaDH\",\"rhs\":\"MaKH\"},{\"lhs\":\"MaKH\",\"rhs\":\"TenKH, SDT\"},{\"lhs\":\"MaSP\",\"rhs\":\"TenSP, DonGia\"},{\"lhs\":\"MaDH, MaSP\",\"rhs\":\"SoLuong\"}]}\n```",
       "code_snippet": null,
       "options": [
         "`{MaDH, MaKH}`",
@@ -4774,7 +4774,7 @@
       "subject": "sql",
       "chapter": "Chương 5: Phụ thuộc hàm, Bao đóng & Chuẩn hóa 1NF-BCNF",
       "difficulty": "medium",
-      "prompt_md": "Cho lược đồ $R(A, B, C, D, E)$ và $F = \\{A \\to B, BC \\to D, D \\to E\\}$. Áp dụng phương pháp tập nguồn ($TN$) và tập trung gian ($TG$), tập tất cả các khóa dự tuyển của $R$ là gì?",
+      "prompt_md": "Cho lược đồ $R(A, B, C, D, E)$ và $F = \\{A \\to B, BC \\to D, D \\to E\\}$. Áp dụng phương pháp tập nguồn ($TN$) và tập trung gian ($TG$), tập tất cả các khóa dự tuyển của $R$ là gì?\n\n```stdiagram\n{\"type\":\"schema\",\"caption\":\"Lược đồ R và tập FD để xác định khóa dự tuyển qua tập nguồn (TN)\",\"tables\":[{\"id\":\"r\",\"name\":\"R\",\"columns\":[{\"name\":\"A\"},{\"name\":\"B\"},{\"name\":\"C\"},{\"name\":\"D\"},{\"name\":\"E\"}]}],\"fds\":[{\"lhs\":\"A\",\"rhs\":\"B\"},{\"lhs\":\"BC\",\"rhs\":\"D\"},{\"lhs\":\"D\",\"rhs\":\"E\"}]}\n```",
       "code_snippet": null,
       "options": [
         "$\\{A, C\\}$ và $\\{B, C\\}$",
@@ -4793,7 +4793,7 @@
       "subject": "sql",
       "chapter": "Chương 5: Phụ thuộc hàm, Bao đóng & Chuẩn hóa 1NF-BCNF",
       "difficulty": "medium",
-      "prompt_md": "Cho lược đồ $R(A, B, C, D, E)$ và $F = \\{AB \\to C, C \\to D, D \\to B, D \\to E\\}$. Tập tất cả các khóa dự tuyển của $R$ là tập nào?",
+      "prompt_md": "Cho lược đồ $R(A, B, C, D, E)$ và $F = \\{AB \\to C, C \\to D, D \\to B, D \\to E\\}$. Tập tất cả các khóa dự tuyển của $R$ là tập nào?\n\n```stdiagram\n{\"type\":\"schema\",\"caption\":\"Lược đồ R(A, B, C, D, E) với tập FD chứa chu trình C → D → B\",\"tables\":[{\"id\":\"r\",\"name\":\"R\",\"columns\":[{\"name\":\"A\"},{\"name\":\"B\"},{\"name\":\"C\"},{\"name\":\"D\"},{\"name\":\"E\"}]}],\"fds\":[{\"lhs\":\"AB\",\"rhs\":\"C\"},{\"lhs\":\"C\",\"rhs\":\"D\"},{\"lhs\":\"D\",\"rhs\":\"B\"},{\"lhs\":\"D\",\"rhs\":\"E\"}]}\n```",
       "code_snippet": null,
       "options": [
         "$\\{AB, AC\\}$",
@@ -5032,7 +5032,7 @@
       "correct_answers": [
         2
       ],
-      "explanation_md": "Thực hiện 3 bước tìm phủ tối thiểu:\n1. Tách vế phải & bỏ trùng: $\\{A \\to B, A \\to C, B \\to C, AB \\to C\\}$.\n2. Loại thuộc tính thừa vế trái: trong $AB \\to C$, vì $(A)^+ = ABC$ chứa $C$ nên bỏ $B$ thành $A \\to C$ (trùng với $A \\to C$ sẵn có) → còn $\\{A \\to B, A \\to C, B \\to C\\}$.\n3. Loại FD thừa: kiểm tra $A \\to C$ trên tập còn lại $\\{A \\to B, B \\to C\\}$ có $(A)^+ = ABC$ chứa $C$ → $A \\to C$ dư thừa!\nKết quả phủ tối thiểu duy nhất: $\\{A \\to B, B \\to C\\}$.",
+      "explanation_md": "Thực hiện 3 bước tìm phủ tối thiểu:\n1. Tách vế phải & bỏ trùng: $\\{A \\to B, A \\to C, B \\to C, AB \\to C\\}$.\n2. Loại thuộc tính thừa vế trái: trong $AB \\to C$, vì $(A)^+ = ABC$ chứa $C$ nên bỏ $B$ thành $A \\to C$ (trùng với $A \\to C$ sẵn có) → còn $\\{A \\to B, A \\to C, B \\to C\\}$.\n3. Loại FD thừa: kiểm tra $A \\to C$ trên tập còn lại $\\{A \\to B, B \\to C\\}$ có $(A)^+ = ABC$ chứa $C$ → $A \\to C$ dư thừa!\nKết quả phủ tối thiểu duy nhất: $\\{A \\to B, B \\to C\\}$.\n\n```stdiagram\n{\"type\":\"schema\",\"caption\":\"Phủ tối thiểu Fc sau khi rút gọn thuộc tính thừa vế trái và loại bỏ A → C bắc cầu\",\"tables\":[{\"id\":\"r\",\"name\":\"R\",\"columns\":[{\"name\":\"A\",\"pk\":true},{\"name\":\"B\"},{\"name\":\"C\"}]}],\"fds\":[{\"lhs\":\"A\",\"rhs\":\"B\",\"note\":\"Giữ lại\"},{\"lhs\":\"B\",\"rhs\":\"C\",\"note\":\"Giữ lại (suy ra A → C theo bắc cầu)\"}]}\n```",
       "multi_select": false
     },
     {
@@ -5154,7 +5154,7 @@
       "subject": "sql",
       "chapter": "Chương 5: Phụ thuộc hàm, Bao đóng & Chuẩn hóa 1NF-BCNF",
       "difficulty": "medium",
-      "prompt_md": "Cho lược đồ $R(A, B, C, D, E)$ (các thuộc tính đều nguyên tố) với $F = \\{AB \\to CDE, A \\to D\\}$. Dạng chuẩn **cao nhất** mà $R$ đạt được là gì?",
+      "prompt_md": "Cho lược đồ $R(A, B, C, D, E)$ (các thuộc tính đều nguyên tố) với $F = \\{AB \\to CDE, A \\to D\\}$. Dạng chuẩn **cao nhất** mà $R$ đạt được là gì?\n\n```stdiagram\n{\"type\":\"schema\",\"caption\":\"Lược đồ R(A, B, C, D, E) và tập FD cần xác định dạng chuẩn cao nhất\",\"tables\":[{\"id\":\"r\",\"name\":\"R\",\"columns\":[{\"name\":\"A\"},{\"name\":\"B\"},{\"name\":\"C\"},{\"name\":\"D\"},{\"name\":\"E\"}]}],\"fds\":[{\"lhs\":\"AB\",\"rhs\":\"C, D, E\"},{\"lhs\":\"A\",\"rhs\":\"D\"}]}\n```",
       "code_snippet": null,
       "options": [
         "2NF",
@@ -5173,7 +5173,7 @@
       "subject": "sql",
       "chapter": "Chương 5: Phụ thuộc hàm, Bao đóng & Chuẩn hóa 1NF-BCNF",
       "difficulty": "medium",
-      "prompt_md": "Cho lược đồ $R(A, B, C, D, E)$ (đã đạt 1NF) với tập phụ thuộc hàm $F = \\{AB \\to C, C \\to D, D \\to E\\}$. Dạng chuẩn **cao nhất** mà $R$ đạt được là gì?",
+      "prompt_md": "Cho lược đồ $R(A, B, C, D, E)$ (đã đạt 1NF) với tập phụ thuộc hàm $F = \\{AB \\to C, C \\to D, D \\to E\\}$. Dạng chuẩn **cao nhất** mà $R$ đạt được là gì?\n\n```stdiagram\n{\"type\":\"schema\",\"caption\":\"Lược đồ R(A, B, C, D, E) với chuỗi phụ thuộc hàm đã cho\",\"tables\":[{\"id\":\"r\",\"name\":\"R\",\"columns\":[{\"name\":\"A\"},{\"name\":\"B\"},{\"name\":\"C\"},{\"name\":\"D\"},{\"name\":\"E\"}]}],\"fds\":[{\"lhs\":\"AB\",\"rhs\":\"C\"},{\"lhs\":\"C\",\"rhs\":\"D\"},{\"lhs\":\"D\",\"rhs\":\"E\"}]}\n```",
       "code_snippet": null,
       "options": [
         "1NF",
@@ -5192,7 +5192,7 @@
       "subject": "sql",
       "chapter": "Chương 5: Phụ thuộc hàm, Bao đóng & Chuẩn hóa 1NF-BCNF",
       "difficulty": "medium",
-      "prompt_md": "Xét lược đồ `GiangDay(MaSV, MonHoc, GiangVien)` (đạt 1NF) với hai quy tắc nghiệp vụ:\n- `{MaSV, MonHoc} -> GiangVien` (mỗi sinh viên học một môn chỉ có 1 giảng viên phụ trách)\n- `GiangVien -> MonHoc` (mỗi giảng viên chỉ dạy duy nhất 1 môn học)\n\nDạng chuẩn **cao nhất** của lược đồ `GiangDay` là gì?",
+      "prompt_md": "Xét lược đồ `GiangDay(MaSV, MonHoc, GiangVien)` (đạt 1NF) với hai quy tắc nghiệp vụ:\n- `{MaSV, MonHoc} -> GiangVien` (mỗi sinh viên học một môn chỉ có 1 giảng viên phụ trách)\n- `GiangVien -> MonHoc` (mỗi giảng viên chỉ dạy duy nhất 1 môn học)\n\nDạng chuẩn **cao nhất** của lược đồ `GiangDay` là gì?\n\n```stdiagram\n{\"type\":\"schema\",\"caption\":\"Lược đồ GiangDay và hai phụ thuộc hàm từ quy tắc nghiệp vụ\",\"tables\":[{\"id\":\"gd\",\"name\":\"GiangDay\",\"columns\":[{\"name\":\"MaSV\"},{\"name\":\"MonHoc\"},{\"name\":\"GiangVien\"}]}],\"fds\":[{\"lhs\":\"MaSV, MonHoc\",\"rhs\":\"GiangVien\"},{\"lhs\":\"GiangVien\",\"rhs\":\"MonHoc\"}]}\n```",
       "code_snippet": null,
       "options": [
         "1NF",
@@ -5346,7 +5346,7 @@
       "subject": "sql",
       "chapter": "Chương 5: Phụ thuộc hàm, Bao đóng & Chuẩn hóa 1NF-BCNF",
       "difficulty": "medium",
-      "prompt_md": "Cho $R(A, B, C, D, E)$ và $F = \\{A \\to BC, CD \\to E, B \\to D, E \\to A\\}$. Xét phép phân rã nhị phân $R_1(A, B, C)$ và $R_2(A, D, E)$. Kết luận nào sau đây là **CHÍNH XÁC**?",
+      "prompt_md": "Cho $R(A, B, C, D, E)$ và $F = \\{A \\to BC, CD \\to E, B \\to D, E \\to A\\}$. Xét phép phân rã nhị phân $R_1(A, B, C)$ và $R_2(A, D, E)$. Kết luận nào sau đây là **CHÍNH XÁC**?\n\n```stdiagram\n{\"type\":\"schema\",\"caption\":\"Phép phân rã nhị phân R1(A, B, C) và R2(A, D, E) cùng tập FD gốc F\",\"tables\":[{\"id\":\"r1\",\"name\":\"R1\",\"columns\":[{\"name\":\"A\"},{\"name\":\"B\"},{\"name\":\"C\"}]},{\"id\":\"r2\",\"name\":\"R2\",\"columns\":[{\"name\":\"A\"},{\"name\":\"D\"},{\"name\":\"E\"}]}],\"links\":[{\"from\":\"r1.A\",\"to\":\"r2.A\",\"label\":\"R1∩R2\"}],\"fds\":[{\"lhs\":\"A\",\"rhs\":\"B, C\"},{\"lhs\":\"C, D\",\"rhs\":\"E\"},{\"lhs\":\"B\",\"rhs\":\"D\"},{\"lhs\":\"E\",\"rhs\":\"A\"}]}\n```",
       "code_snippet": null,
       "options": [
         "Phân rã bị mất thông tin (lossy) và không bảo toàn phụ thuộc hàm",
@@ -5433,7 +5433,7 @@
       "correct_answers": [
         2
       ],
-      "explanation_md": "Với $X \\to Y$ vi phạm BCNF là `MaBuuChinh -> ThanhPho`, thuật toán BCNF tách $R$ thành:\n- $R_1 = X \\cup Y = \\{\\text{MaBuuChinh}, \\text{ThanhPho}\\}$ (khóa `MaBuuChinh`, đạt BCNF).\n- $R_2 = R \\setminus Y = \\{\\text{MaBuuChinh}, \\text{Duong}\\}$ (chỉ có khóa toàn bảng, đạt BCNF).\n- $R_1 \\cap R_2 = \\{\\text{MaBuuChinh}\\} \\to R_1$ nên **lossless**, nhưng `ThanhPho` và `Duong` bị tách ra 2 bảng nên phụ thuộc `{ThanhPho, Duong} -> MaBuuChinh` **không còn được bảo toàn**.",
+      "explanation_md": "Với $X \\to Y$ vi phạm BCNF là `MaBuuChinh -> ThanhPho`, thuật toán BCNF tách $R$ thành:\n- $R_1 = X \\cup Y = \\{\\text{MaBuuChinh}, \\text{ThanhPho}\\}$ (khóa `MaBuuChinh`, đạt BCNF).\n- $R_2 = R \\setminus Y = \\{\\text{MaBuuChinh}, \\text{Duong}\\}$ (chỉ có khóa toàn bảng, đạt BCNF).\n- $R_1 \\cap R_2 = \\{\\text{MaBuuChinh}\\} \\to R_1$ nên **lossless**, nhưng `ThanhPho` và `Duong` bị tách ra 2 bảng nên phụ thuộc `{ThanhPho, Duong} -> MaBuuChinh` **không còn được bảo toàn**.\n\n```stdiagram\n{\"type\":\"schema\",\"caption\":\"Kết quả phân rã BCNF cho DiaChi: kết nối không mất thông tin qua MaBuuChinh nhưng mất FD {ThanhPho, Duong} → MaBuuChinh\",\"tables\":[{\"id\":\"r1\",\"name\":\"R1 (BCNF)\",\"columns\":[{\"name\":\"MaBuuChinh\",\"pk\":true},{\"name\":\"ThanhPho\"}]},{\"id\":\"r2\",\"name\":\"R2 (BCNF)\",\"columns\":[{\"name\":\"MaBuuChinh\",\"pk\":true,\"fk\":true},{\"name\":\"Duong\",\"pk\":true}]}],\"links\":[{\"from\":\"r2.MaBuuChinh\",\"to\":\"r1.MaBuuChinh\",\"label\":\"FK\"}],\"fds\":[{\"lhs\":\"MaBuuChinh\",\"rhs\":\"ThanhPho\",\"note\":\"Bảo toàn trong R1\"},{\"lhs\":\"ThanhPho, Duong\",\"rhs\":\"MaBuuChinh\",\"note\":\"Bị mất khi tách bảng\"}]}\n```",
       "multi_select": false
     },
     {
@@ -6699,7 +6699,7 @@
       "subject": "sql",
       "chapter": "Chương 7: SQL DML & Truy vấn cơ bản",
       "difficulty": "medium",
-      "prompt_md": "Cho bảng `SanPham(MaSP, Gia)` gồm 3 dòng: `('SP1', 50)`, `('SP2', 120)`, `('SP3', 200)`. Sau khi chạy câu lệnh `UPDATE` kết hợp `CASE` dưới đây, tổng cột `Gia` của cả 3 sản phẩm bằng bao nhiêu?",
+      "prompt_md": "Cho bảng `SanPham(MaSP, Gia)` gồm 3 dòng: `('SP1', 50)`, `('SP2', 120)`, `('SP3', 200)`. Sau khi chạy câu lệnh `UPDATE` kết hợp `CASE` dưới đây, tổng cột `Gia` của cả 3 sản phẩm bằng bao nhiêu?\n\n**Bảng `SanPham` ban đầu:**\n\n| MaSP | Gia |\n| --- | --- |\n| SP1 | 50 |\n| SP2 | 120 |\n| SP3 | 200 |",
       "code_snippet": "UPDATE SanPham\nSET Gia = CASE\n    WHEN Gia < 100 THEN Gia + 20\n    WHEN Gia < 150 THEN Gia + 10\n    ELSE Gia\nEND;",
       "options": [
         "370",
@@ -6710,7 +6710,7 @@
       "correct_answers": [
         2
       ],
-      "explanation_md": "Ta lần lượt tính giá trị mới cho từng dòng:\n- `'SP1'`: `50 < 100` đúng nhánh đầu -> `50 + 20 = 70` (dừng kiểm tra các nhánh `WHEN` sau).\n- `'SP2'`: `120 < 100` sai, `120 < 150` đúng -> `120 + 10 = 130`.\n- `'SP3'`: rơi vào `ELSE` -> giữ nguyên `200`.\nTổng mới = `70 + 130 + 200 = 400`. (Nếu nhầm rằng `SP1` được cộng thêm cả 10 ở nhánh 2 sẽ ra sai 410).",
+      "explanation_md": "Ta lần lượt tính giá trị mới cho từng dòng:\n- `'SP1'`: `50 < 100` đúng nhánh đầu -> `50 + 20 = 70` (dừng kiểm tra các nhánh `WHEN` sau).\n- `'SP2'`: `120 < 100` sai, `120 < 150` đúng -> `120 + 10 = 130`.\n- `'SP3'`: rơi vào `ELSE` -> giữ nguyên `200`.\nTổng mới = `70 + 130 + 200 = 400`. (Nếu nhầm rằng `SP1` được cộng thêm cả 10 ở nhánh 2 sẽ ra sai 410).\n\n**Bảng theo dõi sau `UPDATE`:**\n\n| MaSP | Gia cũ | Nhánh `WHEN` khớp đầu tiên | Gia mới |\n| --- | --- | --- | --- |\n| SP1 | 50 | `Gia < 100` (`+20`) | **70** |\n| SP2 | 120 | `Gia < 150` (`+10`) | **130** |\n| SP3 | 200 | `ELSE` (giữ nguyên) | **200** |",
       "multi_select": false
     },
     {
@@ -6853,7 +6853,7 @@
       "subject": "sql",
       "chapter": "Chương 7: SQL DML & Truy vấn cơ bản",
       "difficulty": "medium",
-      "prompt_md": "Cho bảng `HocPhan(MaHP, SoTC, BatBuoc)` gồm 5 dòng: `('HP1', 3, 1)`, `('HP2', 2, 0)`, `('HP3', 4, 1)`, `('HP4', 2, 1)`, `('HP5', 3, 0)`. Sau khi chạy câu lệnh `DELETE` dưới đây, bảng `HocPhan` còn lại bao nhiêu dòng?",
+      "prompt_md": "Cho bảng `HocPhan(MaHP, SoTC, BatBuoc)` gồm 5 dòng: `('HP1', 3, 1)`, `('HP2', 2, 0)`, `('HP3', 4, 1)`, `('HP4', 2, 1)`, `('HP5', 3, 0)`. Sau khi chạy câu lệnh `DELETE` dưới đây, bảng `HocPhan` còn lại bao nhiêu dòng?\n\n**Bảng `HocPhan`:**\n\n| MaHP | SoTC | BatBuoc |\n| --- | --- | --- |\n| HP1 | 3 | 1 |\n| HP2 | 2 | 0 |\n| HP3 | 4 | 1 |\n| HP4 | 2 | 1 |\n| HP5 | 3 | 0 |",
       "code_snippet": "DELETE FROM HocPhan\nWHERE BatBuoc = 0 OR SoTC < 3;",
       "options": [
         "1 dòng",
@@ -6986,7 +6986,7 @@
       "subject": "sql",
       "chapter": "Chương 7: SQL DML & Truy vấn cơ bản",
       "difficulty": "medium",
-      "prompt_md": "Cho bảng `DiaChi(Tinh, Quan)` gồm 6 dòng: `('HN', 'HD')`, `('HN', 'CG')`, `('HN', 'HD')`, `('HN', NULL)`, `('HN', NULL)`, `(NULL, NULL)`. Câu lệnh `SELECT DISTINCT Tinh, Quan FROM DiaChi;` trả về bao nhiêu dòng?",
+      "prompt_md": "Cho bảng `DiaChi(Tinh, Quan)` gồm 6 dòng: `('HN', 'HD')`, `('HN', 'CG')`, `('HN', 'HD')`, `('HN', NULL)`, `('HN', NULL)`, `(NULL, NULL)`. Câu lệnh `SELECT DISTINCT Tinh, Quan FROM DiaChi;` trả về bao nhiêu dòng?\n\n**Bảng `DiaChi`:**\n\n| Tinh | Quan |\n| --- | --- |\n| HN | HD |\n| HN | CG |\n| HN | HD |\n| HN | `NULL` |\n| HN | `NULL` |\n| `NULL` | `NULL` |",
       "code_snippet": "SELECT DISTINCT Tinh, Quan\nFROM DiaChi;",
       "options": [
         "3 dòng",
@@ -6997,7 +6997,7 @@
       "correct_answers": [
         3
       ],
-      "explanation_md": "Trong `DISTINCT`, hai giá trị `NULL` ở cùng vị trí cột được coi là trùng nhau (không giống phép so sánh `=`). Các cặp giá trị duy nhất là:\n1. `('HN', 'HD')` (gộp 2 dòng trùng)\n2. `('HN', 'CG')`\n3. `('HN', NULL)` (gộp 2 dòng trùng)\n4. `(NULL, NULL)`\nTổng cộng trả về đúng **4 dòng**.",
+      "explanation_md": "Trong `DISTINCT`, hai giá trị `NULL` ở cùng vị trí cột được coi là trùng nhau (không giống phép so sánh `=`). Các cặp giá trị duy nhất là:\n1. `('HN', 'HD')` (gộp 2 dòng trùng)\n2. `('HN', 'CG')`\n3. `('HN', NULL)` (gộp 2 dòng trùng)\n4. `(NULL, NULL)`\nTổng cộng trả về đúng **4 dòng**.\n\n**Kết quả `SELECT DISTINCT Tinh, Quan` (4 dòng):**\n\n| Tinh | Quan |\n| --- | --- |\n| HN | HD |\n| HN | CG |\n| HN | `NULL` |\n| `NULL` | `NULL` |",
       "multi_select": false
     },
     {
@@ -7081,7 +7081,7 @@
       "subject": "sql",
       "chapter": "Chương 7: SQL DML & Truy vấn cơ bản",
       "difficulty": "medium",
-      "prompt_md": "Cho bảng `DiemThi(MaSV, Diem)` gồm 4 dòng: `('SV1', 8)`, `('SV2', 4)`, `('SV3', 5)`, `('SV4', NULL)`. Câu lệnh dưới đây trả về những sinh viên nào?",
+      "prompt_md": "Cho bảng `DiemThi(MaSV, Diem)` gồm 4 dòng: `('SV1', 8)`, `('SV2', 4)`, `('SV3', 5)`, `('SV4', NULL)`. Câu lệnh dưới đây trả về những sinh viên nào?\n\n**Bảng `DiemThi`:**\n\n| MaSV | Diem |\n| --- | --- |\n| SV1 | 8 |\n| SV2 | 4 |\n| SV3 | 5 |\n| SV4 | `NULL` |",
       "code_snippet": "SELECT MaSV\nFROM DiemThi\nWHERE NOT (Diem > 5);",
       "options": [
         "Chỉ SV2 và SV3",
@@ -7092,7 +7092,7 @@
       "correct_answers": [
         0
       ],
-      "explanation_md": "Xét từng dòng với `NOT (Diem > 5)`:\n- `SV1 (8)`: `NOT (TRUE)` = `FALSE` (loại).\n- `SV2 (4)`: `NOT (FALSE)` = `TRUE` (chọn).\n- `SV3 (5)`: `NOT (FALSE)` = `TRUE` (chọn).\n- `SV4 (NULL)`: `NULL > 5` là `UNKNOWN`, và **`NOT (UNKNOWN)` vẫn là `UNKNOWN`** (loại!).\nBẫy kinh điển là nghĩ rằng `NOT (Diem > 5)` sẽ bao gồm cả dòng `NULL`.",
+      "explanation_md": "Xét từng dòng với `NOT (Diem > 5)`:\n- `SV1 (8)`: `NOT (TRUE)` = `FALSE` (loại).\n- `SV2 (4)`: `NOT (FALSE)` = `TRUE` (chọn).\n- `SV3 (5)`: `NOT (FALSE)` = `TRUE` (chọn).\n- `SV4 (NULL)`: `NULL > 5` là `UNKNOWN`, và **`NOT (UNKNOWN)` vẫn là `UNKNOWN`** (loại!).\nBẫy kinh điển là nghĩ rằng `NOT (Diem > 5)` sẽ bao gồm cả dòng `NULL`.\n\n**Bảng đánh giá logic 3 giá trị (3VL):**\n\n| MaSV | Diem | `Diem > 5` | `NOT (Diem > 5)` | `WHERE` |\n| --- | --- | --- | --- | --- |\n| SV1 | 8 | `TRUE` | `FALSE` | Loại |\n| SV2 | 4 | `FALSE` | `TRUE` | **Chọn** |\n| SV3 | 5 | `FALSE` | `TRUE` | **Chọn** |\n| SV4 | `NULL` | `UNKNOWN` | `UNKNOWN` | Loại |",
       "multi_select": false
     },
     {
@@ -7138,7 +7138,7 @@
       "subject": "sql",
       "chapter": "Chương 7: SQL DML & Truy vấn cơ bản",
       "difficulty": "medium",
-      "prompt_md": "Cho bảng `DonHang(MaDH, TongTien, Vip)` có dòng `('DH01', NULL, 1)` và dòng `('DH02', NULL, 0)`. Câu truy vấn sau trả về dòng nào?",
+      "prompt_md": "Cho bảng `DonHang(MaDH, TongTien, Vip)` có dòng `('DH01', NULL, 1)` và dòng `('DH02', NULL, 0)`. Câu truy vấn sau trả về dòng nào?\n\n**Bảng `DonHang`:**\n\n| MaDH | TongTien | Vip |\n| --- | --- | --- |\n| DH01 | `NULL` | 1 |\n| DH02 | `NULL` | 0 |",
       "code_snippet": "SELECT MaDH\nFROM DonHang\nWHERE TongTien > 1000000 OR Vip = 1;",
       "options": [
         "Không trả về dòng nào vì TongTien là NULL làm cả biểu thức WHERE thành UNKNOWN.",
@@ -7149,7 +7149,7 @@
       "correct_answers": [
         2
       ],
-      "explanation_md": "- Với `DH01`: `NULL > 1000000` là `UNKNOWN`, `Vip = 1` là `TRUE`. Ta có `UNKNOWN OR TRUE = TRUE` -> **được chọn!**\n- Với `DH02`: `UNKNOWN OR FALSE = UNKNOWN` -> bị loại.\nĐừng lầm tưởng cứ dính `NULL` trong `WHERE` là cả biểu thức tự động bị loại!",
+      "explanation_md": "- Với `DH01`: `NULL > 1000000` là `UNKNOWN`, `Vip = 1` là `TRUE`. Ta có `UNKNOWN OR TRUE = TRUE` -> **được chọn!**\n- Với `DH02`: `UNKNOWN OR FALSE = UNKNOWN` -> bị loại.\nĐừng lầm tưởng cứ dính `NULL` trong `WHERE` là cả biểu thức tự động bị loại!\n\n| MaDH | `TongTien > 1000000` | `Vip = 1` | `OR` | Kết quả |\n| --- | --- | --- | --- | --- |\n| DH01 | `UNKNOWN` | `TRUE` | `TRUE` | **Chọn** |\n| DH02 | `UNKNOWN` | `FALSE` | `UNKNOWN` | Loại |",
       "multi_select": false
     },
     {
@@ -7214,7 +7214,7 @@
       "subject": "sql",
       "chapter": "Chương 7: SQL DML & Truy vấn cơ bản",
       "difficulty": "medium",
-      "prompt_md": "Cho bảng `SinhVien(MaSV, Khoa, GPA)` gồm 3 dòng:\n- `('SV1', 'CNTT', 2.0)`\n- `('SV2', 'ATTT', 2.5)`\n- `('SV3', 'ATTT', 3.5)`\nKhi chạy câu truy vấn không có dấu ngoặc đơn dưới đây, kết quả trả về những sinh viên nào?",
+      "prompt_md": "Cho bảng `SinhVien(MaSV, Khoa, GPA)` gồm 3 dòng:\n- `('SV1', 'CNTT', 2.0)`\n- `('SV2', 'ATTT', 2.5)`\n- `('SV3', 'ATTT', 3.5)`\nKhi chạy câu truy vấn không có dấu ngoặc đơn dưới đây, kết quả trả về những sinh viên nào?\n\n**Bảng `SinhVien`:**\n\n| MaSV | Khoa | GPA |\n| --- | --- | --- |\n| SV1 | CNTT | 2.0 |\n| SV2 | ATTT | 2.5 |\n| SV3 | ATTT | 3.5 |",
       "code_snippet": "SELECT MaSV\nFROM SinhVien\nWHERE Khoa = 'CNTT' OR Khoa = 'ATTT' AND GPA >= 3.2;",
       "options": [
         "Chỉ SV3",
@@ -7290,7 +7290,7 @@
       "subject": "sql",
       "chapter": "Chương 7: SQL DML & Truy vấn cơ bản",
       "difficulty": "hard",
-      "prompt_md": "Cho bảng `SinhVien(MaSV, MaLop)` gồm 4 dòng: `('SV1', 'D22')`, `('SV2', 'D23')`, `('SV3', 'D24')`, `('SV4', 'D25')`. Câu truy vấn sau trả về bao nhiêu dòng?",
+      "prompt_md": "Cho bảng `SinhVien(MaSV, MaLop)` gồm 4 dòng: `('SV1', 'D22')`, `('SV2', 'D23')`, `('SV3', 'D24')`, `('SV4', 'D25')`. Câu truy vấn sau trả về bao nhiêu dòng?\n\n**Bảng `SinhVien`:**\n\n| MaSV | MaLop |\n| --- | --- |\n| SV1 | D22 |\n| SV2 | D23 |\n| SV3 | D24 |\n| SV4 | D25 |",
       "code_snippet": "SELECT MaSV\nFROM SinhVien\nWHERE MaLop NOT IN ('D22', 'D23', NULL);",
       "options": [
         "2 dòng (SV3 và SV4)",
@@ -7301,7 +7301,7 @@
       "correct_answers": [
         3
       ],
-      "explanation_md": "**Bẫy kinh điển nhất của SQL!** `MaLop NOT IN ('D22', 'D23', NULL)` được SQL mở rộng thành:\n`MaLop <> 'D22' AND MaLop <> 'D23' AND MaLop <> NULL`.\nVì `MaLop <> NULL` luôn là `UNKNOWN`, nên ngay cả với `'D24'` và `'D25'`, biểu thức trở thành `TRUE AND TRUE AND UNKNOWN = UNKNOWN` -> bị `WHERE` loại sạch! Kết quả **luôn là 0 dòng**.",
+      "explanation_md": "**Bẫy kinh điển nhất của SQL!** `MaLop NOT IN ('D22', 'D23', NULL)` được SQL mở rộng thành:\n`MaLop <> 'D22' AND MaLop <> 'D23' AND MaLop <> NULL`.\nVì `MaLop <> NULL` luôn là `UNKNOWN`, nên ngay cả với `'D24'` và `'D25'`, biểu thức trở thành `TRUE AND TRUE AND UNKNOWN = UNKNOWN` -> bị `WHERE` loại sạch! Kết quả **luôn là 0 dòng**.\n\n**Theo dõi từng dòng với `MaLop <> 'D22' AND MaLop <> 'D23' AND MaLop <> NULL`:**\n\n| MaSV | MaLop | `<> 'D22'` | `<> 'D23'` | `<> NULL` | Tổng hợp `AND` |\n| --- | --- | --- | --- | --- | --- |\n| SV1 | D22 | `FALSE` | `TRUE` | `UNKNOWN` | `FALSE` |\n| SV2 | D23 | `TRUE` | `FALSE` | `UNKNOWN` | `FALSE` |\n| SV3 | D24 | `TRUE` | `TRUE` | `UNKNOWN` | `UNKNOWN` (loại) |\n| SV4 | D25 | `TRUE` | `TRUE` | `UNKNOWN` | `UNKNOWN` (loại) |",
       "multi_select": false
     },
     {
@@ -7309,7 +7309,7 @@
       "subject": "sql",
       "chapter": "Chương 7: SQL DML & Truy vấn cơ bản",
       "difficulty": "medium",
-      "prompt_md": "Cho bảng `SanPham(MaSP, MaDM)` gồm 3 dòng: `('SP1', 1)`, `('SP2', 3)`, `('SP3', NULL)`. Câu lệnh `SELECT MaSP FROM SanPham WHERE MaDM IN (1, 2, NULL);` trả về những sản phẩm nào?",
+      "prompt_md": "Cho bảng `SanPham(MaSP, MaDM)` gồm 3 dòng: `('SP1', 1)`, `('SP2', 3)`, `('SP3', NULL)`. Câu lệnh `SELECT MaSP FROM SanPham WHERE MaDM IN (1, 2, NULL);` trả về những sản phẩm nào?\n\n**Bảng `SanPham`:**\n\n| MaSP | MaDM |\n| --- | --- |\n| SP1 | 1 |\n| SP2 | 3 |\n| SP3 | `NULL` |",
       "code_snippet": "SELECT MaSP\nFROM SanPham\nWHERE MaDM IN (1, 2, NULL);",
       "options": [
         "Không trả về sản phẩm nào do danh sách IN chứa NULL",
@@ -7320,7 +7320,7 @@
       "correct_answers": [
         1
       ],
-      "explanation_md": "Khác với `NOT IN`, `MaDM IN (1, 2, NULL)` mở rộng thành `MaDM = 1 OR MaDM = 2 OR MaDM = NULL`:\n- `SP1 (1)`: `TRUE OR FALSE OR UNKNOWN = TRUE` -> **chọn!**\n- `SP2 (3)`: `FALSE OR FALSE OR UNKNOWN = UNKNOWN` -> loại.\n- `SP3 (NULL)`: `UNKNOWN OR UNKNOWN OR UNKNOWN = UNKNOWN` -> **loại!** (Bẫy rất hay mắc là tưởng `NULL IN (..., NULL)` trả về `TRUE`!).",
+      "explanation_md": "Khác với `NOT IN`, `MaDM IN (1, 2, NULL)` mở rộng thành `MaDM = 1 OR MaDM = 2 OR MaDM = NULL`:\n- `SP1 (1)`: `TRUE OR FALSE OR UNKNOWN = TRUE` -> **chọn!**\n- `SP2 (3)`: `FALSE OR FALSE OR UNKNOWN = UNKNOWN` -> loại.\n- `SP3 (NULL)`: `UNKNOWN OR UNKNOWN OR UNKNOWN = UNKNOWN` -> **loại!** (Bẫy rất hay mắc là tưởng `NULL IN (..., NULL)` trả về `TRUE`!).\n\n| MaSP | MaDM | `= 1` | `= 2` | `= NULL` | Tổng hợp `OR` |\n| --- | --- | --- | --- | --- | --- |\n| SP1 | 1 | `TRUE` | `FALSE` | `UNKNOWN` | **`TRUE` (Chọn)** |\n| SP2 | 3 | `FALSE` | `FALSE` | `UNKNOWN` | `UNKNOWN` (Loại) |\n| SP3 | `NULL` | `UNKNOWN` | `UNKNOWN` | `UNKNOWN` | `UNKNOWN` (Loại) |",
       "multi_select": false
     },
     {
@@ -7425,7 +7425,7 @@
       "subject": "sql",
       "chapter": "Chương 7: SQL DML & Truy vấn cơ bản",
       "difficulty": "medium",
-      "prompt_md": "Cho bảng `SinhVien(MaSV, Lop, GPA)` gồm 5 dòng:\n1) `('SV1', 'D22CN', 3.4)`\n2) `('SV2', 'D22AT', 3.6)`\n3) `('SV3', 'D21CN', 3.8)`\n4) `('SV4', 'D22CN', 2.8)`\n5) `('SV5', 'D22KT', 3.5)`\nCâu truy vấn sau trả về những `MaSV` nào?",
+      "prompt_md": "Cho bảng `SinhVien(MaSV, Lop, GPA)` gồm 5 dòng:\n1) `('SV1', 'D22CN', 3.4)`\n2) `('SV2', 'D22AT', 3.6)`\n3) `('SV3', 'D21CN', 3.8)`\n4) `('SV4', 'D22CN', 2.8)`\n5) `('SV5', 'D22KT', 3.5)`\nCâu truy vấn sau trả về những `MaSV` nào?\n\n**Bảng `SinhVien`:**\n\n| MaSV | Lop | GPA |\n| --- | --- | --- |\n| SV1 | D22CN | 3.4 |\n| SV2 | D22AT | 3.6 |\n| SV3 | D21CN | 3.8 |\n| SV4 | D22CN | 2.8 |\n| SV5 | D22KT | 3.5 |",
       "code_snippet": "SELECT MaSV\nFROM SinhVien\nWHERE Lop LIKE 'D22%' AND GPA BETWEEN 3.0 AND 3.6 AND Lop NOT IN ('D22KT');",
       "options": [
         "SV1, SV2 và SV3",
@@ -7691,7 +7691,7 @@
       "subject": "sql",
       "chapter": "Chương 7: SQL DML & Truy vấn cơ bản",
       "difficulty": "hard",
-      "prompt_md": "Cho bảng `HocVien(MaHV, DiemLT, DiemTH)` gồm 4 dòng:\n1) `('HV1', 8, NULL)`\n2) `('HV2', 6, 8)`\n3) `('HV3', NULL, 10)`\n4) `('HV4', 9, 7)`\nCâu truy vấn chuẩn SQL dưới đây trả về những dòng nào và theo đúng thứ tự nào?",
+      "prompt_md": "Cho bảng `HocVien(MaHV, DiemLT, DiemTH)` gồm 4 dòng:\n1) `('HV1', 8, NULL)`\n2) `('HV2', 6, 8)`\n3) `('HV3', NULL, 10)`\n4) `('HV4', 9, 7)`\nCâu truy vấn chuẩn SQL dưới đây trả về những dòng nào và theo đúng thứ tự nào?\n\n**Bảng `HocVien`:**\n\n| MaHV | DiemLT | DiemTH |\n| --- | --- | --- |\n| HV1 | 8 | `NULL` |\n| HV2 | 6 | 8 |\n| HV3 | `NULL` | 10 |\n| HV4 | 9 | 7 |",
       "code_snippet": "SELECT MaHV,\n       (COALESCE(DiemLT, 0) + COALESCE(DiemTH, 0)) / 2.0 AS DiemTB\nFROM HocVien\nWHERE COALESCE(DiemLT, 0) >= 6\nORDER BY DiemTB DESC, MaHV ASC;",
       "options": [
         "('HV4', 8.0), ('HV2', 7.0), ('HV1', 4.0)",
@@ -7702,7 +7702,7 @@
       "correct_answers": [
         0
       ],
-      "explanation_md": "Thực thi theo đúng thứ tự logic:\n1. `WHERE COALESCE(DiemLT, 0) >= 6`: `HV1 (8>=6)` đạt, `HV2 (6>=6)` đạt, `HV3 (0>=6)` **loại**, `HV4 (9>=6)` đạt.\n2. `SELECT` tính `DiemTB`: `HV1 -> (8+0)/2.0 = 4.0`; `HV2 -> (6+8)/2.0 = 7.0`; `HV4 -> (9+7)/2.0 = 8.0`.\n3. `ORDER BY DiemTB DESC, MaHV ASC`: thứ tự là `('HV4', 8.0)`, `('HV2', 7.0)`, `('HV1', 4.0)`.",
+      "explanation_md": "Thực thi theo đúng thứ tự logic:\n1. `WHERE COALESCE(DiemLT, 0) >= 6`: `HV1 (8>=6)` đạt, `HV2 (6>=6)` đạt, `HV3 (0>=6)` **loại**, `HV4 (9>=6)` đạt.\n2. `SELECT` tính `DiemTB`: `HV1 -> (8+0)/2.0 = 4.0`; `HV2 -> (6+8)/2.0 = 7.0`; `HV4 -> (9+7)/2.0 = 8.0`.\n3. `ORDER BY DiemTB DESC, MaHV ASC`: thứ tự là `('HV4', 8.0)`, `('HV2', 7.0)`, `('HV1', 4.0)`.\n\n**Kết quả cuối cùng sau `WHERE` và `ORDER BY DiemTB DESC, MaHV ASC`:**\n\n| MaHV | DiemTB |\n| --- | --- |\n| HV4 | 8.0 |\n| HV2 | 7.0 |\n| HV1 | 4.0 |",
       "multi_select": false
     },
     {
@@ -7805,7 +7805,7 @@
       "subject": "sql",
       "chapter": "Chương 8: JOIN, Aggregate & Subquery",
       "difficulty": "medium",
-      "prompt_md": "Cho bảng `A(id)` gồm 3 dòng `(1)`, `(2)`, `(NULL)` và bảng `B(id)` gồm 3 dòng `(2)`, `(NULL)`, `(NULL)`. Câu truy vấn sau trả về bao nhiêu dòng?",
+      "prompt_md": "Cho bảng `A(id)` gồm 3 dòng `(1)`, `(2)`, `(NULL)` và bảng `B(id)` gồm 3 dòng `(2)`, `(NULL)`, `(NULL)`. Câu truy vấn sau trả về bao nhiêu dòng?\n\n**Bảng `A`:**\n\n| id |\n| --- |\n| 1 |\n| 2 |\n| `NULL` |\n\n**Bảng `B`:**\n\n| id |\n| --- |\n| 2 |\n| `NULL` |\n| `NULL` |",
       "code_snippet": "SELECT A.id, B.id\nFROM A\nINNER JOIN B ON A.id = B.id;",
       "options": [
         "3 dòng",
@@ -7824,7 +7824,7 @@
       "subject": "sql",
       "chapter": "Chương 8: JOIN, Aggregate & Subquery",
       "difficulty": "medium",
-      "prompt_md": "Cho bảng `NhanVien(MaNV, HoTen, MaQL)` trong đó `MaQL` là mã nhân viên của người quản lý trực tiếp (Giám đốc có `MaQL IS NULL`). Muốn liệt kê TẤT CẢ nhân viên cùng tên quản lý trực tiếp của họ (kể cả Giám đốc chưa có quản lý), câu truy vấn nào sau đây là ĐÚNG?",
+      "prompt_md": "Cho bảng `NhanVien(MaNV, HoTen, MaQL)` trong đó `MaQL` là mã nhân viên của người quản lý trực tiếp (Giám đốc có `MaQL IS NULL`). Muốn liệt kê TẤT CẢ nhân viên cùng tên quản lý trực tiếp của họ (kể cả Giám đốc chưa có quản lý), câu truy vấn nào sau đây là ĐÚNG?\n\n**Ví dụ minh họa bảng `NhanVien`:**\n\n| MaNV | HoTen | MaQL |\n| --- | --- | --- |\n| NV1 | An *(Giám đốc)* | `NULL` |\n| NV2 | Bình | NV1 |\n| NV3 | Chi | NV2 |\n| NV4 | Dũng | NV2 |",
       "code_snippet": null,
       "options": [
         "SELECT nv.HoTen, ql.HoTen AS TenQL FROM NhanVien nv LEFT JOIN NhanVien ql ON nv.MaNV = ql.MaQL;",
@@ -7873,7 +7873,7 @@
       "correct_answers": [
         2
       ],
-      "explanation_md": "**Bẫy cực kỳ phổ biến trong SQL!** Trong `LEFT JOIN`, khoa không có sinh viên nào sẽ có `sv.GPA = NULL`. Khi đặt `sv.GPA >= 3.6` ở mệnh đề `WHERE`, biểu thức `NULL >= 3.6` cho kết quả `UNKNOWN` và dòng đó bị xóa sạch -> biến `LEFT JOIN` thành `INNER JOIN`! Cách sửa đúng là chuyển điều kiện bảng phải lên mệnh đề `ON`: `LEFT JOIN SinhVien sv ON k.MaKhoa = sv.MaKhoa AND sv.GPA >= 3.6`.",
+      "explanation_md": "**Bẫy cực kỳ phổ biến trong SQL!** Trong `LEFT JOIN`, khoa không có sinh viên nào sẽ có `sv.GPA = NULL`. Khi đặt `sv.GPA >= 3.6` ở mệnh đề `WHERE`, biểu thức `NULL >= 3.6` cho kết quả `UNKNOWN` và dòng đó bị xóa sạch -> biến `LEFT JOIN` thành `INNER JOIN`! Cách sửa đúng là chuyển điều kiện bảng phải lên mệnh đề `ON`: `LEFT JOIN SinhVien sv ON k.MaKhoa = sv.MaKhoa AND sv.GPA >= 3.6`.\n\n**Minh họa bảng trung gian sau `LEFT JOIN` trước khi chạy `WHERE sv.GPA >= 3.6`:**\n\n| k.TenKhoa | sv.MaSV | sv.GPA | Qua `WHERE sv.GPA >= 3.6`? |\n| --- | --- | --- | --- |\n| CNTT | SV1 | 3.8 | Giữ (`TRUE`) |\n| CNTT | SV2 | 3.1 | Loại (`FALSE`) |\n| DTVT | `NULL` | `NULL` | **Bị loại (`UNKNOWN`) → mất khoa DTVT!** |",
       "multi_select": false
     },
     {
@@ -7881,7 +7881,7 @@
       "subject": "sql",
       "chapter": "Chương 8: JOIN, Aggregate & Subquery",
       "difficulty": "hard",
-      "prompt_md": "Cho bảng `KH(MaKH)` có 3 dòng `(1), (2), (3)` và `DH(MaDH, MaKH, TrangThai)` có 2 dòng `(10, 1, 'DONE')`, `(11, 2, 'CANCEL')`. So sánh số dòng trả về của hai truy vấn `Q1` và `Q2` dưới đây:",
+      "prompt_md": "Cho bảng `KH(MaKH)` có 3 dòng `(1), (2), (3)` và `DH(MaDH, MaKH, TrangThai)` có 2 dòng `(10, 1, 'DONE')`, `(11, 2, 'CANCEL')`. So sánh số dòng trả về của hai truy vấn `Q1` và `Q2` dưới đây:\n\n**Bảng `KH`:**\n\n| MaKH |\n| --- |\n| 1 |\n| 2 |\n| 3 |\n\n**Bảng `DH`:**\n\n| MaDH | MaKH | TrangThai |\n| --- | --- | --- |\n| 10 | 1 | DONE |\n| 11 | 2 | CANCEL |",
       "code_snippet": "-- Q1:\nSELECT KH.MaKH, DH.MaDH\nFROM KH LEFT JOIN DH ON KH.MaKH = DH.MaKH AND DH.TrangThai = 'DONE';\n\n-- Q2:\nSELECT KH.MaKH, DH.MaDH\nFROM KH LEFT JOIN DH ON KH.MaKH = DH.MaKH\nWHERE DH.TrangThai = 'DONE';",
       "options": [
         "Q1 trả về 3 dòng; Q2 trả về 1 dòng.",
@@ -7892,7 +7892,7 @@
       "correct_answers": [
         0
       ],
-      "explanation_md": "- Trong **Q1**, điều kiện `DH.TrangThai = 'DONE'` nằm trong `ON`, nên `LEFT JOIN` vẫn bảo toàn toàn bộ 3 khách hàng: `(1, 10)`, `(2, NULL)`, `(3, NULL)` -> **3 dòng**.\n- Trong **Q2**, `LEFT JOIN` tạo ra `(1, 10, 'DONE')`, `(2, 11, 'CANCEL')`, `(3, NULL, NULL)`, sau đó `WHERE DH.TrangThai = 'DONE'` loại cả KH 2 (`FALSE`) và KH 3 (`UNKNOWN`) -> chỉ còn **1 dòng** `(1, 10)`.",
+      "explanation_md": "- Trong **Q1**, điều kiện `DH.TrangThai = 'DONE'` nằm trong `ON`, nên `LEFT JOIN` vẫn bảo toàn toàn bộ 3 khách hàng: `(1, 10)`, `(2, NULL)`, `(3, NULL)` -> **3 dòng**.\n- Trong **Q2**, `LEFT JOIN` tạo ra `(1, 10, 'DONE')`, `(2, 11, 'CANCEL')`, `(3, NULL, NULL)`, sau đó `WHERE DH.TrangThai = 'DONE'` loại cả KH 2 (`FALSE`) và KH 3 (`UNKNOWN`) -> chỉ còn **1 dòng** `(1, 10)`.\n\n**Kết quả `Q1` (lọc trong `ON` → 3 dòng):**\n\n| MaKH | MaDH |\n| --- | --- |\n| 1 | 10 |\n| 2 | `NULL` |\n| 3 | `NULL` |\n\n**Kết quả `Q2` (lọc trong `WHERE` → 1 dòng):**\n\n| MaKH | MaDH |\n| --- | --- |\n| 1 | 10 |",
       "multi_select": false
     },
     {
@@ -7930,7 +7930,7 @@
       "correct_answers": [
         1
       ],
-      "explanation_md": "Đây là lỗi **JOIN fan-out** cực kỳ nguy hiểm khi nối 1 bảng cha với đồng thời 2 bảng con quan hệ 1-N độc lập nhau! Với `'KH01'`, 2 dòng `DonHang` ghép với 3 dòng `PhieuHoTro` tạo ra `2 * 3 = 6` dòng (mỗi đơn hàng bị lặp 3 lần), khiến `SUM(dh.Tien)` bị phóng đại gấp 3 lần thành `300 * 3 = 900`! Cách làm đúng là gom nhóm (aggregate) từng bảng con trong CTE/Derived Table trước khi JOIN.",
+      "explanation_md": "Đây là lỗi **JOIN fan-out** cực kỳ nguy hiểm khi nối 1 bảng cha với đồng thời 2 bảng con quan hệ 1-N độc lập nhau! Với `'KH01'`, 2 dòng `DonHang` ghép với 3 dòng `PhieuHoTro` tạo ra `2 * 3 = 6` dòng (mỗi đơn hàng bị lặp 3 lần), khiến `SUM(dh.Tien)` bị phóng đại gấp 3 lần thành `300 * 3 = 900`! Cách làm đúng là gom nhóm (aggregate) từng bảng con trong CTE/Derived Table trước khi JOIN.\n\n**Bảng trung gian 6 dòng sinh ra do JOIN fan-out cho `KH01` (với 2 đơn hàng `100`, `200` và 3 phiếu hỗ trợ `HT1..HT3`):**\n\n| MaKH | MaDH | dh.Tien | MaHT |\n| --- | --- | --- | --- |\n| KH01 | DH1 | 100 | HT1 |\n| KH01 | DH1 | 100 | HT2 |\n| KH01 | DH1 | 100 | HT3 |\n| KH01 | DH2 | 200 | HT1 |\n| KH01 | DH2 | 200 | HT2 |\n| KH01 | DH2 | 200 | HT3 |\n\n→ `SUM(dh.Tien) = 100×3 + 200×3 = 900` (gấp 3 lần tổng thực `300`).",
       "multi_select": false
     },
     {
@@ -7938,7 +7938,7 @@
       "subject": "sql",
       "chapter": "Chương 8: JOIN, Aggregate & Subquery",
       "difficulty": "medium",
-      "prompt_md": "Cho bảng `A(k)` gồm 3 dòng `(1), (1), (2)` và bảng `B(k)` gồm 4 dòng `(1), (1), (1), (3)`. Câu truy vấn `SELECT * FROM A INNER JOIN B ON A.k = B.k;` trả về bao nhiêu dòng?",
+      "prompt_md": "Cho bảng `A(k)` gồm 3 dòng `(1), (1), (2)` và bảng `B(k)` gồm 4 dòng `(1), (1), (1), (3)`. Câu truy vấn `SELECT * FROM A INNER JOIN B ON A.k = B.k;` trả về bao nhiêu dòng?\n\n**Bảng `A`:**\n\n| k |\n| --- |\n| 1 |\n| 1 |\n| 2 |\n\n**Bảng `B`:**\n\n| k |\n| --- |\n| 1 |\n| 1 |\n| 1 |\n| 3 |",
       "code_snippet": "SELECT A.k, B.k\nFROM A\nINNER JOIN B ON A.k = B.k;",
       "options": [
         "5 dòng",
@@ -8016,7 +8016,7 @@
       "subject": "sql",
       "chapter": "Chương 8: JOIN, Aggregate & Subquery",
       "difficulty": "easy",
-      "prompt_md": "Cho bảng `Diem(x)` gồm 5 dòng với các giá trị: `8`, `8`, `6`, `NULL`, `NULL`. Kết quả của `COUNT(*)`, `COUNT(x)` và `COUNT(DISTINCT x)` lần lượt là bao nhiêu?",
+      "prompt_md": "Cho bảng `Diem(x)` gồm 5 dòng với các giá trị: `8`, `8`, `6`, `NULL`, `NULL`. Kết quả của `COUNT(*)`, `COUNT(x)` và `COUNT(DISTINCT x)` lần lượt là bao nhiêu?\n\n**Bảng `Diem`:**\n\n| x |\n| --- |\n| 8 |\n| 8 |\n| 6 |\n| `NULL` |\n| `NULL` |",
       "code_snippet": "SELECT COUNT(*) AS C1,\n       COUNT(x) AS C2,\n       COUNT(DISTINCT x) AS C3\nFROM Diem;",
       "options": [
         "C1 = 3, C2 = 3, C3 = 2",
@@ -8035,7 +8035,7 @@
       "subject": "sql",
       "chapter": "Chương 8: JOIN, Aggregate & Subquery",
       "difficulty": "easy",
-      "prompt_md": "Cho bảng `BangDiem(Diem)` gồm 4 dòng: `10`, `20`, `NULL`, `NULL`. Kết quả của `AVG(Diem)` và `SUM(Diem) / COUNT(*)` (dạng số thực) lần lượt là bao nhiêu?",
+      "prompt_md": "Cho bảng `BangDiem(Diem)` gồm 4 dòng: `10`, `20`, `NULL`, `NULL`. Kết quả của `AVG(Diem)` và `SUM(Diem) / COUNT(*)` (dạng số thực) lần lượt là bao nhiêu?\n\n**Bảng `BangDiem`:**\n\n| Diem |\n| --- |\n| 10 |\n| 20 |\n| `NULL` |\n| `NULL` |",
       "code_snippet": "SELECT AVG(CAST(Diem AS FLOAT)) AS A1,\n       SUM(CAST(Diem AS FLOAT)) / COUNT(*) AS A2\nFROM BangDiem;",
       "options": [
         "A1 = 15.0, A2 = 15.0",
@@ -8130,7 +8130,7 @@
       "subject": "sql",
       "chapter": "Chương 8: JOIN, Aggregate & Subquery",
       "difficulty": "medium",
-      "prompt_md": "Bảng `NhanVien(MaNV, MaPB)` có 6 dòng với các giá trị `MaPB` lần lượt là: `'PB1'`, `'PB1'`, `'PB2'`, `NULL`, `NULL`, `NULL`. Câu truy vấn sau trả về bao nhiêu dòng?",
+      "prompt_md": "Bảng `NhanVien(MaNV, MaPB)` có 6 dòng với các giá trị `MaPB` lần lượt là: `'PB1'`, `'PB1'`, `'PB2'`, `NULL`, `NULL`, `NULL`. Câu truy vấn sau trả về bao nhiêu dòng?\n\n**Bảng `NhanVien`:**\n\n| MaNV | MaPB |\n| --- | --- |\n| NV1 | PB1 |\n| NV2 | PB1 |\n| NV3 | PB2 |\n| NV4 | `NULL` |\n| NV5 | `NULL` |\n| NV6 | `NULL` |",
       "code_snippet": "SELECT MaPB, COUNT(*) AS SoNV\nFROM NhanVien\nGROUP BY MaPB;",
       "options": [
         "5 dòng (mỗi dòng NULL tạo thành một nhóm riêng vì NULL <> NULL)",
@@ -8141,7 +8141,7 @@
       "correct_answers": [
         2
       ],
-      "explanation_md": "Trong `GROUP BY`, tất cả các giá trị `NULL` ở cột gom nhóm được xem là thuộc **cùng một nhóm duy nhất** (khác với phép so sánh `=` trong `WHERE`). Do đó kết quả gồm 3 dòng: `('PB1', 2)`, `('PB2', 1)` và `(NULL, 3)`.",
+      "explanation_md": "Trong `GROUP BY`, tất cả các giá trị `NULL` ở cột gom nhóm được xem là thuộc **cùng một nhóm duy nhất** (khác với phép so sánh `=` trong `WHERE`). Do đó kết quả gồm 3 dòng: `('PB1', 2)`, `('PB2', 1)` và `(NULL, 3)`.\n\n**Kết quả `GROUP BY MaPB` (3 nhóm):**\n\n| MaPB | SoNV |\n| --- | --- |\n| PB1 | 2 |\n| PB2 | 1 |\n| `NULL` | 3 |",
       "multi_select": false
     },
     {
@@ -8217,7 +8217,7 @@
       "correct_answers": [
         2
       ],
-      "explanation_md": "**Bẫy kinh điển khi kết hợp `LEFT JOIN` và `COUNT(*)`!** Với `'KH02'`, `LEFT JOIN` vẫn sinh ra **1 dòng** `('KH02', NULL)`. Vì `COUNT(*)` đếm số dòng (kể cả dòng chứa `NULL`), nên `'KH02'` bị đếm nhầm thành **`1`** thay vì `0`! Để đếm đúng số đơn hàng phải viết `COUNT(dh.MaDH)` (bỏ qua `NULL` nên trả về `0`).",
+      "explanation_md": "**Bẫy kinh điển khi kết hợp `LEFT JOIN` và `COUNT(*)`!** Với `'KH02'`, `LEFT JOIN` vẫn sinh ra **1 dòng** `('KH02', NULL)`. Vì `COUNT(*)` đếm số dòng (kể cả dòng chứa `NULL`), nên `'KH02'` bị đếm nhầm thành **`1`** thay vì `0`! Để đếm đúng số đơn hàng phải viết `COUNT(dh.MaDH)` (bỏ qua `NULL` nên trả về `0`).\n\n**Bảng trung gian sau `LEFT JOIN` trước khi `GROUP BY kh.MaKH`:**\n\n| kh.MaKH | dh.MaDH |\n| --- | --- |\n| KH01 | DH1 |\n| KH01 | DH2 |\n| KH02 | `NULL` |\n\n| kh.MaKH | `COUNT(*)` *(sai)* | `COUNT(dh.MaDH)` *(đúng)* |\n| --- | --- | --- |\n| KH01 | 2 | 2 |\n| KH02 | **1** | **0** |",
       "multi_select": false
     },
     {
@@ -8263,7 +8263,7 @@
       "subject": "sql",
       "chapter": "Chương 8: JOIN, Aggregate & Subquery",
       "difficulty": "medium",
-      "prompt_md": "Cho bảng `DangKy(MaSV, MaMH, Diem)` gồm 6 dòng:\n- `('SV1', 'M1', 8)`, `('SV1', 'M2', 6)`, `('SV1', 'M3', 7)`\n- `('SV2', 'M1', 9)`, `('SV2', 'M2', 3)`\n- `('SV3', 'M1', 8)`, `('SV3', 'M2', 8)`\nCâu truy vấn sau trả về những `MaSV` nào?",
+      "prompt_md": "Cho bảng `DangKy(MaSV, MaMH, Diem)` gồm 6 dòng:\n- `('SV1', 'M1', 8)`, `('SV1', 'M2', 6)`, `('SV1', 'M3', 7)`\n- `('SV2', 'M1', 9)`, `('SV2', 'M2', 3)`\n- `('SV3', 'M1', 8)`, `('SV3', 'M2', 8)`\nCâu truy vấn sau trả về những `MaSV` nào?\n\n**Bảng `DangKy`:**\n\n| MaSV | MaMH | Diem |\n| --- | --- | --- |\n| SV1 | M1 | 8 |\n| SV1 | M2 | 6 |\n| SV1 | M3 | 7 |\n| SV2 | M1 | 9 |\n| SV2 | M2 | 3 |\n| SV3 | M1 | 8 |\n| SV3 | M2 | 8 |",
       "code_snippet": "SELECT MaSV\nFROM DangKy\nWHERE Diem >= 5\nGROUP BY MaSV\nHAVING COUNT(*) >= 2 AND AVG(Diem) >= 7.5;",
       "options": [
         "SV1 và SV3",
@@ -8377,7 +8377,7 @@
       "subject": "sql",
       "chapter": "Chương 8: JOIN, Aggregate & Subquery",
       "difficulty": "hard",
-      "prompt_md": "Cho bảng `PhongBan(MaPB)` gồm `('PB1')`, `('PB2')` và bảng `NhanVien(MaNV, MaPB)` gồm `('NV1', 'PB1')`, `('NV2', NULL)`. Muốn tìm phòng ban chưa có nhân viên nào (`'PB2'`), so sánh kết quả của `Q1` (`NOT IN`) và `Q2` (`NOT EXISTS`):",
+      "prompt_md": "Cho bảng `PhongBan(MaPB)` gồm `('PB1')`, `('PB2')` và bảng `NhanVien(MaNV, MaPB)` gồm `('NV1', 'PB1')`, `('NV2', NULL)`. Muốn tìm phòng ban chưa có nhân viên nào (`'PB2'`), so sánh kết quả của `Q1` (`NOT IN`) và `Q2` (`NOT EXISTS`):\n\n**Bảng `PhongBan`:**\n\n| MaPB |\n| --- |\n| PB1 |\n| PB2 |\n\n**Bảng `NhanVien`:**\n\n| MaNV | MaPB |\n| --- | --- |\n| NV1 | PB1 |\n| NV2 | `NULL` |",
       "code_snippet": "-- Q1:\nSELECT MaPB FROM PhongBan\nWHERE MaPB NOT IN (SELECT MaPB FROM NhanVien);\n\n-- Q2:\nSELECT pb.MaPB FROM PhongBan pb\nWHERE NOT EXISTS (SELECT 1 FROM NhanVien nv WHERE nv.MaPB = pb.MaPB);",
       "options": [
         "Cả Q1 và Q2 đều trả về 0 dòng vì NhanVien chứa giá trị NULL.",
@@ -8388,7 +8388,7 @@
       "correct_answers": [
         1
       ],
-      "explanation_md": "**Bẫy kinh điển giữa `NOT IN` và `NOT EXISTS`!** Subquery của `Q1` trả về `{'PB1', NULL}`. Với `'PB2'`, `'PB2' NOT IN ('PB1', NULL)` tương đương `'PB2' <> 'PB1' AND 'PB2' <> NULL` = `UNKNOWN` -> `Q1` trả về **0 dòng**! Trong `Q2`, `nv.MaPB = 'PB2'` không khớp cả `'PB1'` lẫn `NULL`, nên subquery trả 0 dòng -> `NOT EXISTS` là `TRUE` -> `Q2` trả đúng **`'PB2'`**. (Nếu dùng `NOT IN`, bắt buộc thêm `WHERE MaPB IS NOT NULL` vào subquery).",
+      "explanation_md": "**Bẫy kinh điển giữa `NOT IN` và `NOT EXISTS`!** Subquery của `Q1` trả về `{'PB1', NULL}`. Với `'PB2'`, `'PB2' NOT IN ('PB1', NULL)` tương đương `'PB2' <> 'PB1' AND 'PB2' <> NULL` = `UNKNOWN` -> `Q1` trả về **0 dòng**! Trong `Q2`, `nv.MaPB = 'PB2'` không khớp cả `'PB1'` lẫn `NULL`, nên subquery trả 0 dòng -> `NOT EXISTS` là `TRUE` -> `Q2` trả đúng **`'PB2'`**. (Nếu dùng `NOT IN`, bắt buộc thêm `WHERE MaPB IS NOT NULL` vào subquery).\n\n**So sánh đánh giá cho từng phòng ban:**\n\n| pb.MaPB | `Q1`: `NOT IN ('PB1', NULL)` | `Q2`: `NOT EXISTS (nv.MaPB = pb.MaPB)` |\n| --- | --- | --- |\n| PB1 | `FALSE` (Loại) | `FALSE` (có `NV1`) |\n| PB2 | `TRUE AND UNKNOWN` = `UNKNOWN` **(Loại nhầm!)** | **`TRUE` (Chọn đúng `PB2`)** |",
       "multi_select": false
     },
     {
@@ -8491,7 +8491,7 @@
       "subject": "sql",
       "chapter": "Chương 8: JOIN, Aggregate & Subquery",
       "difficulty": "medium",
-      "prompt_md": "Cho bảng `SinhVien(MaSV, MaKhoa, GPA)` gồm 4 dòng:\n- `('SV1', 'CNTT', 3.6)`\n- `('SV2', 'CNTT', 2.8)`\n- `('SV3', 'ATTT', 3.0)`\n- `('SV4', 'ATTT', 3.0)`\nTruy vấn con tương quan dưới đây trả về những `MaSV` nào?",
+      "prompt_md": "Cho bảng `SinhVien(MaSV, MaKhoa, GPA)` gồm 4 dòng:\n- `('SV1', 'CNTT', 3.6)`\n- `('SV2', 'CNTT', 2.8)`\n- `('SV3', 'ATTT', 3.0)`\n- `('SV4', 'ATTT', 3.0)`\nTruy vấn con tương quan dưới đây trả về những `MaSV` nào?\n\n**Bảng `SinhVien`:**\n\n| MaSV | MaKhoa | GPA |\n| --- | --- | --- |\n| SV1 | CNTT | 3.6 |\n| SV2 | CNTT | 2.8 |\n| SV3 | ATTT | 3.0 |\n| SV4 | ATTT | 3.0 |",
       "code_snippet": "SELECT sv1.MaSV\nFROM SinhVien sv1\nWHERE sv1.GPA > (\n    SELECT AVG(sv2.GPA)\n    FROM SinhVien sv2\n    WHERE sv2.MaKhoa = sv1.MaKhoa\n);",
       "options": [
         "Chỉ SV1",
@@ -8502,7 +8502,7 @@
       "correct_answers": [
         0
       ],
-      "explanation_md": "Tính GPA trung bình riêng theo từng khoa:\n- Khoa `'CNTT'`: `AVG = (3.6 + 2.8) / 2 = 3.2`. `SV1 (3.6 > 3.2)` -> **chọn**; `SV2 (2.8 > 3.2)` -> loại.\n- Khoa `'ATTT'`: `AVG = (3.0 + 3.0) / 2 = 3.0`. Cả `SV3` và `SV4` đều có `3.0 > 3.0` là `FALSE` -> loại.\nKết quả chỉ trả về **`SV1`**.",
+      "explanation_md": "Tính GPA trung bình riêng theo từng khoa:\n- Khoa `'CNTT'`: `AVG = (3.6 + 2.8) / 2 = 3.2`. `SV1 (3.6 > 3.2)` -> **chọn**; `SV2 (2.8 > 3.2)` -> loại.\n- Khoa `'ATTT'`: `AVG = (3.0 + 3.0) / 2 = 3.0`. Cả `SV3` và `SV4` đều có `3.0 > 3.0` là `FALSE` -> loại.\nKết quả chỉ trả về **`SV1`**.\n\n| MaSV | MaKhoa | GPA | `AVG(GPA)` cùng khoa | `GPA > AVG`? |\n| --- | --- | --- | --- | --- |\n| SV1 | CNTT | 3.6 | 3.2 | **Chọn** |\n| SV2 | CNTT | 2.8 | 3.2 | Loại |\n| SV3 | ATTT | 3.0 | 3.0 | Loại |\n| SV4 | ATTT | 3.0 | 3.0 | Loại |",
       "multi_select": false
     },
     {
@@ -8846,7 +8846,7 @@
       "correct_answers": [
         2
       ],
-      "explanation_md": "Cách nhớ chuẩn cho 3 hàm xếp hạng khi gặp đồng hạng `(3.9, 3.7, 3.7, 3.5)`:\n- `ROW_NUMBER()`: đánh số thứ tự liên tiếp không bao giờ trùng -> `1, 2, 3, 4`.\n- `RANK()`: đồng hạng cùng số và **nhảy cóc** vị trí tiếp theo (kiểu huy chương Olympic) -> `1, 2, 2, 4` (nhảy qua 3).\n- `DENSE_RANK()`: đồng hạng cùng số và **không nhảy cóc** -> `1, 2, 2, 3`.",
+      "explanation_md": "Cách nhớ chuẩn cho 3 hàm xếp hạng khi gặp đồng hạng `(3.9, 3.7, 3.7, 3.5)`:\n- `ROW_NUMBER()`: đánh số thứ tự liên tiếp không bao giờ trùng -> `1, 2, 3, 4`.\n- `RANK()`: đồng hạng cùng số và **nhảy cóc** vị trí tiếp theo (kiểu huy chương Olympic) -> `1, 2, 2, 4` (nhảy qua 3).\n- `DENSE_RANK()`: đồng hạng cùng số và **không nhảy cóc** -> `1, 2, 2, 3`.\n\n**Bảng so sánh trực quan 3 hàm xếp hạng cửa sổ:**\n\n| GPA | `ROW_NUMBER()` | `RANK()` | `DENSE_RANK()` |\n| --- | --- | --- | --- |\n| 3.9 | 1 | 1 | 1 |\n| 3.7 | 2 | 2 | 2 |\n| 3.7 | 3 | 2 | 2 |\n| 3.5 | 4 | **4** *(nhảy cóc 3)* | **3** *(liên tiếp)* |",
       "multi_select": false
     },
     {

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { Play, RotateCcw, Send, Terminal } from 'lucide-react';
+import { ArrowUpRight, FileCode2, Play, Send, Terminal, Trash2 } from 'lucide-react';
 import { parseDatasetSchema } from '../api/client';
 import { CodeEditor } from './CodeEditor';
 import type {
@@ -36,25 +36,13 @@ export function parseSupportedDialects(problem: ProblemDetail): SqlDialect[] {
   return ['tsql', 'mysql'];
 }
 
-export function getStarterTemplate(problem: ProblemDetail, language: JudgeLanguage): string {
-  if (language === 'python') {
-    if (problem.input_mode === 'file') {
-      const fname = problem.input_filename || 'DATA.in';
-      return `with open("${fname}", "r", encoding="utf-8") as f:\n    data = f.read().splitlines()\n\n# Viết lời giải của bạn tại đây\n`;
-    }
-    return `import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    # Viết lời giải của bạn tại đây\n\nif __name__ == "__main__":\n    solve()\n`;
-  }
-  if (language === 'java') {
-    if (problem.input_mode === 'file') {
-      const fname = problem.input_filename || 'DATA.in';
-      return `import java.io.*;\nimport java.util.*;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        Scanner sc = new Scanner(new File("${fname}"));\n        // Viết lời giải của bạn tại đây\n    }\n}\n`;
-    }
-    return `import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        // Viết lời giải của bạn tại đây\n    }\n}\n`;
-  }
-  if (language === 'tsql') {
-    return `-- Viết câu lệnh T-SQL (SQL Server) tại đây\nSELECT *\nFROM ;\n`;
-  }
-  return `-- Viết câu lệnh MySQL (MariaDB) tại đây\nSELECT *\nFROM ;\n`;
+// Clean empty editor by default — no forced boilerplate or setup templates
+export function getStarterTemplate(_problem: ProblemDetail, _language: JudgeLanguage): string {
+  return '';
+}
+
+export function getOptionalStarterCode(problem: ProblemDetail): string | null {
+  return problem.starter_code?.trim() ? problem.starter_code : null;
 }
 
 export function SqlExpectedOrPre({ raw, isSql }: { raw: string; isSql: boolean }) {
@@ -89,6 +77,7 @@ export function JudgeResultPanel({
   activeCaseIdx,
   setActiveCaseIdx,
   isSql,
+  onLoadToCustomInput,
 }: {
   verdict: string;
   runtimeMs: number;
@@ -99,6 +88,7 @@ export function JudgeResultPanel({
   activeCaseIdx: number;
   setActiveCaseIdx: React.Dispatch<React.SetStateAction<number>>;
   isSql: boolean;
+  onLoadToCustomInput?: (input: string) => void;
 }) {
   const safeIdx = Math.min(activeCaseIdx, Math.max(0, (results?.length ?? 1) - 1));
   const active = results?.[safeIdx];
@@ -202,8 +192,20 @@ export function JudgeResultPanel({
                 <>
                   {active.input !== undefined && active.input !== '' && (
                     <div>
-                      <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
-                        Input
+                      <div className="flex items-center justify-between gap-2 mb-1">
+                        <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                          Input
+                        </div>
+                        {onLoadToCustomInput && (
+                          <button
+                            type="button"
+                            onClick={() => onLoadToCustomInput(active.input ?? '')}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium border border-slate-200 dark:border-[#30363D] bg-surface-light dark:bg-surface-dark text-accent dark:text-blue-400 hover:bg-accent/10 dark:hover:bg-blue-500/15 transition-colors"
+                          >
+                            <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
+                            Đưa vào Custom Input
+                          </button>
+                        )}
                       </div>
                       <pre className="p-2 rounded border border-slate-200/80 dark:border-[#30363D] bg-canvas-light dark:bg-canvas-dark font-mono text-xs max-h-28 overflow-auto whitespace-pre-wrap">
                         {active.input}
@@ -291,6 +293,12 @@ export function CodeRunnerPanel({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  const handleLoadToCustomInput = (inputVal: string) => {
+    onCustomInputChange(inputVal);
+    onConsoleTabChange('custom');
+    onConsoleOpenChange(true);
+  };
+
   return (
     <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden bg-canvas-light dark:bg-canvas-dark">
       {/* Editor Header Bar */}
@@ -328,14 +336,27 @@ export function CodeRunnerPanel({
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
+          {getOptionalStarterCode(problem) && !sourceCode.trim() && (
+            <button
+              type="button"
+              onClick={() => onSourceCodeChange(getOptionalStarterCode(problem) ?? '')}
+              className="btn-ghost text-xs py-1 px-2 text-accent dark:text-blue-400"
+              title="Tùy chọn: chèn khung gợi ý cho người mới"
+            >
+              <FileCode2 className="w-3.5 h-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">Khung gợi ý</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={onResetTemplate}
-            className="btn-ghost text-xs py-1 px-2"
-            title="Khôi phục code mẫu ban đầu"
+            disabled={!sourceCode}
+            className="btn-ghost text-xs py-1 px-2 disabled:opacity-40"
+            title="Xóa sạch nội dung trình soạn thảo"
           >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Mẫu gốc</span>
+            <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">Xóa code</span>
           </button>
 
           {showRunSubmitButtons && (
@@ -484,6 +505,7 @@ export function CodeRunnerPanel({
                     activeCaseIdx={activeCaseIdx}
                     setActiveCaseIdx={setActiveCaseIdx}
                     isSql={problem.subject === 'sql'}
+                    onLoadToCustomInput={problem.subject !== 'sql' ? handleLoadToCustomInput : undefined}
                   />
                 )}
               </>
@@ -512,6 +534,7 @@ export function CodeRunnerPanel({
                     activeCaseIdx={activeCaseIdx}
                     setActiveCaseIdx={setActiveCaseIdx}
                     isSql={problem.subject === 'sql'}
+                    onLoadToCustomInput={problem.subject !== 'sql' ? handleLoadToCustomInput : undefined}
                   />
                 )}
               </>

@@ -112,6 +112,8 @@ pub fn build_router(state: AppState) -> Router {
             "/quiz/mistakes/:question_id/master",
             post(quiz::master_quiz_mistake),
         )
+        .route("/quiz/bookmarks/:question_id", post(quiz::toggle_quiz_bookmark))
+        .route("/quiz/progress/reset", post(quiz::reset_quiz_progress))
         // Import / Export (allow large JSON seed bundles up to 64MB)
         .route("/import", post(data::post_import))
         .route("/export", get(data::get_export))

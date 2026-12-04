@@ -1,0 +1,827 @@
+{
+  "version": "1.0",
+  "problems": [
+    {
+      "code": "SQLW001",
+      "subject": "sql",
+      "title": "Khởi động 01: Câu lệnh SELECT 2 cột đầu tiên từ bảng KHOA",
+      "topic": "00. Khởi động & Cú pháp SQL",
+      "subtopic": "SELECT cơ bản",
+      "difficulty": "warmup",
+      "statement_md": "### Mục tiêu làm quen\nViết câu lệnh `SELECT` đầu tiên để lấy dữ liệu từ một bảng trong bộ dữ liệu **`university_ptit`**.\n\n### Yêu cầu\nTừ bảng **`KHOA`** (gồm các cột `MaKhoa`, `TenKhoa`, `NamThanhLap`), hãy liệt kê **2 cột** `MaKhoa` và `TenKhoa` của tất cả các khoa, sắp xếp theo `MaKhoa` tăng dần.\n\n#### Cột kết quả yêu cầu\n`MaKhoa`, `TenKhoa`",
+      "starter_code": "-- Điền 2 tên cột và tên bảng cần lấy dữ liệu\nSELECT MaKhoa, \nFROM \nORDER BY MaKhoa ASC;\n",
+      "time_limit_ms": 5000,
+      "memory_limit_mb": 256,
+      "input_mode": "sql",
+      "input_filename": null,
+      "sql_type": "SELECT",
+      "sql_dataset_slug": "university_ptit",
+      "sql_verify_sql": null,
+      "supported_dialects": [
+        "tsql",
+        "mysql"
+      ],
+      "reference_solution": "SELECT MaKhoa, TenKhoa\nFROM KHOA\nORDER BY MaKhoa ASC;",
+      "reference_lang": "tsql",
+      "source": "warmup",
+      "test_cases": [
+        {
+          "idx": 1,
+          "input_data": "",
+          "expected_output": {
+            "columns": [
+              "MaKhoa",
+              "TenKhoa"
+            ],
+            "rows": [
+              [
+                "ATTT",
+                "An toan Thong tin"
+              ],
+              [
+                "CNTT",
+                "Cong nghe Thong tin"
+              ],
+              [
+                "DTVT",
+                "Dien tu Vien thong"
+              ],
+              [
+                "KT",
+                "Kinh te So"
+              ],
+              [
+                "TTDPT",
+                "Cong nghe Da phuong tien"
+              ]
+            ]
+          },
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        }
+      ],
+      "hints": [
+        {
+          "title": "Cú pháp SELECT cơ bản",
+          "content": "Để lấy các cột cụ thể từ một bảng, ta viết `SELECT cot1, cot2 FROM TenBang ORDER BY cot1 ASC;`. Các tên cột phân tách bằng dấu phẩy `,`."
+        },
+        {
+          "title": "Tên bảng & cột cần điền",
+          "content": "Điền `TenKhoa` sau dấu phẩy ở mệnh đề `SELECT`, và điền tên bảng `KHOA` sau từ khóa `FROM`."
+        }
+      ]
+    },
+    {
+      "code": "SQLW002",
+      "subject": "sql",
+      "title": "Khởi động 02: Bí danh cột (AS) và Lọc điều kiện bằng (WHERE =)",
+      "topic": "00. Khởi động & Cú pháp SQL",
+      "subtopic": "Bí danh AS & WHERE =",
+      "difficulty": "warmup",
+      "statement_md": "### Mục tiêu làm quen\nBiết cách đổi tên cột hiển thị bằng `AS` và lọc đúng các dòng cần thiết bằng mệnh đề `WHERE` trong bộ dữ liệu **`university_ptit`**.\n\n### Yêu cầu\nTừ bảng **`SINHVIEN`** (gồm `MaSV`, `HoTen`, `NgaySinh`, `GioiTinh`, `QueQuan`, `MaLop`, `DiemRL`), hãy liệt kê các sinh viên thuộc lớp `MaLop = 'D22CQCN01'`.\n- Hiển thị cột `MaSV` với bí danh **`ma_sv`** và cột `HoTen` với bí danh **`ho_ten`**.\n- Sắp xếp tăng dần theo `MaSV`.\n\n#### Cột kết quả yêu cầu\n`ma_sv`, `ho_ten`",
+      "starter_code": "-- Đặt bí danh với AS và lọc theo mã lớp 'D22CQCN01'\nSELECT MaSV AS ma_sv, HoTen AS \nFROM SINHVIEN\nWHERE MaLop = ''\nORDER BY MaSV ASC;\n",
+      "time_limit_ms": 5000,
+      "memory_limit_mb": 256,
+      "input_mode": "sql",
+      "input_filename": null,
+      "sql_type": "SELECT",
+      "sql_dataset_slug": "university_ptit",
+      "sql_verify_sql": null,
+      "supported_dialects": [
+        "tsql",
+        "mysql"
+      ],
+      "reference_solution": "SELECT MaSV AS ma_sv, HoTen AS ho_ten\nFROM SINHVIEN\nWHERE MaLop = 'D22CQCN01'\nORDER BY MaSV ASC;",
+      "reference_lang": "tsql",
+      "source": "warmup",
+      "test_cases": [
+        {
+          "idx": 1,
+          "input_data": "",
+          "expected_output": {
+            "columns": [
+              "ma_sv",
+              "ho_ten"
+            ],
+            "rows": [
+              [
+                "B22DCCN001",
+                "Nguyen Minh Anh"
+              ],
+              [
+                "B22DCCN002",
+                "Tran Duc Binh"
+              ],
+              [
+                "B22DCCN003",
+                "Le Hoang Cuong"
+              ]
+            ]
+          },
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        }
+      ],
+      "hints": [
+        {
+          "title": "Cách viết bí danh và hằng chuỗi",
+          "content": "Dùng `HoTen AS ho_ten` để đặt bí danh cột đầu ra. Chuỗi ký tự trong SQL chuẩn (chạy đúng cả T-SQL và MySQL) luôn đặt trong dấu nháy đơn `'D22CQCN01'`."
+        },
+        {
+          "title": "Vị trí mệnh đề WHERE",
+          "content": "`WHERE MaLop = 'D22CQCN01'` luôn đặt sau `FROM SINHVIEN` và trước `ORDER BY MaSV ASC`."
+        }
+      ]
+    },
+    {
+      "code": "SQLW003",
+      "subject": "sql",
+      "title": "Khởi động 03: Lọc theo khoảng (BETWEEN) và kết hợp điều kiện (AND)",
+      "topic": "00. Khởi động & Cú pháp SQL",
+      "subtopic": "WHERE với BETWEEN & AND",
+      "difficulty": "warmup",
+      "statement_md": "### Mục tiêu làm quen\nKết hợp nhiều điều kiện lọc bằng `AND` và lọc khoảng giá trị bằng `BETWEEN ... AND ...` (hoặc `>=`, `<=`) trên bộ dữ liệu **`university_ptit`**.\n\n### Yêu cầu\nTừ bảng **`SINHVIEN`**, hãy liệt kê `MaSV`, `HoTen`, `DiemRL` của các sinh viên có:\n1. Giới tính là nữ (`GioiTinh = 'Nu'`), **và**\n2. Điểm rèn luyện `DiemRL` từ **`85` đến `92`** (bao gồm cả hai đầu mút `85` và `92`).\n\nSắp xếp kết quả tăng dần theo `MaSV`.\n\n#### Cột kết quả yêu cầu\n`MaSV`, `HoTen`, `DiemRL`",
+      "starter_code": "-- Lọc sinh viên nữ có DiemRL trong đoạn [85, 92]\nSELECT MaSV, HoTen, DiemRL\nFROM SINHVIEN\nWHERE GioiTinh = 'Nu'\n  AND DiemRL BETWEEN ___ AND ___\nORDER BY MaSV ASC;\n",
+      "time_limit_ms": 5000,
+      "memory_limit_mb": 256,
+      "input_mode": "sql",
+      "input_filename": null,
+      "sql_type": "SELECT",
+      "sql_dataset_slug": "university_ptit",
+      "sql_verify_sql": null,
+      "supported_dialects": [
+        "tsql",
+        "mysql"
+      ],
+      "reference_solution": "SELECT MaSV, HoTen, DiemRL\nFROM SINHVIEN\nWHERE GioiTinh = 'Nu'\n  AND DiemRL BETWEEN 85 AND 92\nORDER BY MaSV ASC;",
+      "reference_lang": "tsql",
+      "source": "warmup",
+      "test_cases": [
+        {
+          "idx": 1,
+          "input_data": "",
+          "expected_output": {
+            "columns": [
+              "MaSV",
+              "HoTen",
+              "DiemRL"
+            ],
+            "rows": [
+              [
+                "B22DCAT002",
+                "Bui Ngoc Mai",
+                90
+              ],
+              [
+                "B22DCCN001",
+                "Nguyen Minh Anh",
+                92
+              ],
+              [
+                "B22DCCN004",
+                "Pham Thu Dung",
+                88
+              ],
+              [
+                "B23DCCN002",
+                "Truong My Quyen",
+                91
+              ]
+            ]
+          },
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        }
+      ],
+      "hints": [
+        {
+          "title": "Toán tử BETWEEN là đoạn đóng",
+          "content": "`DiemRL BETWEEN 85 AND 92` tương đương hoàn toàn với `DiemRL >= 85 AND DiemRL <= 92` (lấy cả giá trị 85 và 92)."
+        },
+        {
+          "title": "Chú ý dữ liệu không dấu",
+          "content": "Trong bộ dữ liệu `university_ptit`, cột `GioiTinh` lưu chuỗi không dấu `'Nu'` hoặc `'Nam'`. Không dùng `'Nữ'`."
+        }
+      ]
+    },
+    {
+      "code": "SQLW004",
+      "subject": "sql",
+      "title": "Khởi động 04: Sắp xếp kết quả giảm dần với ORDER BY ... DESC",
+      "topic": "00. Khởi động & Cú pháp SQL",
+      "subtopic": "ORDER BY DESC",
+      "difficulty": "warmup",
+      "statement_md": "### Mục tiêu làm quen\nSắp xếp dữ liệu theo chiều giảm dần (`DESC`) để nhanh chóng tìm các bản ghi có giá trị cao nhất trong bộ dữ liệu **`ecommerce`**.\n\n### Yêu cầu\nTừ bảng **`PRODUCTS`** (gồm `ProductID`, `ProductName`, `CategoryID`, `Price`, `StockQty`, `CreatedAt`), hãy liệt kê `ProductID`, `ProductName`, `Price` của tất cả sản phẩm thuộc danh mục **`CategoryID = 1`** (Laptop), sắp xếp theo đơn giá **`Price` giảm dần**, nếu cùng giá thì `ProductID` tăng dần.\n\n#### Cột kết quả yêu cầu\n`ProductID`, `ProductName`, `Price`",
+      "starter_code": "-- Lấy các sản phẩm có CategoryID = 1 và sắp xếp giá giảm dần\nSELECT ProductID, ProductName, Price\nFROM PRODUCTS\nWHERE CategoryID = 1\nORDER BY Price ___;\n",
+      "time_limit_ms": 5000,
+      "memory_limit_mb": 256,
+      "input_mode": "sql",
+      "input_filename": null,
+      "sql_type": "SELECT",
+      "sql_dataset_slug": "ecommerce",
+      "sql_verify_sql": null,
+      "supported_dialects": [
+        "tsql",
+        "mysql"
+      ],
+      "reference_solution": "SELECT ProductID, ProductName, Price\nFROM PRODUCTS\nWHERE CategoryID = 1\nORDER BY Price DESC, ProductID ASC;",
+      "reference_lang": "tsql",
+      "source": "warmup",
+      "test_cases": [
+        {
+          "idx": 1,
+          "input_data": "",
+          "expected_output": {
+            "columns": [
+              "ProductID",
+              "ProductName",
+              "Price"
+            ],
+            "rows": [
+              [
+                101,
+                "ThinkPad X1 Pro",
+                32000000
+              ],
+              [
+                102,
+                "MacBook Air M3",
+                28000000
+              ],
+              [
+                103,
+                "ASUS Zenbook 14",
+                22000000
+              ]
+            ]
+          },
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        }
+      ],
+      "hints": [
+        {
+          "title": "Từ khóa DESC và ASC",
+          "content": "Mặc định `ORDER BY` sắp xếp tăng dần (`ASC`). Để sắp xếp từ lớn đến nhỏ (đắt nhất lên đầu), hãy thêm từ khóa `DESC` ngay sau tên cột `Price`."
+        },
+        {
+          "title": "Sắp xếp phụ (tie-breaker)",
+          "content": "Viết `ORDER BY Price DESC, ProductID ASC` để nếu hai sản phẩm có giá bằng nhau thì sắp theo `ProductID` tăng dần."
+        }
+      ]
+    },
+    {
+      "code": "SQLW005",
+      "subject": "sql",
+      "title": "Khởi động 05: Loại bỏ giá trị trùng lặp bằng SELECT DISTINCT",
+      "topic": "00. Khởi động & Cú pháp SQL",
+      "subtopic": "SELECT DISTINCT",
+      "difficulty": "warmup",
+      "statement_md": "### Mục tiêu làm quen\nSử dụng `SELECT DISTINCT` để lấy danh sách các giá trị duy nhất từ một cột bị lặp nhiều lần trong bộ dữ liệu **`university_ptit`**.\n\n### Yêu cầu\nTrong bảng **`SINHVIEN`**, có nhiều sinh viên cùng quê quán (ví dụ nhiều bạn cùng ở `'Ha Noi'`). Hãy liệt kê danh sách các quê quán **không trùng lặp** (`QueQuan`), sắp xếp theo thứ tự bảng chữ cái tăng dần (`ASC`).\n\n#### Cột kết quả yêu cầu\n`QueQuan`",
+      "starter_code": "-- Thêm từ khóa loại bỏ trùng lặp ngay sau SELECT\nSELECT ___ QueQuan\nFROM SINHVIEN\nORDER BY QueQuan ASC;\n",
+      "time_limit_ms": 5000,
+      "memory_limit_mb": 256,
+      "input_mode": "sql",
+      "input_filename": null,
+      "sql_type": "SELECT",
+      "sql_dataset_slug": "university_ptit",
+      "sql_verify_sql": null,
+      "supported_dialects": [
+        "tsql",
+        "mysql"
+      ],
+      "reference_solution": "SELECT DISTINCT QueQuan\nFROM SINHVIEN\nORDER BY QueQuan ASC;",
+      "reference_lang": "tsql",
+      "source": "warmup",
+      "test_cases": [
+        {
+          "idx": 1,
+          "input_data": "",
+          "expected_output": {
+            "columns": [
+              "QueQuan"
+            ],
+            "rows": [
+              [
+                "Bac Ninh"
+              ],
+              [
+                "Da Nang"
+              ],
+              [
+                "Ha Noi"
+              ],
+              [
+                "Hai Duong"
+              ],
+              [
+                "Hai Phong"
+              ],
+              [
+                "Nam Dinh"
+              ],
+              [
+                "Nghe An"
+              ],
+              [
+                "Thai Binh"
+              ],
+              [
+                "Thanh Hoa"
+              ]
+            ]
+          },
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        }
+      ],
+      "hints": [
+        {
+          "title": "Vị trí từ khóa DISTINCT",
+          "content": "Từ khóa `DISTINCT` luôn đứng **ngay sau `SELECT`** và trước tên cột: `SELECT DISTINCT QueQuan FROM SINHVIEN`."
+        },
+        {
+          "title": "Thứ tự sắp xếp",
+          "content": "Giữ nguyên `ORDER BY QueQuan ASC` để kết quả luôn có thứ tự cố định trên cả T-SQL và MySQL."
+        }
+      ]
+    },
+    {
+      "code": "SQLW006",
+      "subject": "sql",
+      "title": "Khởi động 06: Tìm chuỗi theo mẫu với toán tử LIKE",
+      "topic": "00. Khởi động & Cú pháp SQL",
+      "subtopic": "Tìm kiếm chuỗi LIKE",
+      "difficulty": "warmup",
+      "statement_md": "### Mục tiêu làm quen\nTìm kiếm bản ghi chứa một từ khóa bất kỳ trong chuỗi văn bản bằng toán tử `LIKE` và ký tự đại diện `%` trên bộ dữ liệu **`university_ptit`**.\n\n### Yêu cầu\nTừ bảng **`MONHOC`** (gồm `MaMH`, `TenMH`, `SoTinChi`, `MaKhoa`), hãy liệt kê `MaMH`, `TenMH`, `SoTinChi` của các môn học có tên (`TenMH`) chứa cụm từ **`'Lap trinh'`**, sắp xếp tăng dần theo `MaMH`.\n\n#### Cột kết quả yêu cầu\n`MaMH`, `TenMH`, `SoTinChi`",
+      "starter_code": "-- Dùng LIKE với ký tự đại diện % để khớp chuỗi chứa 'Lap trinh'\nSELECT MaMH, TenMH, SoTinChi\nFROM MONHOC\nWHERE TenMH LIKE '___'\nORDER BY MaMH ASC;\n",
+      "time_limit_ms": 5000,
+      "memory_limit_mb": 256,
+      "input_mode": "sql",
+      "input_filename": null,
+      "sql_type": "SELECT",
+      "sql_dataset_slug": "university_ptit",
+      "sql_verify_sql": null,
+      "supported_dialects": [
+        "tsql",
+        "mysql"
+      ],
+      "reference_solution": "SELECT MaMH, TenMH, SoTinChi\nFROM MONHOC\nWHERE TenMH LIKE '%Lap trinh%'\nORDER BY MaMH ASC;",
+      "reference_lang": "tsql",
+      "source": "warmup",
+      "test_cases": [
+        {
+          "idx": 1,
+          "input_data": "",
+          "expected_output": {
+            "columns": [
+              "MaMH",
+              "TenMH",
+              "SoTinChi"
+            ],
+            "rows": [
+              [
+                "INT1332",
+                "Lap trinh huong doi tuong",
+                3
+              ],
+              [
+                "INT1339",
+                "Lap trinh Python",
+                3
+              ]
+            ]
+          },
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        }
+      ],
+      "hints": [
+        {
+          "title": "Ý nghĩa ký tự đại diện %",
+          "content": "Trong SQL, `%` đại diện cho **0 hoặc nhiều ký tự bất kỳ**. Do đó `'%Lap trinh%'` khớp với mọi chuỗi có chứa cụm `'Lap trinh'` ở đầu, giữa hoặc cuối."
+        },
+        {
+          "title": "Lưu ý dấu nháy đơn và không dấu",
+          "content": "Dữ liệu `TenMH` trong `university_ptit` không dấu (ví dụ `'Lap trinh Python'`). Hãy viết `WHERE TenMH LIKE '%Lap trinh%'`."
+        }
+      ]
+    },
+    {
+      "code": "SQLW007",
+      "subject": "sql",
+      "title": "Khởi động 07: Kiểm tra giá trị rỗng với IS NULL",
+      "topic": "00. Khởi động & Cú pháp SQL",
+      "subtopic": "Kiểm tra IS NULL",
+      "difficulty": "warmup",
+      "statement_md": "### Mục tiêu làm quen\nTrong SQL, `NULL` không phải là chuỗi rỗng hay số `0` — bạn **không thể** so sánh `= NULL` mà bắt buộc phải dùng **`IS NULL`** (hoặc `IS NOT NULL`).\n\n### Yêu cầu\nSử dụng bộ dữ liệu **`hr_company`**. Từ bảng **`PROJECTS`** (gồm `ProjectID`, `ProjectName`, `DeptID`, `StartDate`, `EndDate`, `Budget`), hãy liệt kê `ProjectID`, `ProjectName`, `StartDate` của các dự án **đang triển khai** (chưa có ngày kết thúc, tức `EndDate` mang giá trị `NULL`), sắp xếp tăng dần theo `ProjectID`.\n\n#### Cột kết quả yêu cầu\n`ProjectID`, `ProjectName`, `StartDate`",
+      "starter_code": "-- Lọc các dự án chưa có ngày kết thúc (EndDate mang giá trị NULL)\nSELECT ProjectID, ProjectName, StartDate\nFROM PROJECTS\nWHERE EndDate ___\nORDER BY ProjectID ASC;\n",
+      "time_limit_ms": 5000,
+      "memory_limit_mb": 256,
+      "input_mode": "sql",
+      "input_filename": null,
+      "sql_type": "SELECT",
+      "sql_dataset_slug": "hr_company",
+      "sql_verify_sql": null,
+      "supported_dialects": [
+        "tsql",
+        "mysql"
+      ],
+      "reference_solution": "SELECT ProjectID, ProjectName, StartDate\nFROM PROJECTS\nWHERE EndDate IS NULL\nORDER BY ProjectID ASC;",
+      "reference_lang": "tsql",
+      "source": "warmup",
+      "test_cases": [
+        {
+          "idx": 1,
+          "input_data": "",
+          "expected_output": {
+            "columns": [
+              "ProjectID",
+              "ProjectName",
+              "StartDate"
+            ],
+            "rows": [
+              [
+                102,
+                "Fraud Detection AI",
+                "2024-03-01"
+              ],
+              [
+                104,
+                "Cloud Cost Optimizer",
+                "2024-06-01"
+              ],
+              [
+                105,
+                "ERP Audit 2025",
+                "2025-01-05"
+              ],
+              [
+                106,
+                "Talent Portal",
+                "2025-02-01"
+              ]
+            ]
+          },
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        }
+      ],
+      "hints": [
+        {
+          "title": "Tại sao `= NULL` luôn sai?",
+          "content": "Trong logic 3 giá trị của SQL, mọi phép so sánh `EndDate = NULL` đều cho kết quả `UNKNOWN` (không phải `TRUE`), khiến truy vấn trả về 0 dòng."
+        },
+        {
+          "title": "Cú pháp chuẩn",
+          "content": "Thay dấu `=` bằng toán tử kiểm tra rỗng: `WHERE EndDate IS NULL`."
+        }
+      ]
+    },
+    {
+      "code": "SQLW008",
+      "subject": "sql",
+      "title": "Khởi động 08: Hàm tổng hợp COUNT(*) và AVG() trên toàn bảng",
+      "topic": "00. Khởi động & Cú pháp SQL",
+      "subtopic": "Hàm tổng hợp cơ bản",
+      "difficulty": "warmup",
+      "statement_md": "### Mục tiêu làm quen\nSử dụng các hàm tổng hợp (`COUNT`, `AVG`) để tóm tắt toàn bộ một bảng thành 1 dòng thống kê duy nhất trên bộ dữ liệu **`hotel_management`**.\n\n### Yêu cầu\nTừ bảng **`ROOM_TYPES`** (gồm `TypeID`, `TypeName`, `Capacity`, `BasePrice`), hãy tính:\n1. Tổng số hạng phòng, đặt bí danh **`so_hang_phong`** (`COUNT(*)`).\n2. Mức giá cơ bản trung bình của các hạng phòng, đặt bí danh **`gia_trung_binh`** (`AVG(BasePrice)`).\n\n#### Cột kết quả yêu cầu\n`so_hang_phong`, `gia_trung_binh`",
+      "starter_code": "-- Dùng hàm COUNT(*) và AVG(BasePrice) kèm bí danh cột yêu cầu\nSELECT COUNT(*) AS so_hang_phong, ___ AS gia_trung_binh\nFROM ROOM_TYPES;\n",
+      "time_limit_ms": 5000,
+      "memory_limit_mb": 256,
+      "input_mode": "sql",
+      "input_filename": null,
+      "sql_type": "SELECT",
+      "sql_dataset_slug": "hotel_management",
+      "sql_verify_sql": null,
+      "supported_dialects": [
+        "tsql",
+        "mysql"
+      ],
+      "reference_solution": "SELECT COUNT(*) AS so_hang_phong, AVG(BasePrice) AS gia_trung_binh\nFROM ROOM_TYPES;",
+      "reference_lang": "tsql",
+      "source": "warmup",
+      "test_cases": [
+        {
+          "idx": 1,
+          "input_data": "",
+          "expected_output": {
+            "columns": [
+              "so_hang_phong",
+              "gia_trung_binh"
+            ],
+            "rows": [
+              [
+                4,
+                1850000
+              ]
+            ]
+          },
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        }
+      ],
+      "hints": [
+        {
+          "title": "Cú pháp hàm tổng hợp",
+          "content": "`COUNT(*)` đếm tổng số dòng trong bảng, còn `AVG(BasePrice)` tính giá trị trung bình cộng của cột số `BasePrice`."
+        },
+        {
+          "title": "Đặt đúng bí danh cột",
+          "content": "Ghi rõ `AVG(BasePrice) AS gia_trung_binh` để cột kết quả khớp chính xác với yêu cầu đề bài trên cả T-SQL và MySQL."
+        }
+      ]
+    },
+    {
+      "code": "SQLW009",
+      "subject": "sql",
+      "title": "Khởi động 09: Gom nhóm đếm số lượng với GROUP BY",
+      "topic": "00. Khởi động & Cú pháp SQL",
+      "subtopic": "GROUP BY cơ bản",
+      "difficulty": "warmup",
+      "statement_md": "### Mục tiêu làm quen\nKết hợp `GROUP BY` và `COUNT(*)` để đếm số bản ghi trong từng nhóm dữ liệu trên bộ dữ liệu **`university_ptit`**.\n\n### Yêu cầu\nTừ bảng **`SINHVIEN`**, hãy đếm số lượng sinh viên theo từng lớp (`MaLop`).\n- Hiển thị cột `MaLop` và cột đếm đặt bí danh **`so_sinh_vien`**.\n- Sắp xếp tăng dần theo `MaLop`.\n\n#### Cột kết quả yêu cầu\n`MaLop`, `so_sinh_vien`",
+      "starter_code": "-- Gom nhóm theo MaLop và đếm số dòng trong mỗi nhóm\nSELECT MaLop, COUNT(*) AS so_sinh_vien\nFROM SINHVIEN\nGROUP BY ___\nORDER BY MaLop ASC;\n",
+      "time_limit_ms": 5000,
+      "memory_limit_mb": 256,
+      "input_mode": "sql",
+      "input_filename": null,
+      "sql_type": "SELECT",
+      "sql_dataset_slug": "university_ptit",
+      "sql_verify_sql": null,
+      "supported_dialects": [
+        "tsql",
+        "mysql"
+      ],
+      "reference_solution": "SELECT MaLop, COUNT(*) AS so_sinh_vien\nFROM SINHVIEN\nGROUP BY MaLop\nORDER BY MaLop ASC;",
+      "reference_lang": "tsql",
+      "source": "warmup",
+      "test_cases": [
+        {
+          "idx": 1,
+          "input_data": "",
+          "expected_output": {
+            "columns": [
+              "MaLop",
+              "so_sinh_vien"
+            ],
+            "rows": [
+              [
+                "D22CQAT01",
+                2
+              ],
+              [
+                "D22CQCN01",
+                3
+              ],
+              [
+                "D22CQCN02",
+                3
+              ],
+              [
+                "D22CQVT01",
+                2
+              ],
+              [
+                "D23CQCN01",
+                2
+              ],
+              [
+                "D23CQKT01",
+                2
+              ]
+            ]
+          },
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        }
+      ],
+      "hints": [
+        {
+          "title": "Nguyên tắc vàng của GROUP BY",
+          "content": "Mọi cột xuất hiện trong `SELECT` mà không nằm trong hàm tổng hợp (`COUNT`, `SUM`, `AVG`...) đều phải có mặt trong mệnh đề `GROUP BY`."
+        },
+        {
+          "title": "Cột cần gom nhóm",
+          "content": "Điền `MaLop` sau `GROUP BY` để gom toàn bộ sinh viên có cùng mã lớp thành một nhóm rồi đếm bằng `COUNT(*)`."
+        }
+      ]
+    },
+    {
+      "code": "SQLW010",
+      "subject": "sql",
+      "title": "Khởi động 10: Lọc nhóm sau khi gom bằng GROUP BY ... HAVING",
+      "topic": "00. Khởi động & Cú pháp SQL",
+      "subtopic": "GROUP BY & HAVING",
+      "difficulty": "warmup",
+      "statement_md": "### Mục tiêu làm quen\nPhân biệt `WHERE` (lọc **dòng** trước khi gom nhóm) và `HAVING` (lọc **nhóm** sau khi tính hàm tổng hợp) trên bộ dữ liệu **`university_ptit`**.\n\n### Yêu cầu\nTừ bảng **`SINHVIEN`**, hãy tìm những lớp (`MaLop`) có **từ `3` sinh viên trở lên**.\n- Hiển thị `MaLop` và `so_sinh_vien` (`COUNT(*)`).\n- Sắp xếp tăng dần theo `MaLop`.\n\n#### Cột kết quả yêu cầu\n`MaLop`, `so_sinh_vien`",
+      "starter_code": "-- Dùng HAVING để lọc các nhóm có từ 3 sinh viên trở lên\nSELECT MaLop, COUNT(*) AS so_sinh_vien\nFROM SINHVIEN\nGROUP BY MaLop\nHAVING ___\nORDER BY MaLop ASC;\n",
+      "time_limit_ms": 5000,
+      "memory_limit_mb": 256,
+      "input_mode": "sql",
+      "input_filename": null,
+      "sql_type": "SELECT",
+      "sql_dataset_slug": "university_ptit",
+      "sql_verify_sql": null,
+      "supported_dialects": [
+        "tsql",
+        "mysql"
+      ],
+      "reference_solution": "SELECT MaLop, COUNT(*) AS so_sinh_vien\nFROM SINHVIEN\nGROUP BY MaLop\nHAVING COUNT(*) >= 3\nORDER BY MaLop ASC;",
+      "reference_lang": "tsql",
+      "source": "warmup",
+      "test_cases": [
+        {
+          "idx": 1,
+          "input_data": "",
+          "expected_output": {
+            "columns": [
+              "MaLop",
+              "so_sinh_vien"
+            ],
+            "rows": [
+              [
+                "D22CQCN01",
+                3
+              ],
+              [
+                "D22CQCN02",
+                3
+              ]
+            ]
+          },
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        }
+      ],
+      "hints": [
+        {
+          "title": "Lọc trên kết quả COUNT(*)",
+          "content": "Mệnh đề `HAVING` luôn đứng ngay sau `GROUP BY` và nhận điều kiện so sánh trên hàm tổng hợp, ví dụ `HAVING COUNT(*) >= 3`."
+        },
+        {
+          "title": "Khác biệt quan trọng T-SQL vs MySQL",
+          "content": "MySQL cho phép viết `HAVING so_sinh_vien >= 3`, nhưng **T-SQL (SQL Server) sẽ báo lỗi** vì `HAVING` chạy trước `SELECT`. Hãy luôn viết `HAVING COUNT(*) >= 3` để chạy chuẩn trên cả hai hệ quản trị!"
+        }
+      ]
+    },
+    {
+      "code": "SQLW011",
+      "subject": "sql",
+      "title": "Khởi động 11: Kết nối 2 bảng đầu tiên bằng INNER JOIN",
+      "topic": "00. Khởi động & Cú pháp SQL",
+      "subtopic": "INNER JOIN 2 bảng",
+      "difficulty": "warmup",
+      "statement_md": "### Mục tiêu làm quen\nGhép thông tin từ 2 bảng có liên kết khóa ngoại bằng `INNER JOIN ... ON ...` trên bộ dữ liệu **`university_ptit`**.\n\n### Yêu cầu\nBảng **`LOP`** (`MaLop`, `TenLop`, `MaKhoa`, `KhoaHoc`) chỉ lưu mã khoa `MaKhoa`, còn tên đầy đủ của khoa nằm trong bảng **`KHOA`** (`MaKhoa`, `TenKhoa`, `NamThanhLap`).\n\nHãy nối 2 bảng `LOP` và `KHOA` theo cột `MaKhoa` để liệt kê `MaLop`, `TenLop`, `TenKhoa` của tất cả các lớp, sắp xếp tăng dần theo `MaLop`.\n\n#### Cột kết quả yêu cầu\n`MaLop`, `TenLop`, `TenKhoa`",
+      "starter_code": "-- Nối bảng LOP (bí danh l) với bảng KHOA (bí danh k) qua cột MaKhoa\nSELECT l.MaLop, l.TenLop, k.TenKhoa\nFROM LOP l\nINNER JOIN KHOA k ON l.___ = k.___\nORDER BY l.MaLop ASC;\n",
+      "time_limit_ms": 5000,
+      "memory_limit_mb": 256,
+      "input_mode": "sql",
+      "input_filename": null,
+      "sql_type": "SELECT",
+      "sql_dataset_slug": "university_ptit",
+      "sql_verify_sql": null,
+      "supported_dialects": [
+        "tsql",
+        "mysql"
+      ],
+      "reference_solution": "SELECT l.MaLop, l.TenLop, k.TenKhoa\nFROM LOP l\nINNER JOIN KHOA k ON l.MaKhoa = k.MaKhoa\nORDER BY l.MaLop ASC;",
+      "reference_lang": "tsql",
+      "source": "warmup",
+      "test_cases": [
+        {
+          "idx": 1,
+          "input_data": "",
+          "expected_output": {
+            "columns": [
+              "MaLop",
+              "TenLop",
+              "TenKhoa"
+            ],
+            "rows": [
+              [
+                "D22CQAT01",
+                "An toan Thong tin 01",
+                "An toan Thong tin"
+              ],
+              [
+                "D22CQCN01",
+                "CNTT Chinh quy 01",
+                "Cong nghe Thong tin"
+              ],
+              [
+                "D22CQCN02",
+                "CNTT Chinh quy 02",
+                "Cong nghe Thong tin"
+              ],
+              [
+                "D22CQVT01",
+                "Vien thong 01",
+                "Dien tu Vien thong"
+              ],
+              [
+                "D23CQCN01",
+                "CNTT Chinh quy K23 01",
+                "Cong nghe Thong tin"
+              ],
+              [
+                "D23CQKT01",
+                "Kinh te So K23 01",
+                "Kinh te So"
+              ]
+            ]
+          },
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        }
+      ],
+      "hints": [
+        {
+          "title": "Điều kiện nối ON",
+          "content": "Hai bảng `LOP` và `KHOA` liên kết với nhau qua cặp khóa ngoại – khóa chính cùng tên là `MaKhoa`, nên điều kiện nối là `ON l.MaKhoa = k.MaKhoa`."
+        },
+        {
+          "title": "Tại sao nên dùng bí danh bảng (l, k)?",
+          "content": "Đặt bí danh ngắn `LOP l` và `KHOA k` giúp tránh lỗi mơ hồ tên cột (*Ambiguous column name*) khi hai bảng có cột trùng tên như `MaKhoa`."
+        }
+      ]
+    },
+    {
+      "code": "SQLW012",
+      "subject": "sql",
+      "title": "Khởi động 12: Cập nhật dữ liệu an toàn với UPDATE ... SET ... WHERE",
+      "topic": "00. Khởi động & Cú pháp SQL",
+      "subtopic": "DML - UPDATE cơ bản",
+      "difficulty": "warmup",
+      "statement_md": "### Mục tiêu làm quen\nThực hành lệnh chỉnh sửa dữ liệu `UPDATE ... SET ... WHERE` an toàn (không làm thay đổi nhầm các dòng khác) trên bộ dữ liệu **`university_ptit`**.\n\n### Yêu cầu\nTrong bảng **`SINHVIEN`**, sinh viên có mã **`MaSV = 'B22DCCN003'`** (`Le Hoang Cuong`) vừa tham gia hoạt động tình nguyện và được cộng thêm **`5`** điểm rèn luyện (`DiemRL`).\n\nHãy viết câu lệnh `UPDATE` để tăng `DiemRL` thêm `5` (tức `DiemRL = DiemRL + 5`) **chỉ riêng cho sinh viên `B22DCCN003`**.\n\n> Hệ thống chấm sẽ tự chạy lệnh kiểm tra điểm rèn luyện của 3 sinh viên `B22DCCN001`, `B22DCCN002`, `B22DCCN003` sau khi câu lệnh `UPDATE` của bạn thực thi.",
+      "starter_code": "-- Cộng thêm 5 điểm rèn luyện CHỈ cho sinh viên B22DCCN003\nUPDATE SINHVIEN\nSET DiemRL = DiemRL + ___\nWHERE MaSV = '___';\n",
+      "time_limit_ms": 5000,
+      "memory_limit_mb": 256,
+      "input_mode": "sql",
+      "input_filename": null,
+      "sql_type": "UPDATE",
+      "sql_dataset_slug": "university_ptit",
+      "sql_verify_sql": "SELECT MaSV, HoTen, DiemRL FROM SINHVIEN WHERE MaSV IN ('B22DCCN001', 'B22DCCN002', 'B22DCCN003') ORDER BY MaSV ASC;",
+      "supported_dialects": [
+        "tsql",
+        "mysql"
+      ],
+      "reference_solution": "UPDATE SINHVIEN\nSET DiemRL = DiemRL + 5\nWHERE MaSV = 'B22DCCN003';",
+      "reference_lang": "tsql",
+      "source": "warmup",
+      "test_cases": [
+        {
+          "idx": 1,
+          "input_data": "",
+          "expected_output": {
+            "columns": [
+              "MaSV",
+              "HoTen",
+              "DiemRL"
+            ],
+            "rows": [
+              [
+                "B22DCCN001",
+                "Nguyen Minh Anh",
+                92
+              ],
+              [
+                "B22DCCN002",
+                "Tran Duc Binh",
+                85
+              ],
+              [
+                "B22DCCN003",
+                "Le Hoang Cuong",
+                83
+              ]
+            ]
+          },
+          "is_sample": true,
+          "is_generated": false,
+          "order_sensitive": true
+        }
+      ],
+      "hints": [
+        {
+          "title": "Cú pháp UPDATE chuẩn",
+          "content": "Viết `UPDATE SINHVIEN SET DiemRL = DiemRL + 5 WHERE MaSV = 'B22DCCN003';`. Dùng biểu thức `DiemRL + 5` thay vì gán cứng con số giúp câu lệnh tổng quát hơn."
+        },
+        {
+          "title": "Bẫy nguy hiểm nhất của UPDATE",
+          "content": "Nếu bạn quên mệnh đề `WHERE MaSV = 'B22DCCN003'`, toàn bộ 14 sinh viên trong bảng sẽ bị cộng thêm 5 điểm và hệ thống chấm sẽ báo `WA`!"
+        }
+      ]
+    }
+  ]
+}

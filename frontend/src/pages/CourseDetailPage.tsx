@@ -13,7 +13,7 @@ import {
 import { api } from '../api/client';
 import type { CourseDetail } from '../types/api';
 import { EmptyState, ErrorBanner, SkeletonCard } from '../components/EmptyState';
-import { SubjectBadge } from '../components/VerdictBadge';
+import { LessonTypeBadge, SubjectBadge } from '../components/VerdictBadge';
 
 export function CourseDetailPage() {
   const { slug = '' } = useParams();
@@ -166,7 +166,16 @@ export function CourseDetailPage() {
                             {les.title}
                           </span>
                         </div>
-                        <div className="flex items-center gap-3 shrink-0">
+                        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 flex-wrap justify-end">
+                          <LessonTypeBadge
+                            lessonType={les.lesson_type}
+                            problemCount={les.problem_count}
+                          />
+                          {(les.problem_count ?? 0) > 0 && (
+                            <span className="inline-flex items-center px-1.5 py-0.5 text-[11px] font-mono tabular-nums-mono rounded border border-slate-200/80 dark:border-[#30363D] bg-recessed-light dark:bg-recessed-dark text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                              {les.problem_count} bài code
+                            </span>
+                          )}
                           {les.quiz_score != null && (
                             <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
                               Quiz {les.quiz_score}%

@@ -1167,3 +1167,678 @@ async fn test_auto_seed_new_db_and_skip_hidden_dirs() {
         .expect("forced seed should succeed");
     assert_eq!(forced.unwrap().problems_upserted, 1);
 }
+
+#[tokio::test]
+async fn test_problem_nav_last_verdict_and_quiz_progress_bookmarks_reset() {
+    let (app, _state) = test_app().await;
+
+    let bundle = json!({
+        "version": "1.0",
+        "problems": [
+            {
+                "code": "PY_NAV_01",
+                "subject": "python",
+                "title": "Nav Problem 1",
+                "topic": "Basic",
+                "difficulty": "easy",
+                "statement_md": "Print input + 1",
+                "input_mode": "stdin",
+                "test_cases": [
+                    { "idx": 1, "input_data": "5\n", "expected_output": "6", "is_sample": true }
+                ]
+            },
+            {
+                "code": "PY_NAV_02",
+                "subject": "python",
+                "title": "Nav Problem 2",
+                "topic": "Basic",
+                "difficulty": "easy",
+                "statement_md": "Print input * 2",
+                "input_mode": "stdin",
+                "test_cases": [
+                    { "idx": 1, "input_data": "4\n", "expected_output": "8", "is_sample": true }
+                ]
+            },
+            {
+                "code": "PY_NAV_03",
+                "subject": "python",
+                "title": "Nav Problem 3",
+                "topic": "Advanced",
+                "difficulty": "hard",
+                "statement_md": "Print 0",
+                "input_mode": "stdin",
+                "test_cases": [
+                    { "idx": 1, "input_data": "", "expected_output": "0", "is_sample": true }
+                ]
+            }
+        ],
+        "quiz_questions": [
+            {
+                "question_code": "Q-PROG-1",
+                "subject": "sql",
+                "chapter": "Chương 1",
+                "difficulty": "easy",
+                "prompt_md": "1 + 1 = ?",
+                "options": ["1", "2", "3"],
+                "correct_answers": [1],
+                "explanation_md": "1 + 1 = 2"
+            },
+            {
+                "question_code": "Q-PROG-2",
+                "subject": "sql",
+                "chapter": "Chương 1",
+                "difficulty": "easy",
+                "prompt_md": "2 + 2 = ?",
+                "options": ["3", "4", "5"],
+                "correct_answers": [1],
+                "explanation_md": "2 + 2 = 4"
+            },
+            {
+                "question_code": "Q-PROG-3",
+                "subject": "sql",
+                "chapter": "Chương 2",
+                "difficulty": "medium",
+                "prompt_md": "3 + 3 = ?",
+                "options": ["5", "6", "7"],
+                "correct_answers": [1],
+                "explanation_md": "3 + 3 = 6"
+            }
+        ]
+    });
+
+    let (st, _) = send_json(&app, "POST", "/api/import", Some(bundle)).await;
+    assert_eq!(st, StatusCode::OK);
+
+    // 1. Problem navigation & initial last_verdict=null
+    let (st, p2) = send_json(&app, "GET", "/api/problems/PY_NAV_02", None).await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(p2["prev_code"], "PY_NAV_01");
+    assert_eq!(p2["next_code"], "PY_NAV_03");
+    assert_eq!(p2["problem_index"], 2);
+    assert_eq!(p2["problem_total"], 3);
+    assert!(p2["last_verdict"].is_null());
+    assert!(p2["latest_submission_code"].is_null());
+
+    // Topic-filtered navigation hides PY_NAV_03
+    let (st, p2_filtered) = send_json(
+        &app,
+        "GET",
+        "/api/problems/PY_NAV_02?subject=python&topic=Basic",
+        None,
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(p2_filtered["prev_code"], "PY_NAV_01");
+    assert!(p2_filtered["next_code"].is_null());
+    assert_eq!(p2_filtered["problem_total"], 2);
+
+    // Submit WA -> last_verdict="WA" & latest_submission_code saved
+    let (st, sub_wa) = send_json(
+        &app,
+        "POST",
+        "/api/judge/submit",
+        Some(json!({
+            "problem_code": "PY_NAV_02",
+            "language": "python",
+            "code": "print(int(input()) + 1)"
+        })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(sub_wa["verdict"], "WA");
+
+    let (st, list_after_wa) = send_json(&app, "GET", "/api/problems?subject=python", None).await;
+    assert_eq!(st, StatusCode::OK);
+    let item2 = list_after_wa["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|x| x["code"] == "PY_NAV_02")
+        .unwrap();
+    assert_eq!(item2["status"], "attempted");
+    assert_eq!(item2["last_verdict"], "WA");
+
+    let (st, p2_after_wa) = send_json(&app, "GET", "/api/problems/PY_NAV_02", None).await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(p2_after_wa["last_verdict"], "WA");
+    assert_eq!(p2_after_wa["latest_submission_code"], "print(int(input()) + 1)");
+
+    // Submit AC -> last_verdict="AC"
+    let (st, sub_ac) = send_json(
+        &app,
+        "POST",
+        "/api/judge/submit",
+        Some(json!({
+            "problem_code": "PY_NAV_02",
+            "language": "python",
+            "code": "print(int(input()) * 2)"
+        })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(sub_ac["verdict"], "AC");
+
+    let (st, p2_after_ac) = send_json(&app, "GET", "/api/problems/PY_NAV_02", None).await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(p2_after_ac["status"], "ac");
+    assert_eq!(p2_after_ac["last_verdict"], "AC");
+    assert_eq!(p2_after_ac["latest_submission_code"], "print(int(input()) * 2)");
+
+    // 2. Quiz study progress, bookmarks & chapter reset
+    let (st, qs_before) = send_json(&app, "GET", "/api/quiz/questions?subject=sql&limit=10", None).await;
+    assert_eq!(st, StatusCode::OK);
+    let items_before = qs_before["items"].as_array().unwrap();
+    assert_eq!(items_before.len(), 3);
+    // Unanswered questions must NOT expose correct_answers or explanation_md
+    assert!(items_before[0].get("correct_answers").is_none());
+    assert!(items_before[0].get("explanation_md").is_none());
+    assert_eq!(items_before[0]["bookmarked"], false);
+
+    let q1_id = items_before[0]["id"].as_i64().unwrap();
+    let q2_id = items_before[1]["id"].as_i64().unwrap();
+    let q3_id = items_before[2]["id"].as_i64().unwrap();
+
+    // Answer q1 correctly, q2 wrongly, q3 correctly
+    let (st, _) = send_json(
+        &app,
+        "POST",
+        "/api/quiz/check-single",
+        Some(json!({ "question_id": q1_id, "selected": [1] })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+    let (st, _) = send_json(
+        &app,
+        "POST",
+        "/api/quiz/check-single",
+        Some(json!({ "question_id": q2_id, "selected": [0] })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+    let (st, _) = send_json(
+        &app,
+        "POST",
+        "/api/quiz/check-single",
+        Some(json!({ "question_id": q3_id, "selected": [1] })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+
+    // Bookmark q2
+    let (st, bm) = send_json(
+        &app,
+        "POST",
+        &format!("/api/quiz/bookmarks/{}", q2_id),
+        Some(json!({})),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(bm["bookmarked"], true);
+
+    // Verify meta reflects answered/correct/bookmarked per chapter & overall
+    let (st, meta) = send_json(&app, "GET", "/api/quiz/meta?subject=sql", None).await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(meta["answered_count"], 3);
+    assert_eq!(meta["correct_count"], 2);
+    assert_eq!(meta["bookmarked_count"], 1);
+    let ch1 = meta["chapters"].as_array().unwrap().iter().find(|c| c["name"] == "Chương 1").unwrap();
+    assert_eq!(ch1["answered_count"], 2);
+    assert_eq!(ch1["correct_count"], 1);
+    assert_eq!(ch1["bookmarked_count"], 1);
+
+    // Verify bookmarked_only filter and answered question exposes explanation_md & study_selected
+    let (st, bm_qs) = send_json(
+        &app,
+        "GET",
+        "/api/quiz/questions?subject=sql&bookmarked_only=true",
+        None,
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+    let bm_items = bm_qs["items"].as_array().unwrap();
+    assert_eq!(bm_items.len(), 1);
+    assert_eq!(bm_items[0]["id"], q2_id);
+    assert_eq!(bm_items[0]["bookmarked"], true);
+    assert_eq!(bm_items[0]["study_is_correct"], false);
+    assert_eq!(bm_items[0]["explanation_md"], "2 + 2 = 4");
+
+    // Reset only Chương 1 -> Chương 2 progress and q2 bookmark remain intact
+    let (st, reset_ch1) = send_json(
+        &app,
+        "POST",
+        "/api/quiz/progress/reset",
+        Some(json!({ "subject": "sql", "chapter": "Chương 1" })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(reset_ch1["deleted_count"], 2);
+
+    let (st, meta_after_ch1) = send_json(&app, "GET", "/api/quiz/meta?subject=sql", None).await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(meta_after_ch1["answered_count"], 1);
+    assert_eq!(meta_after_ch1["correct_count"], 1);
+    assert_eq!(meta_after_ch1["bookmarked_count"], 1);
+
+    // Reset entire subject
+    let (st, reset_all) = send_json(
+        &app,
+        "POST",
+        "/api/quiz/progress/reset",
+        Some(json!({ "subject": "sql" })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(reset_all["deleted_count"], 1);
+
+    let (st, meta_after_all) = send_json(&app, "GET", "/api/quiz/meta?subject=sql", None).await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(meta_after_all["answered_count"], 0);
+}
+
+#[tokio::test]
+async fn test_beginner_curriculum_starter_code_and_course_sync() {
+    let (app, _state) = test_app().await;
+
+    let starter = "# TODO: In ra Hello Python!\nprint()\n";
+    let initial_bundle = json!({
+        "version": "1.0",
+        "problems": [
+            {
+                "code": "PYW_SYNC_01",
+                "subject": "python",
+                "title": "Lời chào đầu tiên",
+                "topic": "00. Khởi động",
+                "difficulty": "warmup",
+                "statement_md": "In ra `Hello Python!`",
+                "input_mode": "stdin",
+                "starter_code": starter,
+                "reference_solution": "print('Hello Python!')",
+                "reference_lang": "python",
+                "test_cases": [
+                    { "idx": 1, "input_data": "", "expected_output": "Hello Python!", "is_sample": true }
+                ]
+            },
+            {
+                "code": "PY_SYNC_EASY",
+                "subject": "python",
+                "title": "Tổng hai số",
+                "topic": "01. Cơ bản",
+                "difficulty": "easy",
+                "statement_md": "Tính tổng a + b",
+                "input_mode": "stdin",
+                "test_cases": [
+                    { "idx": 1, "input_data": "2 3\n", "expected_output": "5", "is_sample": true }
+                ]
+            }
+        ],
+        "courses": [
+            {
+                "slug": "py-beginner-sync",
+                "subject": "python",
+                "title": "Python từ số 0",
+                "description": "Phiên bản v1",
+                "modules": [
+                    {
+                        "slug": "m1-intro",
+                        "title": "Module 1",
+                        "lessons": [
+                            {
+                                "slug": "py-sync-reading",
+                                "title": "Đọc hiểu nhập môn",
+                                "estimated_minutes": 6,
+                                "lesson_type": "reading",
+                                "content_md": "# Xin chào Python",
+                                "problem_codes": []
+                            },
+                            {
+                                "slug": "py-sync-guided",
+                                "title": "Thực hành print()",
+                                "estimated_minutes": 8,
+                                "lesson_type": "guided",
+                                "content_md": "# Thực hành cú pháp",
+                                "problem_codes": ["PYW_SYNC_01"]
+                            },
+                            {
+                                "slug": "py-sync-default-read",
+                                "title": "Mặc định đọc hiểu",
+                                "estimated_minutes": 5,
+                                "content_md": "# Không gắn bài tập"
+                            }
+                        ]
+                    },
+                    {
+                        "slug": "m2-legacy",
+                        "title": "Module 2 cũ",
+                        "lessons": [
+                            {
+                                "slug": "py-sync-practice",
+                                "title": "Luyện tập thực chiến",
+                                "estimated_minutes": 12,
+                                "content_md": "# Mặc định practice khi có bài tập",
+                                "problem_codes": ["PYW_SYNC_01", "PY_SYNC_EASY"]
+                            },
+                            {
+                                "slug": "py-sync-obsolete",
+                                "title": "Bài cũ sẽ bị dọn",
+                                "estimated_minutes": 10,
+                                "lesson_type": "practice",
+                                "content_md": "# Obsolete",
+                                "problem_codes": ["PY_SYNC_EASY"]
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "slug": "other-unrelated-course",
+                "subject": "sql",
+                "title": "Khóa khác",
+                "modules": [
+                    {
+                        "slug": "other-m1",
+                        "title": "Other Mod",
+                        "lessons": [
+                            {
+                                "slug": "other-l1",
+                                "title": "Other Lesson",
+                                "lesson_type": "reading",
+                                "content_md": "# Giữ nguyên"
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "quiz_questions": [
+            {
+                "question_code": "SYNC-Q-01",
+                "subject": "python",
+                "chapter": "Chương 1",
+                "difficulty": "easy",
+                "prompt_md": "Hàm in ra màn hình trong Python?",
+                "options": ["echo", "print", "puts"],
+                "correct_answers": [1],
+                "explanation_md": "Dùng `print()`."
+            }
+        ]
+    });
+
+    let (st, res) = send_json(&app, "POST", "/api/import", Some(initial_bundle)).await;
+    assert_eq!(st, StatusCode::OK, "initial import failed: {:?}", res);
+
+    // 1. Verify warmup difficulty filter & starter_code on GET /api/problems and GET /api/problems/:code
+    let (st, warmup_list) =
+        send_json(&app, "GET", "/api/problems?difficulty=warmup", None).await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(warmup_list["total"], 1);
+    let warmup_items = warmup_list["items"].as_array().unwrap();
+    assert_eq!(warmup_items.len(), 1);
+    assert_eq!(warmup_items[0]["code"], "PYW_SYNC_01");
+    assert_eq!(warmup_items[0]["difficulty"], "warmup");
+
+    let (st, warmup_detail) = send_json(
+        &app,
+        "GET",
+        "/api/problems/PYW_SYNC_01?difficulty=warmup",
+        None,
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(warmup_detail["difficulty"], "warmup");
+    assert_eq!(warmup_detail["starter_code"], starter);
+    assert_eq!(warmup_detail["problem_total"], 1);
+
+    let (st, easy_detail) = send_json(&app, "GET", "/api/problems/PY_SYNC_EASY", None).await;
+    assert_eq!(st, StatusCode::OK);
+    assert!(easy_detail["starter_code"].is_null());
+
+    // Partial re-import without starter_code preserves existing starter_code
+    let (st, _) = send_json(
+        &app,
+        "POST",
+        "/api/import",
+        Some(json!({
+            "version": "1.0",
+            "problems": [
+                {
+                    "code": "PYW_SYNC_01",
+                    "subject": "python",
+                    "title": "Lời chào đầu tiên (updated)",
+                    "topic": "00. Khởi động",
+                    "difficulty": "warmup",
+                    "statement_md": "In ra `Hello Python!`"
+                }
+            ]
+        })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+    let (st, warmup_after_partial) =
+        send_json(&app, "GET", "/api/problems/PYW_SYNC_01", None).await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(warmup_after_partial["title"], "Lời chào đầu tiên (updated)");
+    assert_eq!(warmup_after_partial["starter_code"], starter);
+
+    // 2. Verify lesson_type & problem_count on GET /api/courses/:slug and GET /api/lessons/:slug
+    let (st, course_v1) = send_json(&app, "GET", "/api/courses/py-beginner-sync", None).await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(course_v1["module_count"], 2);
+    assert_eq!(course_v1["lesson_count"], 5);
+    let m1_lessons = course_v1["modules"][0]["lessons"].as_array().unwrap();
+    assert_eq!(m1_lessons[0]["slug"], "py-sync-reading");
+    assert_eq!(m1_lessons[0]["lesson_type"], "reading");
+    assert_eq!(m1_lessons[0]["problem_count"], 0);
+    assert_eq!(m1_lessons[1]["slug"], "py-sync-guided");
+    assert_eq!(m1_lessons[1]["lesson_type"], "guided");
+    assert_eq!(m1_lessons[1]["problem_count"], 1);
+    assert_eq!(m1_lessons[2]["slug"], "py-sync-default-read");
+    assert_eq!(m1_lessons[2]["lesson_type"], "reading");
+    assert_eq!(m1_lessons[2]["problem_count"], 0);
+
+    let m2_lessons = course_v1["modules"][1]["lessons"].as_array().unwrap();
+    assert_eq!(m2_lessons[0]["slug"], "py-sync-practice");
+    assert_eq!(m2_lessons[0]["lesson_type"], "practice");
+    assert_eq!(m2_lessons[0]["problem_count"], 2);
+
+    let (st, les_reading) = send_json(&app, "GET", "/api/lessons/py-sync-reading", None).await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(les_reading["lesson"]["lesson_type"], "reading");
+    let (st, les_guided) = send_json(&app, "GET", "/api/lessons/py-sync-guided", None).await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(les_guided["lesson"]["lesson_type"], "guided");
+    let (st, les_practice) = send_json(&app, "GET", "/api/lessons/py-sync-practice", None).await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(les_practice["lesson"]["lesson_type"], "practice");
+
+    // 3. Export -> fresh DB round-trip preserves starter_code, warmup difficulty, and lesson_type
+    let (st, exported) = send_json(&app, "GET", "/api/export", None).await;
+    assert_eq!(st, StatusCode::OK);
+    let exported_warmup = exported["problems"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|p| p["code"] == "PYW_SYNC_01")
+        .expect("PYW_SYNC_01 in export");
+    assert_eq!(exported_warmup["difficulty"], "warmup");
+    assert_eq!(exported_warmup["starter_code"], starter);
+
+    let (fresh_app, fresh_state) = test_app().await;
+    let parsed_export: ImportBundle = serde_json::from_value(exported).unwrap();
+    let _ = import_bundle(&fresh_state.pool, parsed_export).await.unwrap();
+    let (st, rt_prob) = send_json(&fresh_app, "GET", "/api/problems/PYW_SYNC_01", None).await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(rt_prob["difficulty"], "warmup");
+    assert_eq!(rt_prob["starter_code"], starter);
+    let (st, rt_les) = send_json(&fresh_app, "GET", "/api/lessons/py-sync-guided", None).await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(rt_les["lesson"]["lesson_type"], "guided");
+
+    // 4. Record lesson_progress (on staying, moving, and obsolete lessons), a submission, and quiz progress
+    for slug in ["py-sync-reading", "py-sync-practice", "py-sync-obsolete"] {
+        let (st, _) = send_json(
+            &app,
+            "POST",
+            &format!("/api/lessons/{}/progress", slug),
+            Some(json!({ "completed": true, "quiz_score": 100.0 })),
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK);
+    }
+
+    let (st, sub) = send_json(
+        &app,
+        "POST",
+        "/api/judge/submit",
+        Some(json!({
+            "problem_code": "PYW_SYNC_01",
+            "language": "python",
+            "code": "print('Hello Python!')"
+        })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK, "warmup submit failed: {:?}", sub);
+    assert_eq!(sub["verdict"], "AC");
+
+    let (st, quiz_qs) = send_json(&app, "GET", "/api/quiz/questions?subject=python", None).await;
+    assert_eq!(st, StatusCode::OK);
+    let qid = quiz_qs["items"][0]["id"].as_i64().unwrap();
+    let (st, _) = send_json(
+        &app,
+        "POST",
+        "/api/quiz/check-single",
+        Some(json!({ "question_id": qid, "selected": [1] })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+
+    // 5. Re-import restructured course:
+    //    - drops m2-legacy, py-sync-guided, py-sync-default-read, py-sync-obsolete
+    //    - moves surviving py-sync-practice into new module m3-new
+    let restructured = json!({
+        "version": "1.0",
+        "courses": [
+            {
+                "slug": "py-beginner-sync",
+                "subject": "python",
+                "title": "Python từ số 0 (v2)",
+                "description": "Phiên bản v2 đã chia nhỏ",
+                "modules": [
+                    {
+                        "slug": "m1-intro",
+                        "title": "Module 1 (v2)",
+                        "lessons": [
+                            {
+                                "slug": "py-sync-reading",
+                                "title": "Đọc hiểu nhập môn (v2)",
+                                "estimated_minutes": 6,
+                                "lesson_type": "reading",
+                                "content_md": "# v2",
+                                "problem_codes": []
+                            },
+                            {
+                                "slug": "py-sync-new-guided",
+                                "title": "Bài hướng dẫn mới",
+                                "estimated_minutes": 7,
+                                "lesson_type": "guided",
+                                "content_md": "# Guided v2",
+                                "problem_codes": ["PYW_SYNC_01"]
+                            }
+                        ]
+                    },
+                    {
+                        "slug": "m3-new",
+                        "title": "Module 3 mới",
+                        "lessons": [
+                            {
+                                "slug": "py-sync-practice",
+                                "title": "Luyện tập đã chuyển module",
+                                "estimated_minutes": 10,
+                                "lesson_type": "practice",
+                                "content_md": "# Moved to m3-new",
+                                "problem_codes": ["PY_SYNC_EASY"]
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    });
+    let (st, res_v2) = send_json(&app, "POST", "/api/import", Some(restructured)).await;
+    assert_eq!(st, StatusCode::OK, "restructured import failed: {:?}", res_v2);
+
+    // Verify stale modules & lessons are pruned while surviving lesson_progress is preserved
+    let (st, course_v2) = send_json(&app, "GET", "/api/courses/py-beginner-sync", None).await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(course_v2["module_count"], 2);
+    assert_eq!(course_v2["lesson_count"], 3);
+    assert_eq!(course_v2["completed_lessons"], 2);
+    let mod_slugs: Vec<&str> = course_v2["modules"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|m| m["slug"].as_str().unwrap())
+        .collect();
+    assert_eq!(mod_slugs, vec!["m1-intro", "m3-new"]);
+    let moved_practice = &course_v2["modules"][1]["lessons"][0];
+    assert_eq!(moved_practice["slug"], "py-sync-practice");
+    assert_eq!(moved_practice["completed"], true);
+    assert_eq!(moved_practice["problem_count"], 1);
+
+    // Obsolete lessons return 404
+    let (st, _) = send_json(&app, "GET", "/api/lessons/py-sync-obsolete", None).await;
+    assert_eq!(st, StatusCode::NOT_FOUND);
+    let (st, _) = send_json(&app, "GET", "/api/lessons/py-sync-guided", None).await;
+    assert_eq!(st, StatusCode::NOT_FOUND);
+
+    // Surviving moved lesson keeps progress
+    let (st, moved_detail) = send_json(&app, "GET", "/api/lessons/py-sync-practice", None).await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(moved_detail["progress"]["completed"], true);
+    assert_eq!(moved_detail["lesson"]["lesson_type"], "practice");
+
+    // Unrelated course, submissions, and quiz progress are 100% preserved
+    let (st, other_course) =
+        send_json(&app, "GET", "/api/courses/other-unrelated-course", None).await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(other_course["module_count"], 1);
+    assert_eq!(other_course["lesson_count"], 1);
+
+    let (st, subs) =
+        send_json(&app, "GET", "/api/problems/PYW_SYNC_01/submissions", None).await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(subs.as_array().unwrap().len(), 1);
+    assert_eq!(subs[0]["verdict"], "AC");
+
+    let (st, quiz_meta) = send_json(&app, "GET", "/api/quiz/meta?subject=python", None).await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(quiz_meta["answered_count"], 1);
+    assert_eq!(quiz_meta["correct_count"], 1);
+
+    // 6. Metadata-only course update with empty modules vec does NOT prune existing modules/lessons
+    let (st, _) = send_json(
+        &app,
+        "POST",
+        "/api/import",
+        Some(json!({
+            "version": "1.0",
+            "courses": [
+                {
+                    "slug": "py-beginner-sync",
+                    "subject": "python",
+                    "title": "Python từ số 0 (v2 metadata)",
+                    "description": "Metadata-only update",
+                    "modules": []
+                }
+            ]
+        })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+
+    let (st, course_after_meta) =
+        send_json(&app, "GET", "/api/courses/py-beginner-sync", None).await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(course_after_meta["title"], "Python từ số 0 (v2 metadata)");
+    assert_eq!(course_after_meta["module_count"], 2);
+    assert_eq!(course_after_meta["lesson_count"], 3);
+}

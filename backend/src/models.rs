@@ -37,6 +37,8 @@ pub struct LessonSummary {
     pub title: String,
     pub order_idx: i64,
     pub estimated_minutes: i64,
+    pub lesson_type: String,
+    pub problem_count: i64,
     pub completed: bool,
     pub quiz_score: Option<f64>,
 }
@@ -72,6 +74,7 @@ pub struct LessonDetailData {
     pub title: String,
     pub order_idx: i64,
     pub estimated_minutes: i64,
+    pub lesson_type: String,
     pub content_md: String,
 }
 
@@ -120,6 +123,7 @@ pub struct ProblemListItem {
     pub subtopic: String,
     pub difficulty: String,
     pub status: String,
+    pub last_verdict: Option<String>,
     pub test_case_count: i64,
     pub sql_type: Option<String>,
     pub input_mode: String,
@@ -245,11 +249,19 @@ pub struct ProblemDetailResponse {
     pub sql_type: Option<String>,
     pub sql_verify_sql: Option<String>,
     pub supported_dialects: Vec<String>,
+    pub starter_code: Option<String>,
     pub reference_solution: Option<String>,
     pub reference_lang: Option<String>,
     pub source: String,
     pub hints: Vec<ProblemHintDto>,
     pub status: String,
+    pub last_verdict: Option<String>,
+    pub prev_code: Option<String>,
+    pub next_code: Option<String>,
+    pub problem_index: i64,
+    pub problem_total: i64,
+    pub latest_submission_code: Option<String>,
+    pub latest_submission_lang: Option<String>,
     pub test_cases: Vec<TestCaseDto>,
     pub test_case_count: i64,
     pub sql_dataset: Option<SqlDatasetDto>,
@@ -352,6 +364,9 @@ pub struct QuizSubjectSummary {
 pub struct QuizChapterCount {
     pub name: String,
     pub count: i64,
+    pub answered_count: i64,
+    pub correct_count: i64,
+    pub bookmarked_count: i64,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -359,6 +374,9 @@ pub struct QuizMetaResponse {
     pub total: i64,
     pub chapters: Vec<QuizChapterCount>,
     pub mistake_count: i64,
+    pub answered_count: i64,
+    pub correct_count: i64,
+    pub bookmarked_count: i64,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -380,6 +398,29 @@ pub struct QuizQuestionDto {
     pub wrong_count: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub mastered: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bookmarked: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub study_selected: Option<Vec<i64>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub study_is_correct: Option<bool>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct QuizBookmarkRequest {
+    pub bookmarked: Option<bool>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct QuizBookmarkResponse {
+    pub question_id: i64,
+    pub bookmarked: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct QuizResetProgressRequest {
+    pub subject: String,
+    pub chapter: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

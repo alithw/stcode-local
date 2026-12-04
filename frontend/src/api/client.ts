@@ -151,7 +151,27 @@ export const api = {
     return request<ProblemsListResponse>(`/api/problems${query ? `?${query}` : ''}`);
   },
 
-  getProblem: (code: string) => request<ProblemDetail>(`/api/problems/${encodeURIComponent(code)}`),
+  getProblem: (
+    code: string,
+    nav?: {
+      subject?: string;
+      topic?: string;
+      difficulty?: string;
+      status?: string;
+      search?: string;
+    }
+  ) => {
+    const qs = new URLSearchParams();
+    if (nav?.subject && nav.subject !== 'all') qs.set('subject', nav.subject);
+    if (nav?.topic && nav.topic !== 'all') qs.set('topic', nav.topic);
+    if (nav?.difficulty && nav.difficulty !== 'all') qs.set('difficulty', nav.difficulty);
+    if (nav?.status && nav.status !== 'all') qs.set('status', nav.status);
+    if (nav?.search?.trim()) qs.set('search', nav.search.trim());
+    const query = qs.toString();
+    return request<ProblemDetail>(
+      `/api/problems/${encodeURIComponent(code)}${query ? `?${query}` : ''}`
+    );
+  },
 
   runJudge: (payload: {
     problem_code: string;
@@ -194,6 +214,7 @@ export const api = {
     limit?: number;
     offset?: number;
     mistakes_only?: boolean;
+    bookmarked_only?: boolean;
   }) => {
     const qs = new URLSearchParams();
     qs.set('subject', params.subject ?? 'sql');
@@ -201,6 +222,7 @@ export const api = {
     if (params.limit != null) qs.set('limit', String(params.limit));
     if (params.offset != null) qs.set('offset', String(params.offset));
     if (params.mistakes_only) qs.set('mistakes_only', 'true');
+    if (params.bookmarked_only) qs.set('bookmarked_only', 'true');
     return request<QuizQuestionsResponse>(`/api/quiz/questions?${qs.toString()}`);
   },
 
@@ -247,6 +269,18 @@ export const api = {
   masterQuizMistake: (questionId: number) =>
     request<{ ok?: boolean }>(`/api/quiz/mistakes/${questionId}/master`, {
       method: 'POST',
+    }),
+
+  toggleQuizBookmark: (questionId: number, bookmarked?: boolean) =>
+    request<{ question_id: number; bookmarked: boolean }>(`/api/quiz/bookmarks/${questionId}`, {
+      method: 'POST',
+      body: JSON.stringify(bookmarked === undefined ? {} : { bookmarked }),
+    }),
+
+  resetQuizProgress: (payload: { subject: string; chapter?: string }) =>
+    request<{ ok: boolean; deleted_count: number }>('/api/quiz/progress/reset', {
+      method: 'POST',
+      body: JSON.stringify(payload),
     }),
 
   getStats: () => request<StatsResponse>('/api/stats'),

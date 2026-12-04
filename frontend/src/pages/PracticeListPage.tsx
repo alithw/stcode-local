@@ -1,13 +1,14 @@
 import { type FormEvent, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Code2, RotateCcw, Search } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Code2, RotateCcw, Search, Sparkles } from 'lucide-react';
 import { api } from '../api/client';
 import type { ProblemListItem } from '../types/api';
 import { EmptyState, ErrorBanner } from '../components/EmptyState';
 import {
   DifficultyBadge,
+  getProblemRowTone,
   InputModeBadge,
-  StatusIcon,
+  ProblemStatusBadge,
   SubjectBadge,
 } from '../components/VerdictBadge';
 
@@ -252,6 +253,18 @@ export function PracticeListPage() {
     setSearchParams({}, { replace: true });
   };
 
+  const problemQuerySuffix = (() => {
+    const qs = new URLSearchParams();
+    if (subject && subject !== 'all') qs.set('subject', subject);
+    if (topic && topic !== 'all') qs.set('topic', topic);
+    if (difficulty && difficulty !== 'all') qs.set('difficulty', difficulty);
+    if (status && status !== 'all') qs.set('status', status);
+    if (debouncedSearch.trim()) qs.set('search', debouncedSearch.trim());
+    if (page > 1) qs.set('page', String(page));
+    const str = qs.toString();
+    return str ? `?${str}` : '';
+  })();
+
   return (
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-slate-200/80 dark:border-[#30363D]">
@@ -329,10 +342,28 @@ export function PracticeListPage() {
             className="px-2.5 py-1.5 text-xs rounded-md border border-slate-200 dark:border-[#30363D] bg-surface-light dark:bg-canvas-dark text-slate-700 dark:text-slate-200 focus:outline-none focus:border-accent"
           >
             <option value="all">Mọi độ khó</option>
+            <option value="warmup">Khởi động (Người mới)</option>
             <option value="easy">Cơ bản</option>
             <option value="medium">Trung bình</option>
             <option value="hard">Nâng cao</option>
           </select>
+
+          <button
+            type="button"
+            onClick={() =>
+              updateParam({ difficulty: difficulty === 'warmup' ? 'all' : 'warmup' })
+            }
+            aria-pressed={difficulty === 'warmup'}
+            title="Lọc nhanh các bài Khởi động cú pháp dành cho người mới bắt đầu"
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium border transition-colors ${
+              difficulty === 'warmup'
+                ? 'border-sky-400 dark:border-sky-500/60 bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 shadow-hairline'
+                : 'border-slate-200 dark:border-[#30363D] bg-surface-light dark:bg-canvas-dark text-slate-600 dark:text-slate-300 hover:border-sky-300 dark:hover:border-sky-500/40 hover:text-sky-700 dark:hover:text-sky-300'
+            }`}
+          >
+            <Sparkles className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" aria-hidden="true" />
+            <span>Chỉ bài Khởi động</span>
+          </button>
 
           <select
             value={status}
@@ -342,7 +373,7 @@ export function PracticeListPage() {
           >
             <option value="all">Mọi trạng thái</option>
             <option value="ac">Đã giải (AC)</option>
-            <option value="attempted">Đang làm</option>
+            <option value="attempted">Chưa đạt / Lỗi (WA, TLE, CE, RE)</option>
             <option value="todo">Chưa làm</option>
           </select>
 
@@ -395,28 +426,31 @@ export function PracticeListPage() {
             <table className="w-full text-left border-collapse text-sm">
               <thead>
                 <tr className="border-b border-slate-200/80 dark:border-[#30363D] bg-recessed-light/70 dark:bg-recessed-dark/70 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  <th className="py-2.5 pl-4 pr-2 w-10 font-semibold">TT</th>
+                  <th className="py-2.5 pl-4 pr-2 w-16 font-semibold">TT</th>
                   <th className="py-2.5 px-3 font-semibold w-32">Mã bài</th>
                   <th className="py-2.5 px-3 font-semibold">Tiêu đề</th>
                   <th className="py-2.5 px-3 font-semibold hidden md:table-cell">Chủ đề</th>
                   <th className="py-2.5 px-3 font-semibold w-24">Môn</th>
                   <th className="py-2.5 px-3 font-semibold w-28 hidden sm:table-cell">Chế độ</th>
-                  <th className="py-2.5 px-3 font-semibold w-24">Độ khó</th>
+                  <th className="py-2.5 px-3 font-semibold w-28">Độ khó</th>
                   <th className="py-2.5 pl-3 pr-4 font-semibold text-right w-20 hidden lg:table-cell">Test</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200/70 dark:divide-[#30363D]">
-                {items.map((p) => (
+                {items.map((p) => {
+                  const tone = getProblemRowTone(p.status);
+                  const problemHref = `/practice/${encodeURIComponent(p.code)}${problemQuerySuffix}`;
+                  return (
                   <tr
                     key={p.code}
-                    className="hover:bg-slate-900/[0.02] dark:hover:bg-white/[0.02] transition-colors group"
+                    className={`${tone.rowClass} transition-colors group`}
                   >
-                    <td className="py-2.5 pl-4 pr-2">
-                      <StatusIcon status={p.status} />
+                    <td className={`py-2.5 pl-3.5 pr-2 ${tone.firstCellClass}`}>
+                      <ProblemStatusBadge status={p.status} lastVerdict={p.last_verdict} size="xs" />
                     </td>
                     <td className="py-2.5 px-3">
                       <Link
-                        to={`/practice/${encodeURIComponent(p.code)}`}
+                        to={problemHref}
                         className="tabular-nums-mono text-xs font-semibold text-accent dark:text-blue-400 hover:underline"
                       >
                         {p.code}
@@ -424,7 +458,7 @@ export function PracticeListPage() {
                     </td>
                     <td className="py-2.5 px-3">
                       <Link
-                        to={`/practice/${encodeURIComponent(p.code)}`}
+                        to={problemHref}
                         className="font-medium text-slate-900 dark:text-[#F0F6FC] group-hover:text-accent dark:group-hover:text-blue-400 transition-colors line-clamp-1"
                       >
                         {p.title}
@@ -462,7 +496,8 @@ export function PracticeListPage() {
                       {p.test_case_count}
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
