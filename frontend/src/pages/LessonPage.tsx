@@ -856,6 +856,11 @@ export function LessonPage() {
                                   problemCount={les.problem_count}
                                   size="xs"
                                 />
+                                {(les.quiz_count ?? 0) > 0 && (
+                                  <span className="text-[10.5px] font-mono tabular-nums-mono px-1.5 py-0.5 rounded border border-indigo-200/80 dark:border-indigo-500/25 bg-indigo-50/70 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300">
+                                    {les.quiz_count} quiz
+                                  </span>
+                                )}
                                 {(les.problem_count ?? 0) > 0 && (
                                   <span className="text-[10.5px] font-mono tabular-nums-mono px-1.5 py-0.5 rounded border border-slate-200/80 dark:border-[#30363D] bg-recessed-light dark:bg-recessed-dark text-slate-600 dark:text-slate-300">
                                     {les.problem_count} bài

@@ -40,6 +40,7 @@ export interface LessonBrief {
   estimated_minutes?: number;
   lesson_type?: LessonType;
   problem_count?: number;
+  quiz_count?: number;
   completed: boolean;
   quiz_score?: number | null;
 }
@@ -48,6 +49,7 @@ export interface ModuleWithLessons {
   id?: number;
   slug?: string;
   title: string;
+  description?: string;
   order_idx?: number;
   lessons: LessonBrief[];
 }

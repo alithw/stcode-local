@@ -54,6 +54,8 @@ export function CourseDetailPage() {
 
   const allLessons = (course.modules ?? []).flatMap((m) => m.lessons ?? []);
   const completedCount = allLessons.filter((l) => l.completed).length;
+  const totalQuizzes = allLessons.reduce((acc, l) => acc + (l.quiz_count ?? 0), 0);
+  const totalProblems = allLessons.reduce((acc, l) => acc + (l.problem_count ?? 0), 0);
   const pct = allLessons.length > 0 ? Math.round((completedCount / allLessons.length) * 100) : 0;
   const nextLesson = allLessons.find((l) => !l.completed) ?? allLessons[0];
 
@@ -73,6 +75,8 @@ export function CourseDetailPage() {
             <SubjectBadge subject={course.subject} />
             <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
               {course.modules?.length ?? 0} chương · {allLessons.length} bài học
+              {totalQuizzes > 0 ? ` · ${totalQuizzes} câu quiz` : ''}
+              {totalProblems > 0 ? ` · ${totalProblems} bài code` : ''}
             </span>
           </div>
 
@@ -146,7 +150,13 @@ export function CourseDetailPage() {
                 </button>
 
                 {!isCollapsed && (
-                  <div className="divide-y divide-slate-200/70 dark:divide-[#30363D]">
+                  <>
+                    {mod.description && (
+                      <p className="px-4 py-2.5 text-xs text-slate-600 dark:text-slate-400 leading-relaxed bg-canvas-light/40 dark:bg-canvas-dark/30 border-t border-slate-200/70 dark:border-[#30363D]">
+                        {mod.description}
+                      </p>
+                    )}
+                    <div className="divide-y divide-slate-200/70 dark:divide-[#30363D] border-t border-slate-200/70 dark:border-[#30363D]">
                     {(mod.lessons ?? []).map((les, lIdx) => (
                       <Link
                         key={les.slug}
@@ -171,6 +181,11 @@ export function CourseDetailPage() {
                             lessonType={les.lesson_type}
                             problemCount={les.problem_count}
                           />
+                          {(les.quiz_count ?? 0) > 0 && (
+                            <span className="inline-flex items-center px-1.5 py-0.5 text-[11px] font-mono tabular-nums-mono rounded border border-indigo-200/80 dark:border-indigo-500/25 bg-indigo-50/70 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 whitespace-nowrap">
+                              {les.quiz_count} quiz
+                            </span>
+                          )}
                           {(les.problem_count ?? 0) > 0 && (
                             <span className="inline-flex items-center px-1.5 py-0.5 text-[11px] font-mono tabular-nums-mono rounded border border-slate-200/80 dark:border-[#30363D] bg-recessed-light dark:bg-recessed-dark text-slate-600 dark:text-slate-300 whitespace-nowrap">
                               {les.problem_count} bài code
@@ -190,7 +205,8 @@ export function CourseDetailPage() {
                         </div>
                       </Link>
                     ))}
-                  </div>
+                    </div>
+                  </>
                 )}
               </div>
             );

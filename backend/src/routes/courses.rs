@@ -77,6 +77,11 @@ pub async fn get_course(
             r#"
             SELECT l.id, l.slug, l.title, l.order_idx, l.estimated_minutes, l.lesson_type,
                    (SELECT COUNT(*) FROM lesson_problems lpr WHERE lpr.lesson_id = l.id) AS problem_count,
+                   CASE
+                       WHEN json_valid(l.checkpoint_quizzes_json) AND json_type(l.checkpoint_quizzes_json) = 'array'
+                       THEN json_array_length(l.checkpoint_quizzes_json)
+                       ELSE 0
+                   END AS quiz_count,
                    COALESCE(lp.completed, 0) AS completed,
                    lp.quiz_score
             FROM lessons l
@@ -104,6 +109,7 @@ pub async fn get_course(
                 estimated_minutes: lr.get("estimated_minutes"),
                 lesson_type: lr.get("lesson_type"),
                 problem_count: lr.get("problem_count"),
+                quiz_count: lr.get("quiz_count"),
                 completed,
                 quiz_score: lr.get("quiz_score"),
             });

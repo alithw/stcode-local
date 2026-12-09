@@ -39,6 +39,7 @@ pub struct LessonSummary {
     pub estimated_minutes: i64,
     pub lesson_type: String,
     pub problem_count: i64,
+    pub quiz_count: i64,
     pub completed: bool,
     pub quiz_score: Option<f64>,
 }
