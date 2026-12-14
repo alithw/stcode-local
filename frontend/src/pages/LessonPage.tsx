@@ -31,8 +31,10 @@ import type {
   JudgeRunResponse,
   JudgeSubmitResponse,
   LessonDetail,
+  LessonQuizState,
   ProblemDetail,
 } from '../types/api';
+import { formatMemoryKb } from '../lib/codeExplanation';
 import { useToast } from '../contexts/ToastContext';
 import { MarkdownView } from '../components/MarkdownView';
 import { ErrorBanner, SkeletonCard } from '../components/EmptyState';
@@ -56,6 +58,68 @@ function getQuizCorrect(q: CheckpointQuiz): number[] {
   if (q.correct?.length) return parseNumberArray(q.correct);
   if (q.answer !== undefined) return [q.answer];
   return [];
+}
+
+function lessonQuizStorageKey(slug: string): string {
+  return `stcode:lesson-quiz:${slug}`;
+}
+
+function emptyQuizState(): LessonQuizState {
+  return {
+    selectedAnswers: {},
+    checkedQuiz: {},
+    passedQuiz: {},
+    wrongAttempted: {},
+  };
+}
+
+function normalizeQuizState(raw: unknown): LessonQuizState {
+  if (!raw || typeof raw !== 'object') return emptyQuizState();
+  const obj = raw as Record<string, unknown>;
+  const selectedAnswers: Record<number, number[]> = {};
+  const checkedQuiz: Record<number, boolean> = {};
+  const passedQuiz: Record<number, boolean> = {};
+  const wrongAttempted: Record<number, boolean> = {};
+
+  if (obj.selectedAnswers && typeof obj.selectedAnswers === 'object') {
+    for (const [k, v] of Object.entries(obj.selectedAnswers as Record<string, unknown>)) {
+      const idx = Number(k);
+      if (!Number.isNaN(idx) && Array.isArray(v)) {
+        selectedAnswers[idx] = v.map((x) => Number(x)).filter((n) => !Number.isNaN(n));
+      }
+    }
+  }
+  const copyBoolMap = (src: unknown, dst: Record<number, boolean>) => {
+    if (!src || typeof src !== 'object') return;
+    for (const [k, v] of Object.entries(src as Record<string, unknown>)) {
+      const idx = Number(k);
+      if (!Number.isNaN(idx) && Boolean(v)) {
+        dst[idx] = true;
+      }
+    }
+  };
+  copyBoolMap(obj.checkedQuiz, checkedQuiz);
+  copyBoolMap(obj.passedQuiz, passedQuiz);
+  copyBoolMap(obj.wrongAttempted, wrongAttempted);
+  return { selectedAnswers, checkedQuiz, passedQuiz, wrongAttempted };
+}
+
+function loadLocalQuizState(slug: string): LessonQuizState | null {
+  try {
+    const raw = localStorage.getItem(lessonQuizStorageKey(slug));
+    if (!raw) return null;
+    return normalizeQuizState(JSON.parse(raw));
+  } catch {
+    return null;
+  }
+}
+
+function saveLocalQuizState(slug: string, state: LessonQuizState) {
+  try {
+    localStorage.setItem(lessonQuizStorageKey(slug), JSON.stringify(state));
+  } catch {
+    // ignore quota errors
+  }
 }
 
 function defaultLanguageForProblem(problem: ProblemDetail): JudgeLanguage {
@@ -112,16 +176,8 @@ export function LessonPage() {
   const [submitResult, setSubmitResult] = useState<JudgeSubmitResponse | null>(null);
   const [activeCaseIdx, setActiveCaseIdx] = useState(0);
 
-  // 5-second auto-advance countdowns (Step 1 -> Step 2, and Problem i -> Problem i+1)
-  const [step2Countdown, setStep2Countdown] = useState<number | null>(null);
-  const [nextProblemCountdown, setNextProblemCountdown] = useState<number | null>(null);
-  const [nextProblemTarget, setNextProblemTarget] = useState<string | null>(null);
-
-  const clearAutoAdvanceTimers = useCallback(() => {
-    setStep2Countdown(null);
-    setNextProblemCountdown(null);
-    setNextProblemTarget(null);
-  }, []);
+  // Manual next-problem suggestion banner (no 5-second auto-advance)
+  const [nextProblemSuggestion, setNextProblemSuggestion] = useState<string | null>(null);
 
   const loadProblemDetail = useCallback(async (problemCode: string) => {
     if (!problemCode) {
@@ -150,7 +206,7 @@ export function LessonPage() {
   }, []);
 
   const loadLesson = useCallback(async () => {
-    clearAutoAdvanceTimers();
+    setNextProblemSuggestion(null);
     setLoading(true);
     setError(null);
     setTocOpen(false);
@@ -168,6 +224,27 @@ export function LessonPage() {
     try {
       const lessonData = await api.getLesson(slug);
       setDetail(lessonData);
+
+      // Hydrate saved checkpoint quiz answers & pass/fail state (DB first, localStorage fallback)
+      const dbQuizState = lessonData.progress?.quiz_state
+        ? normalizeQuizState(lessonData.progress.quiz_state)
+        : null;
+      const localQuizState = loadLocalQuizState(slug);
+      const hasAnyData = (s: LessonQuizState | null) =>
+        !!s &&
+        (Object.keys(s.selectedAnswers).length > 0 ||
+          Object.keys(s.checkedQuiz).length > 0 ||
+          Object.keys(s.passedQuiz).length > 0);
+      const restored = hasAnyData(dbQuizState)
+        ? dbQuizState!
+        : hasAnyData(localQuizState)
+        ? localQuizState!
+        : emptyQuizState();
+      setSelectedAnswers(restored.selectedAnswers);
+      setCheckedQuiz(restored.checkedQuiz);
+      setPassedQuiz(restored.passedQuiz);
+      setWrongAttempted(restored.wrongAttempted);
+      saveLocalQuizState(slug, restored);
 
       const linked = lessonData.problems ?? [];
       const lessonQuizzes = lessonData.checkpoint_quizzes ?? [];
@@ -196,12 +273,11 @@ export function LessonPage() {
     } finally {
       setLoading(false);
     }
-  }, [slug, loadProblemDetail, clearAutoAdvanceTimers]);
+  }, [slug, loadProblemDetail]);
 
   useEffect(() => {
     loadLesson();
-    return () => clearAutoAdvanceTimers();
-  }, [loadLesson, clearAutoAdvanceTimers]);
+  }, [loadLesson]);
 
   // Close TOC drawer on Escape
   useEffect(() => {
@@ -228,8 +304,7 @@ export function LessonPage() {
 
   const handleSelectLinkedProblem = useCallback(
     (problemCode: string) => {
-      setNextProblemCountdown(null);
-      setNextProblemTarget(null);
+      setNextProblemSuggestion(null);
       if (problemCode === activeProblemCode) return;
       setActiveProblemCode(problemCode);
       loadProblemDetail(problemCode);
@@ -252,14 +327,28 @@ export function LessonPage() {
     }
   };
 
+  const handleLoadSolution = (solutionCode: string) => {
+    setSourceCode(solutionCode);
+    pushToast({ kind: 'info', title: 'Đã nạp lời giải mẫu vào Editor' });
+    if (step2Unlocked && activeStep !== 2) {
+      setActiveStep(2);
+    }
+  };
+
   const saveProgress = useCallback(
-    async (completed: boolean, quizScore?: number, silentToast = false) => {
+    async (
+      completed: boolean,
+      quizScore?: number,
+      silentToast = false,
+      quizStateOverride?: LessonQuizState
+    ) => {
       if (!detail) return;
       setSavingProgress(true);
       try {
         await api.saveLessonProgress(detail.lesson.slug, {
           completed,
           ...(quizScore !== undefined ? { quiz_score: quizScore } : {}),
+          ...(quizStateOverride !== undefined ? { quiz_state: quizStateOverride } : {}),
         });
         setDetail((prev) =>
           prev
@@ -268,6 +357,7 @@ export function LessonPage() {
                 progress: {
                   completed,
                   quiz_score: quizScore ?? prev.progress?.quiz_score ?? null,
+                  quiz_state: quizStateOverride ?? prev.progress?.quiz_state ?? null,
                 },
               }
             : prev
@@ -339,38 +429,6 @@ export function LessonPage() {
     }
   }, [step2Unlocked]);
 
-  // 5-second countdown to auto-advance from Step 1 (Trắc nghiệm) -> Step 2 (Code)
-  useEffect(() => {
-    if (step2Countdown === null) return;
-    if (step2Countdown <= 0) {
-      setStep2Countdown(null);
-      setActiveStep(2);
-      setLeftMode('problem');
-      return;
-    }
-    const id = window.setTimeout(() => {
-      setStep2Countdown((c) => (c === null ? null : c - 1));
-    }, 1000);
-    return () => window.clearTimeout(id);
-  }, [step2Countdown]);
-
-  // 5-second countdown to auto-advance from solved code problem i -> next unsolved problem
-  useEffect(() => {
-    if (nextProblemCountdown === null || !nextProblemTarget) return;
-    if (nextProblemCountdown <= 0) {
-      const target = nextProblemTarget;
-      setNextProblemCountdown(null);
-      setNextProblemTarget(null);
-      setActiveProblemCode(target);
-      loadProblemDetail(target);
-      return;
-    }
-    const id = window.setTimeout(() => {
-      setNextProblemCountdown((c) => (c === null ? null : c - 1));
-    }, 1000);
-    return () => window.clearTimeout(id);
-  }, [nextProblemCountdown, nextProblemTarget, loadProblemDetail]);
-
   const computeQuizScore = useCallback(
     (nextWrongMap: Record<number, boolean>, totalQ: number): number => {
       if (totalQ === 0) return 100;
@@ -383,20 +441,38 @@ export function LessonPage() {
     []
   );
 
+  const persistQuizSnapshot = useCallback(
+    (
+      nextState: LessonQuizState,
+      completedFlag: boolean,
+      quizScore?: number,
+      silentToast = true
+    ) => {
+      if (!detail) return;
+      saveLocalQuizState(detail.lesson.slug, nextState);
+      void saveProgress(completedFlag, quizScore, silentToast, nextState);
+    },
+    [detail, saveProgress]
+  );
+
   const toggleOption = (qIdx: number, optIdx: number, isMulti: boolean) => {
     if (checkedQuiz[qIdx]) return;
-    setSelectedAnswers((prev) => {
-      const cur = prev[qIdx] ?? [];
-      if (isMulti) {
-        return {
-          ...prev,
-          [qIdx]: cur.includes(optIdx)
-            ? cur.filter((x) => x !== optIdx)
-            : [...cur, optIdx].sort((a, b) => a - b),
-        };
-      }
-      return { ...prev, [qIdx]: [optIdx] };
-    });
+    const cur = selectedAnswers[qIdx] ?? [];
+    const nextPicked = isMulti
+      ? cur.includes(optIdx)
+        ? cur.filter((x) => x !== optIdx)
+        : [...cur, optIdx].sort((a, b) => a - b)
+      : [optIdx];
+    const nextSelected = { ...selectedAnswers, [qIdx]: nextPicked };
+    setSelectedAnswers(nextSelected);
+
+    const snapshot: LessonQuizState = {
+      selectedAnswers: nextSelected,
+      checkedQuiz,
+      passedQuiz,
+      wrongAttempted,
+    };
+    persistQuizSnapshot(snapshot, isCompletedInDb, undefined, true);
   };
 
   const handleCheckQuestion = async (qIdx: number) => {
@@ -421,34 +497,61 @@ export function LessonPage() {
 
     const nextPassedCount = quizzes.reduce((acc, _, idx) => acc + (nextPassed[idx] ? 1 : 0), 0);
     const allPassedNow = quizzes.length > 0 && nextPassedCount === quizzes.length;
-
-    if (allPassedNow && step2Complete && !isCompletedInDb) {
-      await saveProgress(true, computeQuizScore(nextWrong, quizzes.length));
+    const nextCompleted = (allPassedNow && step2Complete) || (isCompletedInDb && allPassedNow);
+    const score = allPassedNow ? computeQuizScore(nextWrong, quizzes.length) : undefined;
+    const snapshot: LessonQuizState = {
+      selectedAnswers,
+      checkedQuiz: nextChecked,
+      passedQuiz: nextPassed,
+      wrongAttempted: nextWrong,
+    };
+    if (detail) {
+      saveLocalQuizState(detail.lesson.slug, snapshot);
     }
 
+    const justCompleted = nextCompleted && !isCompletedInDb;
+    await saveProgress(nextCompleted, score, !justCompleted, snapshot);
+
     if (allPassedNow && linkedProblems.length > 0) {
-      clearAutoAdvanceTimers();
-      setStep2Countdown(5);
       pushToast({
         kind: 'success',
         title: 'Đã đạt 100% Trắc nghiệm',
-        description: 'Tự động chuyển sang 2. Code sau 5 giây (hoặc nhấn nút để chuyển ngay).',
+        description: 'Phần 2. Code đã mở khóa — nhấn "Sang 2. Code" khi bạn sẵn sàng.',
       });
     }
   };
 
   const handleRetryQuestion = (qIdx: number) => {
-    setCheckedQuiz((prev) => {
-      const next = { ...prev };
-      delete next[qIdx];
-      return next;
+    const nextChecked = { ...checkedQuiz };
+    delete nextChecked[qIdx];
+    const nextPassed = { ...passedQuiz };
+    delete nextPassed[qIdx];
+    const nextSelected = { ...selectedAnswers, [qIdx]: [] };
+    setCheckedQuiz(nextChecked);
+    setPassedQuiz(nextPassed);
+    setSelectedAnswers(nextSelected);
+
+    const snapshot: LessonQuizState = {
+      selectedAnswers: nextSelected,
+      checkedQuiz: nextChecked,
+      passedQuiz: nextPassed,
+      wrongAttempted,
+    };
+    persistQuizSnapshot(snapshot, false, undefined, true);
+  };
+
+  const handleResetAllQuizzes = () => {
+    const fresh = emptyQuizState();
+    setSelectedAnswers(fresh.selectedAnswers);
+    setCheckedQuiz(fresh.checkedQuiz);
+    setPassedQuiz(fresh.passedQuiz);
+    setWrongAttempted(fresh.wrongAttempted);
+    persistQuizSnapshot(fresh, false, undefined, true);
+    pushToast({
+      kind: 'info',
+      title: 'Đã đặt lại toàn bộ câu trắc nghiệm',
+      description: 'Trạng thái bài học đã chuyển về Chưa hoàn thành.',
     });
-    setPassedQuiz((prev) => {
-      const next = { ...prev };
-      delete next[qIdx];
-      return next;
-    });
-    setSelectedAnswers((prev) => ({ ...prev, [qIdx]: [] }));
   };
 
   const goToStep2 = () => {
@@ -460,7 +563,6 @@ export function LessonPage() {
       });
       return;
     }
-    setStep2Countdown(null);
     setActiveStep(2);
     setLeftMode('problem');
   };
@@ -522,28 +624,37 @@ export function LessonPage() {
         setActiveProblem((prev) => (prev ? { ...prev, status: 'ac' } : prev));
         setDetail((prev) => (prev ? { ...prev, problems: nextProblems } : prev));
 
+        const memLabel = formatMemoryKb(res.memory_kb);
+        const perfSummary = memLabel
+          ? `Thời gian: ${res.runtime_ms} ms · Bộ nhớ: ${memLabel}`
+          : `Thời gian chạy: ${res.runtime_ms} ms`;
+
         if (nextPending) {
-          setNextProblemTarget(nextPending.code);
-          setNextProblemCountdown(5);
+          setNextProblemSuggestion(nextPending.code);
           pushToast({
             kind: 'success',
             title: `Accepted ${activeProblem.code} (${res.passed_count}/${res.total_count} test)`,
-            description: `Tự động chuyển sang ${nextPending.code} sau 5 giây.`,
+            description: `${perfSummary} · Còn bài ${nextPending.code} trong bài học này.`,
           });
         } else {
-          setNextProblemTarget(null);
-          setNextProblemCountdown(null);
+          setNextProblemSuggestion(null);
           pushToast({
             kind: 'success',
             title: `Accepted (${res.passed_count}/${res.total_count} test)`,
-            description: `Thời gian chạy: ${res.runtime_ms} ms`,
+            description: perfSummary,
           });
         }
 
         if (step1Complete && allProblemsAc && !isCompletedInDb) {
-          await saveProgress(true, computeQuizScore(wrongAttempted, quizzes.length));
+          await saveProgress(true, computeQuizScore(wrongAttempted, quizzes.length), false, {
+            selectedAnswers,
+            checkedQuiz,
+            passedQuiz,
+            wrongAttempted,
+          });
         }
       } else {
+        const memLabel = formatMemoryKb(res.memory_kb);
         setDetail((prev) =>
           prev
             ? {
@@ -559,7 +670,11 @@ export function LessonPage() {
         pushToast({
           kind: 'error',
           title: `Kết quả: ${res.verdict} (${res.passed_count}/${res.total_count} test)`,
-          description: res.compile_error ? 'Có lỗi biên dịch' : 'Kiểm tra chi tiết test sai bên dưới',
+          description: res.compile_error
+            ? 'Có lỗi biên dịch'
+            : memLabel
+            ? `Thời gian: ${res.runtime_ms} ms · Bộ nhớ: ${memLabel}`
+            : 'Kiểm tra chi tiết test sai bên dưới',
         });
       }
     } catch (e) {
@@ -1159,15 +1274,39 @@ export function LessonPage() {
                       Trả lời đúng {quizzes.length} câu ngắn bên dưới để hoàn thành bài đọc (có thể thử lại ngay nếu chọn nhầm).
                     </p>
                   </div>
-                  <div className="text-right shrink-0">
-                    <div className="tabular-nums-mono text-sm font-bold text-slate-900 dark:text-[#F0F6FC]">
-                      {passedQuizCount} / {quizzes.length} đúng
-                    </div>
-                    <div className="w-28 h-1.5 rounded-full bg-slate-200 dark:bg-[#21262D] overflow-hidden mt-1">
-                      <div
-                        className="h-full bg-emerald-600 dark:bg-emerald-500 transition-all duration-300"
-                        style={{ width: `${(passedQuizCount / quizzes.length) * 100}%` }}
-                      />
+                  <div className="flex items-center gap-3 shrink-0">
+                    {(Object.keys(selectedAnswers).length > 0 || Object.keys(checkedQuiz).length > 0) && (
+                      <button
+                        type="button"
+                        onClick={handleResetAllQuizzes}
+                        className="btn-ghost text-xs py-1 px-2 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+                        title="Xóa đáp án đã lưu và làm lại trắc nghiệm"
+                      >
+                        <RotateCcw className="w-3 h-3" />
+                        Làm lại
+                      </button>
+                    )}
+                    <div className="text-right shrink-0">
+                      <div className="flex items-center justify-end gap-1.5">
+                        <span
+                          className={`text-[10.5px] font-semibold px-1.5 py-0.5 rounded border ${
+                            step1Complete
+                              ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30'
+                              : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700'
+                          }`}
+                        >
+                          {step1Complete ? 'Đã hoàn thành' : 'Chưa hoàn thành'}
+                        </span>
+                        <span className="tabular-nums-mono text-sm font-bold text-slate-900 dark:text-[#F0F6FC]">
+                          {passedQuizCount} / {quizzes.length} đúng
+                        </span>
+                      </div>
+                      <div className="w-32 h-1.5 rounded-full bg-slate-200 dark:bg-[#21262D] overflow-hidden mt-1.5 ml-auto">
+                        <div
+                          className="h-full bg-emerald-600 dark:bg-emerald-500 transition-all duration-300"
+                          style={{ width: `${(passedQuizCount / quizzes.length) * 100}%` }}
+                        />
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -1430,7 +1569,9 @@ export function LessonPage() {
                         problem={activeProblem}
                         activeLanguage={language}
                         showHints
+                        showSolution
                         onLoadSkeleton={handleLoadSkeleton}
+                        onLoadSolution={handleLoadSolution}
                         showPracticeLink
                       />
                     )}
@@ -1457,7 +1598,18 @@ export function LessonPage() {
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-3 shrink-0">
+                  <div className="flex items-center gap-2.5 shrink-0">
+                    {(Object.keys(selectedAnswers).length > 0 || Object.keys(checkedQuiz).length > 0) && (
+                      <button
+                        type="button"
+                        onClick={handleResetAllQuizzes}
+                        className="btn-ghost text-xs py-1 px-2 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 shrink-0"
+                        title="Xóa đáp án đã lưu và làm lại trắc nghiệm"
+                      >
+                        <RotateCcw className="w-3 h-3" />
+                        Làm lại
+                      </button>
+                    )}
                     {isCompletedInDb && quizzes.length > 0 && !step1Complete && (
                       <button
                         type="button"
@@ -1470,10 +1622,21 @@ export function LessonPage() {
                     )}
                     {quizzes.length > 0 && (
                       <div className="text-right">
-                        <div className="tabular-nums-mono text-sm font-bold text-slate-900 dark:text-[#F0F6FC]">
-                          {passedQuizCount} / {quizzes.length} đúng
+                        <div className="flex items-center justify-end gap-1.5">
+                          <span
+                            className={`text-[10.5px] font-semibold px-1.5 py-0.5 rounded border ${
+                              step1Complete
+                                ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30'
+                                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700'
+                            }`}
+                          >
+                            {step1Complete ? 'Đã hoàn thành' : 'Chưa hoàn thành'}
+                          </span>
+                          <span className="tabular-nums-mono text-sm font-bold text-slate-900 dark:text-[#F0F6FC]">
+                            {passedQuizCount} / {quizzes.length} đúng
+                          </span>
                         </div>
-                        <div className="w-28 h-1.5 rounded-full bg-slate-200 dark:bg-[#21262D] overflow-hidden mt-1">
+                        <div className="w-32 h-1.5 rounded-full bg-slate-200 dark:bg-[#21262D] overflow-hidden mt-1.5 ml-auto">
                           <div
                             className="h-full bg-emerald-600 dark:bg-emerald-500 transition-all duration-300"
                             style={{
@@ -1500,7 +1663,7 @@ export function LessonPage() {
                   renderQuizCards()
                 )}
 
-                {/* Step 1 Pass Banner */}
+                {/* Step 1 Pass Banner (Manual button — no auto-advance) */}
                 {step1Complete && quizzes.length > 0 && (
                   <div className="p-4 rounded-lg border border-emerald-300 dark:border-emerald-500/40 bg-emerald-50/70 dark:bg-emerald-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex items-start gap-2.5">
@@ -1510,62 +1673,46 @@ export function LessonPage() {
                           Tuyệt vời! Bạn đã hoàn thành 1. Trắc nghiệm ({quizzes.length}/{quizzes.length} câu đúng)
                         </p>
                         <p className="text-xs text-emerald-800/80 dark:text-emerald-300/80 mt-0.5">
-                          {step2Countdown !== null
-                            ? `Tự động chuyển sang 2. Code sau ${step2Countdown}s...`
-                            : 'Phần 2. Code đã được mở khóa. Chuyển sang để áp dụng kiến thức ngay!'}
+                          Đáp án đã được lưu tự động và phần 2. Code đã mở khóa. Nhấn nút bên phải khi bạn sẵn sàng chuyển sang code.
                         </p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      {step2Countdown !== null && (
-                        <button
-                          type="button"
-                          onClick={() => setStep2Countdown(null)}
-                          className="btn-secondary text-xs py-1.5 px-2.5"
-                        >
-                          Ở lại xem lại
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={goToStep2}
-                        className="btn-primary text-xs shrink-0"
-                      >
-                        <span>Sang 2. Code ngay</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={goToStep2}
+                      className="btn-primary text-xs shrink-0"
+                    >
+                      <span>Sang 2. Code</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
                   </div>
                 )}
               </div>
             ) : (
               /* RIGHT PANE — STEP 2: INTERACTIVE MONACO CODE WORKSPACE */
               <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden">
-                {nextProblemCountdown !== null && nextProblemTarget && (
+                {nextProblemSuggestion && (
                   <div className="px-4 py-2 border-b border-emerald-300/70 dark:border-emerald-500/35 bg-emerald-50/85 dark:bg-emerald-500/15 flex flex-wrap items-center justify-between gap-2 shrink-0">
                     <div className="flex items-center gap-2 text-xs text-emerald-900 dark:text-emerald-200">
                       <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                       <span>
-                        Đã AC <strong>{activeProblem?.code}</strong> ({acProblemCount}/{linkedProblems.length} bài)! Tự động chuyển sang bài tiếp theo (<strong>{nextProblemTarget}</strong>) sau <strong className="tabular-nums-mono">{nextProblemCountdown}s</strong>...
+                        Đã AC <strong>{activeProblem?.code}</strong> ({acProblemCount}/{linkedProblems.length} bài)! Còn bài tiếp theo: <strong>{nextProblemSuggestion}</strong>.
                       </span>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       <button
                         type="button"
-                        onClick={() => {
-                          setNextProblemCountdown(null);
-                          setNextProblemTarget(null);
-                        }}
-                        className="btn-secondary text-xs py-1 px-2.5"
+                        onClick={() => setNextProblemSuggestion(null)}
+                        className="btn-ghost text-xs py-1 px-2"
                       >
-                        Ở lại bài này
+                        Đóng
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleSelectLinkedProblem(nextProblemTarget)}
+                        onClick={() => handleSelectLinkedProblem(nextProblemSuggestion)}
                         className="btn-primary text-xs py-1 px-2.5"
                       >
-                        <span>Chuyển sang bài tiếp theo</span>
+                        <span>Chuyển sang {nextProblemSuggestion}</span>
                         <ArrowRight className="w-3.5 h-3.5" />
                       </button>
                     </div>

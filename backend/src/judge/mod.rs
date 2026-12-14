@@ -1,6 +1,7 @@
 pub mod java;
 pub mod python;
 pub mod sql;
+pub mod win_limits;
 
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
@@ -11,6 +12,29 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::process::Command;
 
 pub const MAX_OUTPUT_BYTES: usize = 5 * 1024 * 1024; // 5 MB
+
+/// Restrict an imported/problem `input_filename` to a safe relative path inside the sandbox.
+/// Strips drive letters, root slashes, and `..` traversal segments; defaults to `"DATA.in"`.
+pub fn sanitize_sandbox_filename(raw: Option<&str>) -> String {
+    let candidate = raw.map(str::trim).unwrap_or("");
+    if candidate.is_empty() {
+        return "DATA.in".to_string();
+    }
+    let normalized = candidate.replace('\\', "/");
+    let mut parts: Vec<&str> = Vec::new();
+    for seg in normalized.split('/') {
+        let s = seg.trim();
+        if s.is_empty() || s == "." || s == ".." || s.contains(':') || s.contains('\0') {
+            continue;
+        }
+        parts.push(s);
+    }
+    if parts.is_empty() {
+        "DATA.in".to_string()
+    } else {
+        parts.join("/")
+    }
+}
 
 pub struct TempSandboxDir {
     pub path: PathBuf,
@@ -37,6 +61,7 @@ pub struct ProcessRunOutput {
     pub stdout: String,
     pub stderr: String,
     pub runtime_ms: i64,
+    pub memory_kb: Option<i64>,
     pub truncated: bool,
 }
 
@@ -98,6 +123,7 @@ pub async fn run_command_with_limits(
     let start = Instant::now();
     let mut child = cmd.spawn()?;
     let pid = child.id();
+    let probe = pid.and_then(win_limits::ProcessProbe::open);
 
     if let Some(data) = stdin_data {
         if let Some(mut stdin) = child.stdin.take() {
@@ -127,6 +153,10 @@ pub async fn run_command_with_limits(
 
     let wait_res = tokio::time::timeout(Duration::from_millis(timeout_ms), child.wait()).await;
     let runtime_ms = start.elapsed().as_millis() as i64;
+    let memory_kb = probe
+        .as_ref()
+        .and_then(|p| p.memory_stats())
+        .map(|m| m.peak_working_set_kb.max(m.private_kb));
 
     match wait_res {
         Ok(Ok(status)) => {
@@ -138,6 +168,7 @@ pub async fn run_command_with_limits(
                 stdout: String::from_utf8_lossy(&out_bytes).to_string(),
                 stderr: String::from_utf8_lossy(&err_bytes).to_string(),
                 runtime_ms,
+                memory_kb,
                 truncated,
             })
         }
@@ -166,6 +197,7 @@ pub async fn run_command_with_limits(
                 stdout: String::from_utf8_lossy(&out_bytes).to_string(),
                 stderr: String::from_utf8_lossy(&err_bytes).to_string(),
                 runtime_ms,
+                memory_kb,
                 truncated,
             })
         }
@@ -204,7 +236,7 @@ pub fn aggregate_verdict(results: &[crate::models::TestCaseRunResult]) -> String
     if results.is_empty() {
         return "AC".to_string();
     }
-    for priority in ["CE", "RE", "TLE", "WA"] {
+    for priority in ["CE", "MLE", "TLE", "RE", "WA"] {
         if results.iter().any(|r| r.status == priority) {
             return priority.to_string();
         }
@@ -305,4 +337,20 @@ pub fn compare_sql_tables(
         norm_expected.sort();
     }
     norm_actual == norm_expected
+}
+
+#[cfg(test)]
+mod security_tests {
+    use super::sanitize_sandbox_filename;
+
+    #[test]
+    fn sanitize_sandbox_filename_blocks_traversal_and_absolute_paths() {
+        assert_eq!(sanitize_sandbox_filename(None), "DATA.in");
+        assert_eq!(sanitize_sandbox_filename(Some("")), "DATA.in");
+        assert_eq!(sanitize_sandbox_filename(Some("DATA.in")), "DATA.in");
+        assert_eq!(sanitize_sandbox_filename(Some("sub/DATA.in")), "sub/DATA.in");
+        assert_eq!(sanitize_sandbox_filename(Some("../../etc/passwd")), "etc/passwd");
+        assert_eq!(sanitize_sandbox_filename(Some(r"C:\Windows\win.ini")), "Windows/win.ini");
+        assert_eq!(sanitize_sandbox_filename(Some("/../../../")), "DATA.in");
+    }
 }

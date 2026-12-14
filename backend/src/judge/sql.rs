@@ -643,7 +643,7 @@ pub async fn judge_sql(
     check_expected: bool,
 ) -> anyhow::Result<JudgeRunResponse> {
     let dialect_norm = dialect.trim().to_lowercase();
-    let effective_timeout = time_limit_ms.max(5000).min(30_000);
+    let effective_timeout = time_limit_ms.clamp(1000, 30_000);
 
     // Ensure at least 1 execution even if problem has 0 test cases in custom run
     let fallback_tests;
@@ -659,43 +659,95 @@ pub async fn judge_sql(
         tests
     };
 
+    let exec_responses: Vec<SqlExecuteResponse> =
+        if (dialect_norm == "mysql" || dialect_norm == "mariadb") && test_slice.len() > 2 {
+            // Run ephemeral MariaDB test DBs with bounded concurrency (4) while preserving test order
+            let sem = std::sync::Arc::new(tokio::sync::Semaphore::new(4));
+            let mut join_set = tokio::task::JoinSet::new();
+            for (pos, tc) in test_slice.iter().enumerate() {
+                let permit_sem = sem.clone();
+                let cfg = config.clone();
+                let setup = setup_sql.to_string();
+                let extra = tc.input_data.clone();
+                let usql = user_sql.to_string();
+                let vsql = verify_sql.map(str::to_string);
+                join_set.spawn(async move {
+                    let _permit = permit_sem.acquire_owned().await.ok();
+                    let res = execute_mysql(
+                        &cfg,
+                        &setup,
+                        &extra,
+                        &usql,
+                        vsql.as_deref(),
+                        effective_timeout,
+                    )
+                    .await;
+                    (pos, res)
+                });
+            }
+            let mut ordered: Vec<Option<SqlExecuteResponse>> = vec![None; test_slice.len()];
+            while let Some(joined) = join_set.join_next().await {
+                if let Ok((pos, res)) = joined {
+                    ordered[pos] = Some(res);
+                }
+            }
+            ordered
+                .into_iter()
+                .map(|o| {
+                    o.unwrap_or(SqlExecuteResponse {
+                        ok: false,
+                        columns: vec![],
+                        rows: vec![],
+                        row_count: 0,
+                        runtime_ms: 0,
+                        error: Some("SQL task failed".into()),
+                    })
+                })
+                .collect()
+        } else {
+            let mut seq = Vec::with_capacity(test_slice.len());
+            for tc in test_slice {
+                let res = match dialect_norm.as_str() {
+                    "tsql" | "mssql" | "sqlserver" => {
+                        execute_tsql(
+                            config,
+                            setup_sql,
+                            &tc.input_data,
+                            user_sql,
+                            verify_sql,
+                            effective_timeout,
+                        )
+                        .await
+                    }
+                    "mysql" | "mariadb" => {
+                        execute_mysql(
+                            config,
+                            setup_sql,
+                            &tc.input_data,
+                            user_sql,
+                            verify_sql,
+                            effective_timeout,
+                        )
+                        .await
+                    }
+                    other => SqlExecuteResponse {
+                        ok: false,
+                        columns: vec![],
+                        rows: vec![],
+                        row_count: 0,
+                        runtime_ms: 0,
+                        error: Some(format!("Unsupported SQL dialect: {}", other)),
+                    },
+                };
+                seq.push(res);
+            }
+            seq
+        };
+
     let mut results = Vec::with_capacity(test_slice.len());
     let mut max_runtime = 0i64;
 
-    for tc in test_slice {
-        let exec_res = match dialect_norm.as_str() {
-            "tsql" | "mssql" | "sqlserver" => {
-                execute_tsql(
-                    config,
-                    setup_sql,
-                    &tc.input_data,
-                    user_sql,
-                    verify_sql,
-                    effective_timeout,
-                )
-                .await
-            }
-            "mysql" | "mariadb" => {
-                execute_mysql(
-                    config,
-                    setup_sql,
-                    &tc.input_data,
-                    user_sql,
-                    verify_sql,
-                    effective_timeout,
-                )
-                .await
-            }
-            other => SqlExecuteResponse {
-                ok: false,
-                columns: vec![],
-                rows: vec![],
-                row_count: 0,
-                runtime_ms: 0,
-                error: Some(format!("Unsupported SQL dialect: {}", other)),
-            },
-        };
-
+    for (tc, exec_res) in test_slice.iter().zip(exec_responses.into_iter()) {
         if exec_res.runtime_ms > max_runtime {
             max_runtime = exec_res.runtime_ms;
         }
@@ -714,6 +766,14 @@ pub async fn judge_sql(
                 "RE"
             };
             (st.to_string(), Some(err_str))
+        } else if exec_res.runtime_ms > effective_timeout as i64 {
+            (
+                "TLE".to_string(),
+                Some(format!(
+                    "Time Limit Exceeded ({} ms > {} ms)",
+                    exec_res.runtime_ms, effective_timeout
+                )),
+            )
         } else if !check_expected {
             ("OK".to_string(), None)
         } else {
@@ -747,6 +807,7 @@ pub async fn judge_sql(
             expected: tc.expected_output.clone(),
             actual: actual_json,
             runtime_ms: exec_res.runtime_ms,
+            memory_kb: None,
             error,
             columns: Some(exec_res.columns),
             rows: Some(exec_res.rows),
@@ -766,6 +827,7 @@ pub async fn judge_sql(
     Ok(JudgeRunResponse {
         verdict,
         runtime_ms: max_runtime,
+        memory_kb: None,
         compile_error: None,
         results,
     })

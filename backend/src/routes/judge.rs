@@ -13,6 +13,7 @@ struct ProblemJudgeMeta {
     code: String,
     subject: String,
     time_limit_ms: i64,
+    memory_limit_mb: i64,
     input_mode: String,
     input_filename: Option<String>,
     sql_dataset_id: Option<i64>,
@@ -25,7 +26,7 @@ async fn load_problem_meta(
 ) -> AppResult<ProblemJudgeMeta> {
     let row = sqlx::query(
         r#"
-        SELECT id, code, subject, time_limit_ms, input_mode, input_filename,
+        SELECT id, code, subject, time_limit_ms, memory_limit_mb, input_mode, input_filename,
                sql_dataset_id, sql_verify_sql
         FROM problems
         WHERE code = ?1
@@ -41,6 +42,7 @@ async fn load_problem_meta(
         code: row.get("code"),
         subject: row.get("subject"),
         time_limit_ms: row.get("time_limit_ms"),
+        memory_limit_mb: row.get("memory_limit_mb"),
         input_mode: row.get("input_mode"),
         input_filename: row.get("input_filename"),
         sql_dataset_id: row.get("sql_dataset_id"),
@@ -119,7 +121,8 @@ async fn execute_judge(
     check_expected: bool,
 ) -> AppResult<JudgeRunResponse> {
     let lang = language.trim().to_lowercase();
-    let tl = meta.time_limit_ms.max(500) as u64;
+    let tl = meta.time_limit_ms.max(200) as u64;
+    let ml = meta.memory_limit_mb.clamp(16, 2048) as u64;
 
     match lang.as_str() {
         "python" | "py" | "python3" => judge_python(
@@ -128,6 +131,7 @@ async fn execute_judge(
             &meta.input_mode,
             meta.input_filename.as_deref(),
             tl,
+            ml,
             tests,
             check_expected,
         )
@@ -139,6 +143,7 @@ async fn execute_judge(
             &meta.input_mode,
             meta.input_filename.as_deref(),
             tl,
+            ml,
             tests,
             check_expected,
         )
@@ -209,11 +214,7 @@ pub async fn judge_submit(
 
     let run = execute_judge(&state, &meta, &req.language, &req.code, &tests, check_expected).await?;
 
-    let total_count = if run.compile_error.is_some() {
-        tests.len() as i64
-    } else {
-        run.results.len() as i64
-    };
+    let total_count = tests.len() as i64;
     let passed_count = run
         .results
         .iter()
@@ -225,9 +226,9 @@ pub async fn judge_submit(
         r#"
         INSERT INTO submissions (
             problem_id, problem_code, language, code, verdict,
-            passed_count, total_count, runtime_ms, compile_error, results_json
+            passed_count, total_count, runtime_ms, memory_kb, compile_error, results_json
         )
-        VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
+        VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)
         "#,
     )
     .bind(meta.id)
@@ -238,6 +239,7 @@ pub async fn judge_submit(
     .bind(passed_count)
     .bind(total_count)
     .bind(run.runtime_ms)
+    .bind(run.memory_kb)
     .bind(&run.compile_error)
     .bind(&results_json)
     .execute(&state.pool)
@@ -251,6 +253,7 @@ pub async fn judge_submit(
         passed_count,
         total_count,
         runtime_ms: run.runtime_ms,
+        memory_kb: run.memory_kb,
         compile_error: run.compile_error,
         results: run.results,
     }))

@@ -39,11 +39,11 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={{ pushToast }}>
       {children}
-      <div className="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0">
+      <div className="fixed top-3 left-1/2 -translate-x-1/2 z-[100] flex flex-col items-center gap-2 max-w-md w-[calc(100%-2rem)] pointer-events-none">
         {toasts.map((t) => (
           <div
             key={t.id}
-            className="pointer-events-auto card-editorial px-3.5 py-3 flex items-start gap-2.5 shadow-lg animate-in fade-in"
+            className="pointer-events-auto w-full card-editorial px-3.5 py-2.5 flex items-start gap-2.5 shadow-lg animate-in fade-in"
             role="status"
           >
             {t.kind === 'success' && (

@@ -124,8 +124,20 @@ export const api = {
 
   getLesson: (slug: string) => request<LessonDetail>(`/api/lessons/${encodeURIComponent(slug)}`),
 
-  saveLessonProgress: (slug: string, body: { completed: boolean; quiz_score?: number }) =>
-    request<{ ok?: boolean }>(`/api/lessons/${encodeURIComponent(slug)}/progress`, {
+  saveLessonProgress: (
+    slug: string,
+    body: {
+      completed: boolean;
+      quiz_score?: number;
+      quiz_state?: {
+        selectedAnswers: Record<number, number[]>;
+        checkedQuiz: Record<number, boolean>;
+        passedQuiz: Record<number, boolean>;
+        wrongAttempted: Record<number, boolean>;
+      } | null;
+    }
+  ) =>
+    request<{ completed?: boolean; quiz_score?: number | null }>(`/api/lessons/${encodeURIComponent(slug)}/progress`, {
       method: 'POST',
       body: JSON.stringify(body),
     }),

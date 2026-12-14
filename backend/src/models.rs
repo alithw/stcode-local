@@ -84,6 +84,8 @@ pub struct LessonProgressDto {
     pub completed: bool,
     pub quiz_score: Option<f64>,
     pub updated_at: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub quiz_state: Option<Value>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -112,6 +114,8 @@ pub struct LessonDetailResponse {
 pub struct UpdateLessonProgressRequest {
     pub completed: bool,
     pub quiz_score: Option<f64>,
+    #[serde(default)]
+    pub quiz_state: Option<Value>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -291,6 +295,8 @@ pub struct TestCaseRunResult {
     pub expected: String,
     pub actual: String,
     pub runtime_ms: i64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub memory_kb: Option<i64>,
     pub error: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub columns: Option<Vec<String>>,
@@ -302,6 +308,8 @@ pub struct TestCaseRunResult {
 pub struct JudgeRunResponse {
     pub verdict: String,
     pub runtime_ms: i64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub memory_kb: Option<i64>,
     pub compile_error: Option<String>,
     pub results: Vec<TestCaseRunResult>,
 }
@@ -313,6 +321,8 @@ pub struct JudgeSubmitResponse {
     pub passed_count: i64,
     pub total_count: i64,
     pub runtime_ms: i64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub memory_kb: Option<i64>,
     pub compile_error: Option<String>,
     pub results: Vec<TestCaseRunResult>,
 }
@@ -328,6 +338,8 @@ pub struct SubmissionDto {
     pub passed_count: i64,
     pub total_count: i64,
     pub runtime_ms: i64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub memory_kb: Option<i64>,
     pub compile_error: Option<String>,
     pub results: Vec<TestCaseRunResult>,
     pub created_at: String,

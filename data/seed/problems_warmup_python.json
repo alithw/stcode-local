@@ -112,6 +112,54 @@
           "is_sample": false,
           "is_generated": false,
           "order_sensitive": true
+        },
+        {
+          "idx": 5,
+          "input_data": "1\n1955\n",
+          "expected_output": "3912\r\n1955\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 6,
+          "input_data": "1\n242648\n",
+          "expected_output": "485298\r\n242648\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 7,
+          "input_data": "5\n4\n",
+          "expected_output": "18\r\n20\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 8,
+          "input_data": "10\n250000\n",
+          "expected_output": "500020\r\n2500000\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 9,
+          "input_data": "1\n33706\n",
+          "expected_output": "67414\r\n33706\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 10,
+          "input_data": "5\n131772\n",
+          "expected_output": "263554\r\n658860\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
         }
       ]
     },
@@ -181,6 +229,46 @@
           "is_sample": false,
           "is_generated": false,
           "order_sensitive": true
+        },
+        {
+          "idx": 6,
+          "input_data": "4681\n",
+          "expected_output": "78 1\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 7,
+          "input_data": "1406\n",
+          "expected_output": "23 26\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 8,
+          "input_data": "1\n",
+          "expected_output": "0 1\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 9,
+          "input_data": "2\n",
+          "expected_output": "0 2\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 10,
+          "input_data": "4478\n",
+          "expected_output": "74 38\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
         }
       ]
     },
@@ -241,6 +329,54 @@
           "expected_output": "Lan: 6.00",
           "is_sample": false,
           "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 5,
+          "input_data": "Le Khanh Phong\n7.7\n8.3\n",
+          "expected_output": "Le Khanh Phong: 8.00\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 6,
+          "input_data": "Nguyen Van Nam\n6.0\n8.0\n",
+          "expected_output": "Nguyen Van Nam: 7.00\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 7,
+          "input_data": "Hoang Khanh Huy\n9.4\n6.0\n",
+          "expected_output": "Hoang Khanh Huy: 7.70\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 8,
+          "input_data": "Nguyen Van Nam\n8.4\n6.1\n",
+          "expected_output": "Nguyen Van Nam: 7.25\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 9,
+          "input_data": "Lan\n8.9\n6.4\n",
+          "expected_output": "Lan: 7.65\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 10,
+          "input_data": "Le Tuan Binh\n6.0\n8.0\n",
+          "expected_output": "Le Tuan Binh: 7.00\r\n",
+          "is_sample": false,
+          "is_generated": true,
           "order_sensitive": true
         }
       ]
@@ -311,6 +447,46 @@
           "is_sample": false,
           "is_generated": false,
           "order_sensitive": true
+        },
+        {
+          "idx": 6,
+          "input_data": "242.0\n",
+          "expected_output": "Gioi\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 7,
+          "input_data": ".060077\n",
+          "expected_output": "Yeu\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 8,
+          "input_data": "4657606570.7\n",
+          "expected_output": "Gioi\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 9,
+          "input_data": ".5249646\n",
+          "expected_output": "Yeu\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 10,
+          "input_data": "80607256.\n",
+          "expected_output": "Gioi\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
         }
       ]
     },
@@ -371,6 +547,54 @@
           "expected_output": "500500",
           "is_sample": false,
           "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 5,
+          "input_data": "280\n",
+          "expected_output": "39340\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 6,
+          "input_data": "3171\n",
+          "expected_output": "5029206\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 7,
+          "input_data": "545\n",
+          "expected_output": "148785\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 8,
+          "input_data": "33\n",
+          "expected_output": "561\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 9,
+          "input_data": "2\n",
+          "expected_output": "3\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 10,
+          "input_data": "100\n",
+          "expected_output": "5050\r\n",
+          "is_sample": false,
+          "is_generated": true,
           "order_sensitive": true
         }
       ]
@@ -441,6 +665,46 @@
           "is_sample": false,
           "is_generated": false,
           "order_sensitive": true
+        },
+        {
+          "idx": 6,
+          "input_data": "3641956047167939\n",
+          "expected_output": "16\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 7,
+          "input_data": "97\n",
+          "expected_output": "2\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 8,
+          "input_data": "712584883266437\n",
+          "expected_output": "15\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 9,
+          "input_data": "1\n",
+          "expected_output": "1\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 10,
+          "input_data": "2027795786949581\n",
+          "expected_output": "16\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
         }
       ]
     },
@@ -501,6 +765,54 @@
           "expected_output": "525\n250",
           "is_sample": false,
           "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 5,
+          "input_data": "0 105 100\n",
+          "expected_output": "205\r\n105\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 6,
+          "input_data": "97 448 202\n",
+          "expected_output": "747\r\n448\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 7,
+          "input_data": "71 100 -9\n",
+          "expected_output": "162\r\n100\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 8,
+          "input_data": "29 100 637\n",
+          "expected_output": "766\r\n637\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 9,
+          "input_data": "24 987 210\n",
+          "expected_output": "1221\r\n987\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 10,
+          "input_data": "10 239 97\n",
+          "expected_output": "346\r\n239\r\n",
+          "is_sample": false,
+          "is_generated": true,
           "order_sensitive": true
         }
       ]
@@ -563,6 +875,54 @@
           "is_sample": false,
           "is_generated": false,
           "order_sensitive": true
+        },
+        {
+          "idx": 5,
+          "input_data": "2025\n",
+          "expected_output": "4\r\n2025\r\n5202\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 6,
+          "input_data": "a stcode 2025 Radar 2025 2025 Python stcode Radar Python\n",
+          "expected_output": "56\r\nA STCODE 2025 RADAR 2025 2025 PYTHON STCODE RADAR PYTHON\r\nnohtyP radaR edocts nohtyP 5202 5202 radaR 5202 edocts a\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 7,
+          "input_data": "stcode python radar stcode a PYTHON radar 2025\n",
+          "expected_output": "46\r\nSTCODE PYTHON RADAR STCODE A PYTHON RADAR 2025\r\n5202 radar NOHTYP a edocts radar nohtyp edocts\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 8,
+          "input_data": "Python  a  a  Python\n",
+          "expected_output": "20\r\nPYTHON  A  A  PYTHON\r\nnohtyP  a  a  nohtyP\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 9,
+          "input_data": "radar PYTHON A\n",
+          "expected_output": "14\r\nRADAR PYTHON A\r\nA NOHTYP radar\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 10,
+          "input_data": "Radar stcode Python Radar 2025 Radar a Radar stcode\n",
+          "expected_output": "51\r\nRADAR STCODE PYTHON RADAR 2025 RADAR A RADAR STCODE\r\nedocts radaR a radaR 5202 radaR nohtyP edocts radaR\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
         }
       ]
     },
@@ -623,6 +983,54 @@
           "expected_output": "210 60 10",
           "is_sample": false,
           "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 5,
+          "input_data": "1\n44\n",
+          "expected_output": "44 44 44\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 6,
+          "input_data": "2\n15 15\n",
+          "expected_output": "30 15 15\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 7,
+          "input_data": "2\n52 53\n",
+          "expected_output": "105 53 52\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 8,
+          "input_data": "2\n17 -5\n",
+          "expected_output": "12 17 -5\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 9,
+          "input_data": "5\n47 47 47 47 47\n",
+          "expected_output": "235 47 47\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 10,
+          "input_data": "8\n0 9 25 25 33 41 50 51\n",
+          "expected_output": "234 51 0\r\n",
+          "is_sample": false,
+          "is_generated": true,
           "order_sensitive": true
         }
       ]
@@ -685,6 +1093,54 @@
           "is_sample": false,
           "is_generated": false,
           "order_sensitive": true
+        },
+        {
+          "idx": 5,
+          "input_data": "1\n61\n",
+          "expected_output": "1\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 6,
+          "input_data": "8\n89 82 79 68 62 23 17 6\n",
+          "expected_output": "4\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 7,
+          "input_data": "20\n97 66 24 80 98 89 78 100 79 13 100 54 73 40 74 30 35 69 29 62\n",
+          "expected_output": "6\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 8,
+          "input_data": "30\n81 29 91 60 1 43 38 21 33 66 42 76 79 87 7 7 71 47 72 35 86 51 13 74 59 22 65 85 89 5\n",
+          "expected_output": "11\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 9,
+          "input_data": "50\n0 1 2 8 9 11 12 12 12 14 15 16 19 19 22 22 23 24 27 32 34 36 38 42 43 43 47 48 51 53 53 53 55 56 57 57 62 63 63 64 67 68 74 75 88 89 94 96 97 98\n",
+          "expected_output": "14\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 10,
+          "input_data": "50\n100 100 99 96 95 92 92 90 88 85 84 82 80 79 78 76 73 72 70 67 66 62 62 62 61 56 55 51 51 50 49 48 47 45 44 37 35 21 21 20 17 14 12 11 10 7 7 3 2 0\n",
+          "expected_output": "12\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
         }
       ]
     },
@@ -745,6 +1201,54 @@
           "expected_output": "10.00\n12",
           "is_sample": false,
           "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 5,
+          "input_data": "1 2 4 6\n50 77\n",
+          "expected_output": "5.00\r\n1\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 6,
+          "input_data": "1 2 4 6\n147 105\n",
+          "expected_output": "5.00\r\n21\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 7,
+          "input_data": "0 0 1 1\n164 32\n",
+          "expected_output": "1.41\r\n4\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 8,
+          "input_data": "-5 4 -1 2\n48 180\n",
+          "expected_output": "4.47\r\n12\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 9,
+          "input_data": "1 2 4 6\n54 20\n",
+          "expected_output": "5.00\r\n2\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 10,
+          "input_data": "5 -5 -3 -3\n48 180\n",
+          "expected_output": "8.25\r\n12\r\n",
+          "is_sample": false,
+          "is_generated": true,
           "order_sensitive": true
         }
       ]
@@ -807,6 +1311,54 @@
           "is_sample": false,
           "is_generated": false,
           "order_sensitive": true
+        },
+        {
+          "idx": 5,
+          "input_data": "python  cat  dog  python  code  dog  dog  sql  cat  b  b  cat  python  cat  c  cat  cat  b  dog\n",
+          "expected_output": "7\r\nb 3\r\nc 1\r\ncat 6\r\ncode 1\r\ndog 4\r\npython 3\r\nsql 1\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 6,
+          "input_data": "b  code  code  dog  bird  bird  c  java  code  java  code  code  d\n",
+          "expected_output": "7\r\nb 1\r\nbird 2\r\nc 1\r\ncode 5\r\nd 1\r\ndog 1\r\njava 2\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 7,
+          "input_data": "cat code c python d a code dog python dog python b b java dog cat java bird python code bird code\n",
+          "expected_output": "10\r\na 1\r\nb 2\r\nbird 2\r\nc 1\r\ncat 2\r\ncode 4\r\nd 1\r\ndog 3\r\njava 2\r\npython 4\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 8,
+          "input_data": "python code dog sql code code a code bird python cat\n",
+          "expected_output": "7\r\na 1\r\nbird 1\r\ncat 1\r\ncode 4\r\ndog 1\r\npython 2\r\nsql 1\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 9,
+          "input_data": "dog java PYTHON C PYTHON CAT A code a DOG sql CAT JAVA PYTHON python BIRD java c PYTHON CODE PYTHON SQL python PYTHON CODE bird\n",
+          "expected_output": "17\r\nA 1\r\nBIRD 1\r\nC 1\r\nCAT 2\r\nCODE 2\r\nDOG 1\r\nJAVA 1\r\nPYTHON 6\r\nSQL 1\r\na 1\r\nbird 1\r\nc 1\r\ncode 1\r\ndog 1\r\njava 2\r\npython 2\r\nsql 1\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 10,
+          "input_data": "CAT java bird sql d a B C b cat\n",
+          "expected_output": "10\r\nB 1\r\nC 1\r\nCAT 1\r\na 1\r\nb 1\r\nbird 1\r\ncat 1\r\nd 1\r\njava 1\r\nsql 1\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
         }
       ]
     },
@@ -868,6 +1420,54 @@
           "is_sample": false,
           "is_generated": false,
           "order_sensitive": true
+        },
+        {
+          "idx": 5,
+          "input_data": "1\n36\n",
+          "expected_output": "36 1\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 6,
+          "input_data": "2\n46 46\n",
+          "expected_output": "46 2\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 7,
+          "input_data": "2\n0 28\n",
+          "expected_output": "0 1\r\n28 1\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 8,
+          "input_data": "2\n35 27\n",
+          "expected_output": "27 1\r\n35 1\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 9,
+          "input_data": "5\n46 46 46 46 46\n",
+          "expected_output": "46 5\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 10,
+          "input_data": "8\n-2 1 5 19 22 33 39 41\n",
+          "expected_output": "-2 1\r\n1 1\r\n5 1\r\n19 1\r\n22 1\r\n33 1\r\n39 1\r\n41 1\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
         }
       ]
     },
@@ -928,6 +1528,54 @@
           "expected_output": "Pham Dung - Chua dat",
           "is_sample": false,
           "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 5,
+          "input_data": "Tran Binh\n5.0\n",
+          "expected_output": "Tran Binh - Dat\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 6,
+          "input_data": "Ngo Thanh Hai\n2.4\n",
+          "expected_output": "Ngo Thanh Hai - Chua dat\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 7,
+          "input_data": "Tran Hoang Tam\n0.7\n",
+          "expected_output": "Tran Hoang Tam - Chua dat\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 8,
+          "input_data": "Dang Hai An\n5.0\n",
+          "expected_output": "Dang Hai An - Dat\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 9,
+          "input_data": "Phan Hai Mai\n5.0\n",
+          "expected_output": "Phan Hai Mai - Dat\r\n",
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 10,
+          "input_data": "Bui Thi Em\n5.6\n",
+          "expected_output": "Bui Thi Em - Dat\r\n",
+          "is_sample": false,
+          "is_generated": true,
           "order_sensitive": true
         }
       ]

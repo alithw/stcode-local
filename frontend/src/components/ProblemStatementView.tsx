@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  BookOpen,
   Check,
   ChevronDown,
   ChevronRight,
@@ -12,10 +13,12 @@ import {
   EyeOff,
   KeyRound,
   Lightbulb,
+  Sparkles,
   Table2,
 } from 'lucide-react';
 import { parseDatasetSchema } from '../api/client';
 import type { JudgeLanguage, ProblemDetail } from '../types/api';
+import { buildReferenceCodeExplanation } from '../lib/codeExplanation';
 import { MarkdownView } from './MarkdownView';
 import { HighlightedCode } from './HighlightedCode';
 import { SqlExpectedOrPre } from './CodeRunnerPanel';
@@ -315,11 +318,207 @@ function buildProblemSkeleton(problem: ProblemDetail, language: JudgeLanguage): 
   ].join('\n');
 }
 
+export interface ReferenceSolutionViewProps {
+  problem: ProblemDetail;
+  activeLanguage?: JudgeLanguage;
+  onLoadSolution?: (code: string) => void;
+  compact?: boolean;
+}
+
+export function ReferenceSolutionView({
+  problem,
+  activeLanguage,
+  onLoadSolution,
+  compact = false,
+}: ReferenceSolutionViewProps) {
+  const [revealed, setRevealed] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    setRevealed(false);
+    setCopied(false);
+  }, [problem.code]);
+
+  const effectiveLang: JudgeLanguage =
+    activeLanguage ??
+    (problem.subject === 'java' ? 'java' : problem.subject === 'sql' ? 'mysql' : 'python');
+
+  const walkthrough = useMemo(() => {
+    if (!problem.reference_solution?.trim()) return null;
+    return buildReferenceCodeExplanation(problem, problem.reference_solution, effectiveLang);
+  }, [problem, effectiveLang]);
+
+  const handleCopy = async () => {
+    if (!problem.reference_solution) return;
+    try {
+      await navigator.clipboard.writeText(problem.reference_solution);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
+    } catch {
+      // ignore
+    }
+  };
+
+  if (!problem.reference_solution?.trim()) {
+    return null;
+  }
+
+  return (
+    <div className="space-y-3">
+      {!revealed ? (
+        <div
+          className={`relative rounded-lg border border-slate-200 dark:border-[#30363D] overflow-hidden ${
+            compact ? 'p-4' : 'p-6'
+          }`}
+        >
+          <pre
+            className={`font-mono text-xs select-none blur-md opacity-40 pointer-events-none overflow-hidden ${
+              compact ? 'max-h-36' : 'max-h-56'
+            }`}
+          >
+            {problem.reference_solution}
+          </pre>
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-surface-light/75 dark:bg-surface-dark/75 backdrop-blur-[2px] p-4 text-center">
+            <EyeOff className="w-5 h-5 text-slate-400 mb-1.5" />
+            <p className="text-sm font-semibold text-slate-900 dark:text-[#F0F6FC]">
+              Lời giải mẫu &amp; giải thích code đang được ẩn
+            </p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm">
+              Nên tự thử cài đặt hoặc xem gợi ý từng bước trước. Nhấn bên dưới để xem lời giải kèm phân tích từng bước code.
+            </p>
+            <button
+              type="button"
+              onClick={() => setRevealed(true)}
+              className="btn-primary text-xs mt-3"
+            >
+              <Eye className="w-3.5 h-3.5" />
+              Xem lời giải mẫu &amp; giải thích
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-mono text-slate-500 dark:text-slate-400 uppercase">
+              Lời giải mẫu · {problem.reference_lang || problem.subject}
+            </span>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={handleCopy}
+                className="btn-secondary text-xs py-1 px-2.5"
+              >
+                {copied ? (
+                  <Check className="w-3.5 h-3.5 text-emerald-500" />
+                ) : (
+                  <Copy className="w-3.5 h-3.5" />
+                )}
+                Sao chép
+              </button>
+              {onLoadSolution && (
+                <button
+                  type="button"
+                  onClick={() => onLoadSolution(problem.reference_solution || '')}
+                  className="btn-primary text-xs py-1 px-2.5"
+                >
+                  Nạp vào Editor
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setRevealed(false)}
+                className="btn-ghost text-xs py-1 px-2"
+              >
+                <EyeOff className="w-3.5 h-3.5" />
+                Ẩn
+              </button>
+            </div>
+          </div>
+
+          <pre className="p-3.5 rounded-lg border border-slate-200 dark:border-[#30363D] bg-canvas-light dark:bg-canvas-dark font-mono text-xs leading-relaxed overflow-x-auto text-slate-800 dark:text-slate-200">
+            <HighlightedCode
+              code={problem.reference_solution}
+              language={problem.reference_lang || problem.subject}
+              hintLanguage={problem.subject}
+            />
+          </pre>
+
+          {walkthrough && (
+            <div className="rounded-lg border border-blue-200/80 dark:border-blue-500/25 bg-blue-50/40 dark:bg-blue-500/[0.06] p-3.5 space-y-3">
+              <div className="flex items-center gap-2">
+                <BookOpen className="w-4 h-4 text-accent dark:text-blue-400 shrink-0" />
+                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
+                  Giải thích chi tiết lời giải
+                </h4>
+              </div>
+
+              <div className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                <MarkdownView
+                  content={`**Ý tưởng cốt lõi:** ${walkthrough.overview}`}
+                  className="text-xs [&>p]:my-0"
+                />
+              </div>
+
+              <div className="space-y-2">
+                {walkthrough.steps.map((st, idx) => (
+                  <div
+                    key={idx}
+                    className="p-2.5 rounded-md border border-slate-200/80 dark:border-[#30363D] bg-surface-light/90 dark:bg-surface-dark/90 space-y-1"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-slate-900 dark:text-[#F0F6FC]">
+                        {st.title}
+                      </span>
+                      {st.codeRef && (
+                        <code className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-recessed-light dark:bg-recessed-dark text-accent dark:text-blue-300 border border-slate-200/70 dark:border-[#30363D]">
+                          {st.codeRef}
+                        </code>
+                      )}
+                    </div>
+                    <MarkdownView
+                      content={st.detail}
+                      className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed [&>p]:my-0"
+                    />
+                  </div>
+                ))}
+              </div>
+
+              {walkthrough.complexity && (
+                <div className="text-xs text-slate-600 dark:text-slate-400 pt-1 border-t border-slate-200/70 dark:border-[#30363D]">
+                  <MarkdownView content={walkthrough.complexity} className="text-xs [&>p]:my-0" />
+                </div>
+              )}
+
+              {walkthrough.notes.length > 0 && (
+                <div className="space-y-1 pt-1 border-t border-slate-200/70 dark:border-[#30363D]">
+                  <div className="flex items-center gap-1.5 text-[11px] font-semibold text-amber-700 dark:text-amber-400">
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>Điểm cần nhớ &amp; kinh nghiệm cài đặt</span>
+                  </div>
+                  <ul className="space-y-1 pl-4 list-disc text-xs text-slate-700 dark:text-slate-300">
+                    {walkthrough.notes.map((n, i) => (
+                      <li key={i}>
+                        <MarkdownView content={n} className="text-xs [&>p]:my-0 inline" />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 interface ProblemStatementViewProps {
   problem: ProblemDetail;
   activeLanguage?: JudgeLanguage;
   showHints?: boolean;
+  showSolution?: boolean;
   onLoadSkeleton?: (skeleton: string) => void;
+  onLoadSolution?: (code: string) => void;
   showPracticeLink?: boolean;
 }
 
@@ -327,7 +526,9 @@ export function ProblemStatementView({
   problem,
   activeLanguage,
   showHints = true,
+  showSolution = true,
   onLoadSkeleton,
+  onLoadSolution,
   showPracticeLink = false,
 }: ProblemStatementViewProps) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -352,13 +553,17 @@ export function ProblemStatementView({
   const trivialProblem = useMemo(() => isTrivialProblem(problem), [problem]);
   const storedHints = useMemo(() => normalizeStoredHints(problem.hints), [problem.hints]);
   const hints = useMemo(() => {
-    if (storedHints.length > 0) {
+    const generated = buildProblemHints(problem, effectiveLang);
+    if (storedHints.length >= 2) {
       return storedHints;
     }
-    if (trivialProblem) {
-      return [];
+    if (storedHints.length === 1) {
+      return [...storedHints, ...generated.slice(1)];
     }
-    return buildProblemHints(problem, effectiveLang);
+    if (trivialProblem) {
+      return generated.slice(0, 1);
+    }
+    return generated;
   }, [trivialProblem, storedHints, problem, effectiveLang]);
   const skeleton = useMemo(
     () => buildProblemSkeleton(problem, effectiveLang),
@@ -691,6 +896,27 @@ export function ProblemStatementView({
               )}
             </div>
           )}
+        </section>
+      )}
+
+      {/* Spoiler-guarded Reference Solution & Detailed Code Walkthrough */}
+      {showSolution && problem.reference_solution?.trim() && (
+        <section className="pt-4 border-t border-slate-200/80 dark:border-[#30363D] space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Eye className="w-4 h-4 text-accent dark:text-blue-400 shrink-0" />
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-[#F0F6FC]">
+                Lời giải mẫu &amp; Giải thích code
+              </h3>
+            </div>
+            <span className="text-[11px] text-slate-400">Có kèm phân tích từng bước</span>
+          </div>
+          <ReferenceSolutionView
+            problem={problem}
+            activeLanguage={effectiveLang}
+            onLoadSolution={onLoadSolution}
+            compact
+          />
         </section>
       )}
     </div>

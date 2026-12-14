@@ -5,7 +5,7 @@ export type ProblemStatus = 'ac' | 'attempted' | 'todo';
 export type InputMode = 'stdin' | 'file' | 'sql';
 export type SqlDialect = 'tsql' | 'mysql';
 export type JudgeLanguage = 'python' | 'java' | 'tsql' | 'mysql';
-export type Verdict = 'AC' | 'WA' | 'TLE' | 'RE' | 'CE' | 'PENDING' | 'ERR';
+export type Verdict = 'AC' | 'WA' | 'TLE' | 'MLE' | 'RE' | 'CE' | 'PENDING' | 'ERR';
 
 export interface EngineStatus {
   available: boolean;
@@ -88,6 +88,13 @@ export interface LessonLinkedProblem {
   subject?: Subject;
 }
 
+export interface LessonQuizState {
+  selectedAnswers: Record<number, number[]>;
+  checkedQuiz: Record<number, boolean>;
+  passedQuiz: Record<number, boolean>;
+  wrongAttempted: Record<number, boolean>;
+}
+
 export interface LessonDetail {
   lesson: {
     id?: number;
@@ -107,6 +114,7 @@ export interface LessonDetail {
     completed: boolean;
     quiz_score?: number | null;
     updated_at?: string | null;
+    quiz_state?: LessonQuizState | null;
   } | null;
   checkpoint_quizzes: CheckpointQuiz[];
   problems: LessonLinkedProblem[];
@@ -218,6 +226,7 @@ export interface JudgeTestResult {
   expected?: string;
   actual?: string;
   runtime_ms?: number;
+  memory_kb?: number | null;
   error?: string | null;
   columns?: string[];
   rows?: unknown[][];
@@ -226,6 +235,7 @@ export interface JudgeTestResult {
 export interface JudgeRunResponse {
   verdict: Verdict;
   runtime_ms: number;
+  memory_kb?: number | null;
   compile_error?: string | null;
   results: JudgeTestResult[];
 }
@@ -236,6 +246,7 @@ export interface JudgeSubmitResponse {
   passed_count: number;
   total_count: number;
   runtime_ms: number;
+  memory_kb?: number | null;
   compile_error?: string | null;
   results: JudgeTestResult[];
 }
@@ -250,6 +261,7 @@ export interface SubmissionSummary {
   passed_count: number;
   total_count: number;
   runtime_ms: number;
+  memory_kb?: number | null;
   created_at: string;
   code?: string;
   compile_error?: string | null;

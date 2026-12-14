@@ -3,11 +3,9 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
   ArrowLeft,
   ArrowRight,
-  Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  Copy,
   Eye,
   EyeOff,
   FileCode2,
@@ -47,8 +45,8 @@ import {
   parseSupportedDialects,
   type ConsoleTab,
 } from '../components/CodeRunnerPanel';
-import { ProblemStatementView } from '../components/ProblemStatementView';
-import { HighlightedCode } from '../components/HighlightedCode';
+import { ProblemStatementView, ReferenceSolutionView } from '../components/ProblemStatementView';
+import { formatMemoryKb } from '../lib/codeExplanation';
 
 type LeftTab = 'statement' | 'solution' | 'history';
 
@@ -101,7 +99,6 @@ export function ProblemWorkspacePage() {
   const [language, setLanguage] = useState<JudgeLanguage>('python');
   const [sourceCode, setSourceCode] = useState('');
   const [leftTab, setLeftTab] = useState<LeftTab>('statement');
-  const [solutionRevealed, setSolutionRevealed] = useState(false);
 
   const [submissions, setSubmissions] = useState<SubmissionSummary[]>([]);
   const [loadingSubs, setLoadingSubs] = useState(false);
@@ -122,12 +119,10 @@ export function ProblemWorkspacePage() {
   const [runResult, setRunResult] = useState<JudgeRunResponse | null>(null);
   const [submitResult, setSubmitResult] = useState<JudgeSubmitResponse | null>(null);
   const [activeCaseIdx, setActiveCaseIdx] = useState(0);
-  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const loadProblem = useCallback(async () => {
     setLoading(true);
     setError(null);
-    setSolutionRevealed(false);
     setRunResult(null);
     setSubmitResult(null);
     setSelectedSub(null);
@@ -350,16 +345,24 @@ export function ProblemWorkspacePage() {
           : prev
       );
       if (res.verdict === 'AC') {
+        const memLabel = formatMemoryKb(res.memory_kb);
         pushToast({
           kind: 'success',
           title: `Accepted (${res.passed_count}/${res.total_count} test)`,
-          description: `Thời gian chạy: ${res.runtime_ms} ms`,
+          description: memLabel
+            ? `Thời gian: ${res.runtime_ms} ms · Bộ nhớ: ${memLabel}`
+            : `Thời gian chạy: ${res.runtime_ms} ms`,
         });
       } else {
+        const memLabel = formatMemoryKb(res.memory_kb);
         pushToast({
           kind: 'error',
           title: `Kết quả: ${res.verdict} (${res.passed_count}/${res.total_count} test)`,
-          description: res.compile_error ? 'Có lỗi biên dịch' : 'Đã mở test đầu tiên bị sai bên dưới',
+          description: res.compile_error
+            ? 'Có lỗi biên dịch'
+            : memLabel
+            ? `Thời gian: ${res.runtime_ms} ms · Bộ nhớ: ${memLabel}`
+            : 'Đã mở test đầu tiên bị sai bên dưới',
         });
       }
       loadSubmissions();
@@ -373,16 +376,6 @@ export function ProblemWorkspacePage() {
       setSubmitting(false);
     }
   }, [problem, language, sourceCode, pushToast, loadSubmissions]);
-
-  const handleCopy = async (key: string, text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopiedId(key);
-      window.setTimeout(() => setCopiedId(null), 1600);
-    } catch {
-      // ignore
-    }
-  };
 
   const handleInspectSubmission = async (sub: SubmissionSummary) => {
     try {
@@ -406,6 +399,7 @@ export function ProblemWorkspacePage() {
           passed_count: full.passed_count,
           total_count: full.total_count,
           runtime_ms: full.runtime_ms,
+          memory_kb: full.memory_kb,
           compile_error: full.compile_error,
           results: full.results,
         });
@@ -751,7 +745,19 @@ export function ProblemWorkspacePage() {
             {/* Left Tab Content */}
             <div className="flex-1 min-h-0 overflow-y-auto p-5 select-text">
               {leftTab === 'statement' && (
-                <ProblemStatementView problem={problem} activeLanguage={language} showHints />
+                <ProblemStatementView
+                  problem={problem}
+                  activeLanguage={language}
+                  showHints
+                  showSolution
+                  onLoadSolution={(sol) => {
+                    setSourceCode(sol);
+                    pushToast({
+                      kind: 'info',
+                      title: 'Đã nạp lời giải mẫu vào trình soạn thảo',
+                    });
+                  }}
+                />
               )}
 
               {leftTab === 'solution' && (
@@ -762,78 +768,18 @@ export function ProblemWorkspacePage() {
                       title="Chưa có lời giải tham khảo"
                       description="Bài tập này chưa có lời giải mẫu đi kèm trong cơ sở dữ liệu."
                     />
-                  ) : !solutionRevealed ? (
-                    <div className="relative rounded-lg border border-slate-200 dark:border-[#30363D] overflow-hidden p-6">
-                      <pre className="font-mono text-xs select-none blur-md opacity-45 pointer-events-none max-h-64 overflow-hidden">
-                        {problem.reference_solution}
-                      </pre>
-                      <div className="absolute inset-0 flex flex-col items-center justify-center bg-surface-light/70 dark:bg-surface-dark/70 backdrop-blur-[2px] p-4 text-center">
-                        <EyeOff className="w-6 h-6 text-slate-400 mb-2" />
-                        <p className="text-sm font-semibold text-slate-900 dark:text-[#F0F6FC]">
-                          Lời giải tham khảo đang được ẩn
-                        </p>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-xs">
-                          Hãy tự suy nghĩ và cài đặt trước khi xem lời giải để ghi nhớ tốt hơn.
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => setSolutionRevealed(true)}
-                          className="btn-primary text-xs mt-4"
-                        >
-                          <Eye className="w-3.5 h-3.5" />
-                          Hiện lời giải tham khảo
-                        </button>
-                      </div>
-                    </div>
                   ) : (
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-mono text-slate-500 dark:text-slate-400 uppercase">
-                          Ngôn ngữ: {problem.reference_lang || problem.subject}
-                        </span>
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => handleCopy('ref-sol', problem.reference_solution || '')}
-                            className="btn-secondary text-xs py-1 px-2.5"
-                          >
-                            {copiedId === 'ref-sol' ? (
-                              <Check className="w-3.5 h-3.5 text-emerald-500" />
-                            ) : (
-                              <Copy className="w-3.5 h-3.5" />
-                            )}
-                            Sao chép
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSourceCode(problem.reference_solution || '');
-                              pushToast({
-                                kind: 'info',
-                                title: 'Đã chép lời giải vào trình soạn thảo',
-                              });
-                            }}
-                            className="btn-primary text-xs py-1 px-2.5"
-                          >
-                            Nạp vào Editor
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setSolutionRevealed(false)}
-                            className="btn-ghost text-xs py-1 px-2"
-                          >
-                            Ẩn
-                          </button>
-                        </div>
-                      </div>
-                      <pre className="p-4 rounded-lg border border-slate-200 dark:border-[#30363D] bg-canvas-light dark:bg-canvas-dark font-mono text-xs leading-relaxed overflow-x-auto text-slate-800 dark:text-slate-200">
-                        <HighlightedCode
-                          code={problem.reference_solution}
-                          language={problem.reference_lang || problem.subject}
-                          hintLanguage={problem.subject}
-                        />
-                      </pre>
-                    </div>
+                    <ReferenceSolutionView
+                      problem={problem}
+                      activeLanguage={language}
+                      onLoadSolution={(sol) => {
+                        setSourceCode(sol);
+                        pushToast({
+                          kind: 'info',
+                          title: 'Đã chép lời giải vào trình soạn thảo',
+                        });
+                      }}
+                    />
                   )}
                 </div>
               )}
@@ -872,6 +818,9 @@ export function ProblemWorkspacePage() {
                           </div>
                           <div className="flex items-center gap-3 text-xs tabular-nums-mono text-slate-500 dark:text-slate-400 shrink-0">
                             <span>{sub.runtime_ms} ms</span>
+                            {formatMemoryKb(sub.memory_kb) && (
+                              <span>{formatMemoryKb(sub.memory_kb)}</span>
+                            )}
                             <span>
                               {new Date(sub.created_at).toLocaleString('vi-VN', {
                                 day: '2-digit',

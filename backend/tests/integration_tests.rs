@@ -77,6 +77,7 @@ async fn test_python_judge_ac_wa_tle_and_file_input() {
         "stdin",
         None,
         2000,
+        128,
         &tests,
         true,
     )
@@ -92,6 +93,7 @@ async fn test_python_judge_ac_wa_tle_and_file_input() {
         "stdin",
         None,
         2000,
+        128,
         &tests,
         true,
     )
@@ -106,6 +108,7 @@ async fn test_python_judge_ac_wa_tle_and_file_input() {
         "stdin",
         None,
         500,
+        128,
         &tests[..1],
         true,
     )
@@ -126,6 +129,7 @@ async fn test_python_judge_ac_wa_tle_and_file_input() {
         "file",
         Some("DATA.in"),
         2000,
+        128,
         &file_tests,
         true,
     )
@@ -186,6 +190,7 @@ public class Main {
         "stdin",
         None,
         5000,
+        128,
         &stdin_tests,
         true,
     )
@@ -222,6 +227,7 @@ public class J07001 {
         "file",
         Some("DATA.in"),
         5000,
+        128,
         &file_tests,
         true,
     )
@@ -236,6 +242,7 @@ public class J07001 {
         "stdin",
         None,
         5000,
+        128,
         &stdin_tests,
         true,
     )
@@ -1841,4 +1848,250 @@ async fn test_beginner_curriculum_starter_code_and_course_sync() {
     assert_eq!(course_after_meta["title"], "Python từ số 0 (v2 metadata)");
     assert_eq!(course_after_meta["module_count"], 2);
     assert_eq!(course_after_meta["lesson_count"], 3);
+}
+
+#[tokio::test]
+async fn test_strict_tle_mle_speed_and_quiz_state_persistence() {
+    let config = AppConfig::from_env();
+    std::fs::create_dir_all(&config.sandbox_root).unwrap();
+
+    // 1. Python strict TLE: 580ms sleep must NOT pass a 500ms limit (even before hard kill)
+    let single = vec![JudgeTestInput {
+        idx: 1,
+        input_data: "1\n".into(),
+        expected_output: "1".into(),
+        order_sensitive: true,
+    }];
+    let py_strict_tle = judge_python(
+        &config.sandbox_root,
+        "import time\ntime.sleep(0.58)\nprint(input().strip())\n",
+        "stdin",
+        None,
+        500,
+        64,
+        &single,
+        true,
+    )
+    .await
+    .unwrap();
+    assert_eq!(
+        py_strict_tle.verdict, "TLE",
+        "580ms Python run must fail strict 500ms TLE: {:?}",
+        py_strict_tle
+    );
+
+    // 2. Python strict MLE: 80MB alloc must fail a 64MB limit with MLE
+    let py_mle = judge_python(
+        &config.sandbox_root,
+        "a = bytearray(80 * 1024 * 1024)\nprint(len(a))\n",
+        "stdin",
+        None,
+        2000,
+        64,
+        &single,
+        true,
+    )
+    .await
+    .unwrap();
+    assert_eq!(
+        py_mle.verdict, "MLE",
+        "80MB Python alloc must fail 64MB limit with MLE: {:?}",
+        py_mle
+    );
+
+    // 3. Python 30-TC speed & memory accuracy (persistent runner must stay fast)
+    let thirty_tests: Vec<JudgeTestInput> = (1..=30)
+        .map(|i| JudgeTestInput {
+            idx: i,
+            input_data: format!("{} {}\n", i, i * 10),
+            expected_output: format!("{}", i + i * 10),
+            order_sensitive: true,
+        })
+        .collect();
+    let t0 = std::time::Instant::now();
+    let py30 = judge_python(
+        &config.sandbox_root,
+        "a, b = map(int, input().split())\nprint(a + b)\n",
+        "stdin",
+        None,
+        2000,
+        64,
+        &thirty_tests,
+        true,
+    )
+    .await
+    .unwrap();
+    let py30_wall_ms = t0.elapsed().as_millis();
+    assert_eq!(py30.verdict, "AC", "Python 30-TC failed: {:?}", py30);
+    assert_eq!(py30.results.len(), 30);
+    assert!(
+        py30.runtime_ms < 200,
+        "Expected server-like per-test runtime (<200ms), got {}ms",
+        py30.runtime_ms
+    );
+    assert!(
+        py30.memory_kb.unwrap_or(0) > 0,
+        "Expected non-zero Python memory_kb telemetry: {:?}",
+        py30.memory_kb
+    );
+    assert!(
+        py30_wall_ms < 4000,
+        "Expected 30 Python TCs in <4s, took {}ms",
+        py30_wall_ms
+    );
+
+    // 4. Java strict TLE (580ms > 500ms)
+    let jv_tle = judge_java(
+        &config.sandbox_root,
+        "public class Main { public static void main(String[] a) throws Exception { Thread.sleep(580); System.out.println(1); } }",
+        "stdin",
+        None,
+        500,
+        64,
+        &single,
+        true,
+    )
+    .await
+    .unwrap();
+    assert_eq!(
+        jv_tle.verdict, "TLE",
+        "580ms Java run must fail strict 500ms TLE: {:?}",
+        jv_tle
+    );
+
+    // 5. Java strict MLE (80MB alloc on 64MB limit)
+    let jv_mle = judge_java(
+        &config.sandbox_root,
+        "public class Main { public static void main(String[] a) { byte[] b = new byte[80 * 1024 * 1024]; System.out.println(b.length); } }",
+        "stdin",
+        None,
+        2000,
+        64,
+        &single,
+        true,
+    )
+    .await
+    .unwrap();
+    assert_eq!(
+        jv_mle.verdict, "MLE",
+        "80MB Java alloc must fail 64MB limit with MLE: {:?}",
+        jv_mle
+    );
+
+    // 6. Java static-field isolation + System.exit(0) + 30-TC speed
+    let jv_iso_code = r#"
+import java.util.*;
+public class Main {
+    static int counter = 0;
+    public static void main(String[] args) {
+        counter++;
+        Scanner sc = new Scanner(System.in);
+        int a = sc.nextInt();
+        int b = sc.nextInt();
+        System.out.println((a + b) * counter);
+        System.exit(0);
+    }
+}
+"#;
+    let t1 = std::time::Instant::now();
+    let jv30 = judge_java(
+        &config.sandbox_root,
+        jv_iso_code,
+        "stdin",
+        None,
+        2000,
+        64,
+        &thirty_tests,
+        true,
+    )
+    .await
+    .unwrap();
+    let jv30_wall_ms = t1.elapsed().as_millis();
+    assert_eq!(
+        jv30.verdict, "AC",
+        "Java 30-TC static isolation + System.exit(0) failed: {:?}",
+        jv30
+    );
+    assert_eq!(jv30.results.len(), 30);
+    assert!(
+        jv30.runtime_ms < 400,
+        "Expected fast Java per-test runtime (<400ms), got {}ms",
+        jv30.runtime_ms
+    );
+    assert!(
+        jv30.memory_kb.unwrap_or(0) > 0,
+        "Expected non-zero Java memory_kb telemetry: {:?}",
+        jv30.memory_kb
+    );
+    assert!(
+        jv30_wall_ms < 8000,
+        "Expected 30 Java TCs (incl. javac) in <8s, took {}ms",
+        jv30_wall_ms
+    );
+
+    // 7. Lesson quiz_state persistence round-trip via API
+    let pool = init_memory_pool().await.unwrap();
+    let app = build_router(AppState {
+        pool: pool.clone(),
+        config: config.clone(),
+    });
+    let (st, _) = send_json(
+        &app,
+        "POST",
+        "/api/import",
+        Some(json!({
+            "version": "1.0",
+            "courses": [{
+                "slug": "quiz-state-test",
+                "subject": "python",
+                "title": "Quiz State Test",
+                "modules": [{
+                    "slug": "m1",
+                    "title": "M1",
+                    "lessons": [{
+                        "slug": "qs-lesson-1",
+                        "title": "Lesson 1",
+                        "lesson_type": "reading",
+                        "content_md": "Hello",
+                        "checkpoint_quizzes": [{
+                            "question_code": "QS-1",
+                            "prompt_md": "1+1=?",
+                            "options": ["1", "2", "3", "4"],
+                            "correct_answers": [1],
+                            "explanation_md": "2"
+                        }]
+                    }]
+                }]
+            }]
+        })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+
+    let saved_state = json!({
+        "selectedAnswers": {"0": [1]},
+        "checkedQuiz": {"0": true},
+        "passedQuiz": {"0": true},
+        "wrongAttempted": {}
+    });
+    let (st, put_resp) = send_json(
+        &app,
+        "POST",
+        "/api/lessons/qs-lesson-1/progress",
+        Some(json!({
+            "completed": true,
+            "quiz_score": 100,
+            "quiz_state": saved_state
+        })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(put_resp["completed"], true);
+    assert_eq!(put_resp["quiz_state"]["passedQuiz"]["0"], true);
+
+    let (st, get_resp) = send_json(&app, "GET", "/api/lessons/qs-lesson-1", None).await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(get_resp["progress"]["completed"], true);
+    assert_eq!(get_resp["progress"]["quiz_state"]["selectedAnswers"]["0"][0], 1);
+    assert_eq!(get_resp["progress"]["quiz_state"]["checkedQuiz"]["0"], true);
 }

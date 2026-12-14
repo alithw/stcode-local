@@ -463,7 +463,7 @@ pub async fn list_problem_submissions(
     let rows = sqlx::query(
         r#"
         SELECT s.id, s.problem_code, p.title AS problem_title, s.language, s.code,
-               s.verdict, s.passed_count, s.total_count, s.runtime_ms,
+               s.verdict, s.passed_count, s.total_count, s.runtime_ms, s.memory_kb,
                s.compile_error, s.results_json, s.created_at
         FROM submissions s
         LEFT JOIN problems p ON p.id = s.problem_id
@@ -492,6 +492,7 @@ pub async fn list_problem_submissions(
                 passed_count: r.get("passed_count"),
                 total_count: r.get("total_count"),
                 runtime_ms: r.get("runtime_ms"),
+                memory_kb: r.get("memory_kb"),
                 compile_error: r.get("compile_error"),
                 results,
                 created_at: r.get("created_at"),
@@ -509,7 +510,7 @@ pub async fn get_submission(
     let r = sqlx::query(
         r#"
         SELECT s.id, s.problem_code, p.title AS problem_title, s.language, s.code,
-               s.verdict, s.passed_count, s.total_count, s.runtime_ms,
+               s.verdict, s.passed_count, s.total_count, s.runtime_ms, s.memory_kb,
                s.compile_error, s.results_json, s.created_at
         FROM submissions s
         LEFT JOIN problems p ON p.id = s.problem_id
@@ -534,6 +535,7 @@ pub async fn get_submission(
         passed_count: r.get("passed_count"),
         total_count: r.get("total_count"),
         runtime_ms: r.get("runtime_ms"),
+        memory_kb: r.get("memory_kb"),
         compile_error: r.get("compile_error"),
         results,
         created_at: r.get("created_at"),

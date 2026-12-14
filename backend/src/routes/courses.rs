@@ -150,7 +150,7 @@ pub async fn get_lesson(
                m.title AS module_title,
                c.id AS course_id, c.slug AS course_slug, c.title AS course_title,
                COALESCE(lp.completed, 0) AS completed,
-               lp.quiz_score, lp.updated_at
+               lp.quiz_score, lp.updated_at, lp.quiz_state_json
         FROM lessons l
         JOIN modules m ON l.module_id = m.id
         JOIN courses c ON m.course_id = c.id
@@ -244,6 +244,9 @@ pub async fn get_lesson(
 
     let qjson: String = row.get("checkpoint_quizzes_json");
     let checkpoint_quizzes: Value = serde_json::from_str(&qjson).unwrap_or_else(|_| json!([]));
+    let quiz_state: Option<Value> = row
+        .get::<Option<String>, _>("quiz_state_json")
+        .and_then(|s| serde_json::from_str::<Value>(&s).ok());
 
     Ok(Json(LessonDetailResponse {
         lesson: LessonDetailData {
@@ -264,6 +267,7 @@ pub async fn get_lesson(
             completed: row.get::<i64, _>("completed") != 0,
             quiz_score: row.get("quiz_score"),
             updated_at: row.get("updated_at"),
+            quiz_state,
         },
         checkpoint_quizzes,
         problems,
@@ -282,32 +286,56 @@ pub async fn update_lesson_progress(
         .ok_or_else(|| AppError::NotFound(format!("Lesson '{}' not found", slug)))?;
 
     let completed_int = if body.completed { 1 } else { 0 };
+    let quiz_state_str = match body.quiz_state.as_ref() {
+        Some(v) if v.is_object() => {
+            let serialized = serde_json::to_string(v).map_err(|e| AppError::BadRequest(e.to_string()))?;
+            if serialized.len() > 65_536 {
+                return Err(AppError::BadRequest(
+                    "quiz_state payload exceeds 64 KB limit".into(),
+                ));
+            }
+            Some(serialized)
+        }
+        Some(_) => {
+            return Err(AppError::BadRequest(
+                "quiz_state must be a JSON object".into(),
+            ));
+        }
+        None => None,
+    };
     sqlx::query(
         r#"
-        INSERT INTO lesson_progress (lesson_id, completed, quiz_score, updated_at)
-        VALUES (?1, ?2, ?3, datetime('now'))
+        INSERT INTO lesson_progress (lesson_id, completed, quiz_score, quiz_state_json, updated_at)
+        VALUES (?1, ?2, ?3, ?4, datetime('now'))
         ON CONFLICT(lesson_id) DO UPDATE SET
             completed = excluded.completed,
             quiz_score = COALESCE(excluded.quiz_score, lesson_progress.quiz_score),
+            quiz_state_json = COALESCE(excluded.quiz_state_json, lesson_progress.quiz_state_json),
             updated_at = datetime('now')
         "#,
     )
     .bind(lesson_id)
     .bind(completed_int)
     .bind(body.quiz_score)
+    .bind(&quiz_state_str)
     .execute(&state.pool)
     .await?;
 
     let row = sqlx::query(
-        "SELECT completed, quiz_score, updated_at FROM lesson_progress WHERE lesson_id = ?1",
+        "SELECT completed, quiz_score, quiz_state_json, updated_at FROM lesson_progress WHERE lesson_id = ?1",
     )
     .bind(lesson_id)
     .fetch_one(&state.pool)
     .await?;
 
+    let quiz_state: Option<Value> = row
+        .get::<Option<String>, _>("quiz_state_json")
+        .and_then(|s| serde_json::from_str::<Value>(&s).ok());
+
     Ok(Json(LessonProgressDto {
         completed: row.get::<i64, _>("completed") != 0,
         quiz_score: row.get("quiz_score"),
         updated_at: row.get("updated_at"),
+        quiz_state,
     }))
 }

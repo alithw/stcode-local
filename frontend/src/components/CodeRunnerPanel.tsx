@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
-import { ArrowUpRight, FileCode2, Play, Send, Terminal, Trash2 } from 'lucide-react';
+import { ArrowUpRight, Clock, Cpu, FileCode2, Play, Send, Terminal, Trash2 } from 'lucide-react';
 import { parseDatasetSchema } from '../api/client';
+import { formatMemoryKb } from '../lib/codeExplanation';
 import { CodeEditor } from './CodeEditor';
 import type {
   JudgeLanguage,
@@ -70,6 +71,9 @@ export function SqlExpectedOrPre({ raw, isSql }: { raw: string; isSql: boolean }
 export function JudgeResultPanel({
   verdict,
   runtimeMs,
+  memoryKb,
+  timeLimitMs,
+  memoryLimitMb,
   passedCount,
   totalCount,
   compileError,
@@ -81,6 +85,9 @@ export function JudgeResultPanel({
 }: {
   verdict: string;
   runtimeMs: number;
+  memoryKb?: number | null;
+  timeLimitMs?: number;
+  memoryLimitMb?: number;
   passedCount?: number;
   totalCount?: number;
   compileError?: string | null;
@@ -92,6 +99,8 @@ export function JudgeResultPanel({
 }) {
   const safeIdx = Math.min(activeCaseIdx, Math.max(0, (results?.length ?? 1) - 1));
   const active = results?.[safeIdx];
+  const formattedTotalMem = formatMemoryKb(memoryKb);
+  const formattedActiveMem = formatMemoryKb(active?.memory_kb);
 
   return (
     <div className="space-y-3">
@@ -105,9 +114,23 @@ export function JudgeResultPanel({
             </span>
           )}
         </div>
-        <span className="text-xs tabular-nums-mono text-slate-500 dark:text-slate-400">
-          Thời gian: {runtimeMs} ms
-        </span>
+        <div className="flex flex-wrap items-center gap-3 text-xs tabular-nums-mono text-slate-500 dark:text-slate-400">
+          <span className="inline-flex items-center gap-1">
+            <Clock className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
+            <span>
+              {runtimeMs} ms{timeLimitMs ? ` / ${timeLimitMs} ms` : ''}
+            </span>
+          </span>
+          {!isSql && (formattedTotalMem || memoryLimitMb) && (
+            <span className="inline-flex items-center gap-1">
+              <Cpu className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
+              <span>
+                {formattedTotalMem ?? '—'}
+                {memoryLimitMb ? ` / ${memoryLimitMb} MB` : ''}
+              </span>
+            </span>
+          )}
+        </div>
       </div>
 
       {compileError && (
@@ -138,8 +161,10 @@ export function JudgeResultPanel({
               >
                 <span
                   className={`w-1.5 h-1.5 rounded-full ${
-                    r.status === 'AC'
+                    r.status === 'AC' || r.status === 'OK'
                       ? 'bg-emerald-500'
+                      : r.status === 'MLE'
+                      ? 'bg-purple-500'
                       : r.status === 'TLE' || r.status === 'CE'
                       ? 'bg-amber-500'
                       : 'bg-rose-500'
@@ -152,11 +177,18 @@ export function JudgeResultPanel({
 
           {active && (
             <div className="space-y-2.5">
-              <div className="flex items-center gap-2 text-xs">
+              <div className="flex flex-wrap items-center gap-2.5 text-xs">
                 <VerdictBadge verdict={active.status} size="xs" />
                 {active.runtime_ms !== undefined && (
-                  <span className="tabular-nums-mono text-slate-500 dark:text-slate-400">
+                  <span className="inline-flex items-center gap-1 tabular-nums-mono text-slate-500 dark:text-slate-400">
+                    <Clock className="w-3 h-3 text-slate-400" aria-hidden="true" />
                     {active.runtime_ms} ms
+                  </span>
+                )}
+                {!isSql && formattedActiveMem && (
+                  <span className="inline-flex items-center gap-1 tabular-nums-mono text-slate-500 dark:text-slate-400">
+                    <Cpu className="w-3 h-3 text-slate-400" aria-hidden="true" />
+                    {formattedActiveMem}
                   </span>
                 )}
               </div>
@@ -475,6 +507,9 @@ export function CodeRunnerPanel({
                   <JudgeResultPanel
                     verdict={runResult.verdict}
                     runtimeMs={runResult.runtime_ms}
+                    memoryKb={runResult.memory_kb}
+                    timeLimitMs={problem.time_limit_ms}
+                    memoryLimitMb={problem.memory_limit_mb}
                     compileError={runResult.compile_error}
                     results={runResult.results}
                     activeCaseIdx={activeCaseIdx}
@@ -500,6 +535,9 @@ export function CodeRunnerPanel({
                   <JudgeResultPanel
                     verdict={runResult.verdict}
                     runtimeMs={runResult.runtime_ms}
+                    memoryKb={runResult.memory_kb}
+                    timeLimitMs={problem.time_limit_ms}
+                    memoryLimitMb={problem.memory_limit_mb}
                     compileError={runResult.compile_error}
                     results={runResult.results}
                     activeCaseIdx={activeCaseIdx}
@@ -527,6 +565,9 @@ export function CodeRunnerPanel({
                   <JudgeResultPanel
                     verdict={submitResult.verdict}
                     runtimeMs={submitResult.runtime_ms}
+                    memoryKb={submitResult.memory_kb}
+                    timeLimitMs={problem.time_limit_ms}
+                    memoryLimitMb={problem.memory_limit_mb}
                     passedCount={submitResult.passed_count}
                     totalCount={submitResult.total_count}
                     compileError={submitResult.compile_error}
