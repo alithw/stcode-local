@@ -34,7 +34,7 @@ import type {
   LessonQuizState,
   ProblemDetail,
 } from '../types/api';
-import { formatMemoryKb } from '../lib/codeExplanation';
+import { formatMemoryKb, formatRuntimeSec } from '../lib/codeExplanation';
 import { useToast } from '../contexts/ToastContext';
 import { MarkdownView } from '../components/MarkdownView';
 import { ErrorBanner, SkeletonCard } from '../components/EmptyState';
@@ -625,9 +625,10 @@ export function LessonPage() {
         setDetail((prev) => (prev ? { ...prev, problems: nextProblems } : prev));
 
         const memLabel = formatMemoryKb(res.memory_kb);
+        const timeLabel = formatRuntimeSec(res.runtime_ms);
         const perfSummary = memLabel
-          ? `Thời gian: ${res.runtime_ms} ms · Bộ nhớ: ${memLabel}`
-          : `Thời gian chạy: ${res.runtime_ms} ms`;
+          ? `Thời gian: ${timeLabel} · Bộ nhớ: ${memLabel}`
+          : `Thời gian chạy: ${timeLabel}`;
 
         if (nextPending) {
           setNextProblemSuggestion(nextPending.code);
@@ -655,6 +656,7 @@ export function LessonPage() {
         }
       } else {
         const memLabel = formatMemoryKb(res.memory_kb);
+        const timeLabel = formatRuntimeSec(res.runtime_ms);
         setDetail((prev) =>
           prev
             ? {
@@ -673,8 +675,8 @@ export function LessonPage() {
           description: res.compile_error
             ? 'Có lỗi biên dịch'
             : memLabel
-            ? `Thời gian: ${res.runtime_ms} ms · Bộ nhớ: ${memLabel}`
-            : 'Kiểm tra chi tiết test sai bên dưới',
+            ? `Thời gian: ${timeLabel} · Bộ nhớ: ${memLabel}`
+            : `Thời gian: ${timeLabel} · Kiểm tra chi tiết test sai bên dưới`,
         });
       }
     } catch (e) {

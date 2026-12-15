@@ -11,6 +11,7 @@ import {
   Database,
   Eye,
   EyeOff,
+  FolderOpen,
   Home,
   Info,
   KeyRound,
@@ -28,6 +29,7 @@ import { api, parseDatasetSchema } from '../api/client';
 import { useLayoutControls } from '../components/Layout';
 import { useToast } from '../contexts/ToastContext';
 import type { SqlDataset, SqlDialect, SqlExecuteResponse } from '../types/api';
+import { formatRuntimeSec } from '../lib/codeExplanation';
 import { SQL_LAB_CHALLENGES, type SqlLabChallenge } from '../data/sqlLabChallenges';
 import { CodeEditor } from '../components/CodeEditor';
 import { SqlResultGrid } from '../components/SqlResultGrid';
@@ -82,6 +84,41 @@ export function SqlLabPage() {
   const [resultOpen, setResultOpen] = useState(true);
 
   const editorRef = useRef<monacoNs.editor.IStandaloneCodeEditor | null>(null);
+  const sqlFileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const handleOpenSqlFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) {
+      pushToast({ kind: 'error', title: 'File quá lớn', description: 'Giới hạn tối đa 2 MB.' });
+      return;
+    }
+    try {
+      const raw = await file.text();
+      if (raw.includes('\0')) {
+        pushToast({
+          kind: 'error',
+          title: 'Định dạng file không hợp lệ',
+          description: 'Vui lòng chọn file văn bản (.sql hoặc .txt).',
+        });
+        return;
+      }
+      const cleaned = raw.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+      setSql(cleaned);
+      pushToast({
+        kind: 'success',
+        title: `Đã mở file ${file.name}`,
+        description: `${cleaned.split('\n').length} dòng SQL đã nạp vào trình soạn thảo.`,
+      });
+    } catch (err) {
+      pushToast({
+        kind: 'error',
+        title: 'Không thể đọc file',
+        description: err instanceof Error ? err.message : 'Lỗi đọc file cục bộ',
+      });
+    }
+  };
   const stateRef = useRef({ selectedSlug, dialect, sql });
   stateRef.current = { selectedSlug, dialect, sql };
 
@@ -343,6 +380,23 @@ export function SqlLabPage() {
         </div>
 
         <div className="flex items-center gap-2">
+          <input
+            ref={sqlFileInputRef}
+            type="file"
+            accept=".sql,.txt,application/sql,text/plain"
+            onChange={handleOpenSqlFile}
+            className="sr-only"
+            aria-label="Mở file SQL"
+          />
+          <button
+            type="button"
+            onClick={() => sqlFileInputRef.current?.click()}
+            className="btn-secondary text-xs py-1.5"
+            title="Mở câu lệnh SQL từ file trên máy"
+          >
+            <FolderOpen className="w-3.5 h-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">Mở file</span>
+          </button>
           <Link to="/practice?subject=sql" className="btn-secondary text-xs py-1.5">
             <Code2 className="w-3.5 h-3.5" />
             Bài tập SQL
@@ -816,7 +870,7 @@ export function SqlLabPage() {
                   ) : result ? (
                     result.ok ? (
                       <span className="text-[11px] tabular-nums-mono text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
-                        {result.row_count} dòng · {result.runtime_ms} ms
+                        {result.row_count} dòng · {formatRuntimeSec(result.runtime_ms)}
                       </span>
                     ) : (
                       <span className="text-[11px] font-medium text-rose-600 dark:text-rose-400 whitespace-nowrap">

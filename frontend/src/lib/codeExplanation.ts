@@ -353,11 +353,11 @@ function explainPythonSolution(problem: ProblemDetail, code: string): SolutionWa
   });
 
   // Complexity estimate
-  let complexity = `Giới hạn bài: ${problem.time_limit_ms || 2000} ms · ${problem.memory_limit_mb || 128} MB.`;
+  let complexity = `Giới hạn bài: ${formatRuntimeSec(problem.time_limit_ms || 2000)} · ${problem.memory_limit_mb || 128} MB.`;
   if (/\bheapq\b|\bbisect\b|\bsorted\s*\(|\.sort\s*\(/.test(code)) {
-    complexity = `Độ phức tạp chủ đạo $O(N \\log N)$ nhờ sắp xếp/heap/tìm kiếm nhị phân · Giới hạn ${problem.time_limit_ms || 2000} ms / ${problem.memory_limit_mb || 128} MB.`;
+    complexity = `Độ phức tạp chủ đạo $O(N \\log N)$ nhờ sắp xếp/heap/tìm kiếm nhị phân · Giới hạn ${formatRuntimeSec(problem.time_limit_ms || 2000)} / ${problem.memory_limit_mb || 128} MB.`;
   } else if (/\bdeque\b|\bCounter\b|\bdefaultdict\b/.test(code)) {
-    complexity = `Độ phức tạp tuyến tính $O(N)$ (hoặc $O(V+E)$) nhờ cấu trúc tra cứu $O(1)$ · Giới hạn ${problem.time_limit_ms || 2000} ms / ${problem.memory_limit_mb || 128} MB.`;
+    complexity = `Độ phức tạp tuyến tính $O(N)$ (hoặc $O(V+E)$) nhờ cấu trúc tra cứu $O(1)$ · Giới hạn ${formatRuntimeSec(problem.time_limit_ms || 2000)} / ${problem.memory_limit_mb || 128} MB.`;
   }
 
   for (const c of extractInlineComments(code, '#')) {
@@ -437,8 +437,8 @@ function explainJavaSolution(problem: ProblemDetail, code: string): SolutionWalk
 
   const complexity =
     /\bCollections\.sort\b|\bArrays\.sort\b|\bTreeMap\b|\bTreeSet\b|\bPriorityQueue\b/.test(code)
-      ? `Độ phức tạp chủ đạo $O(N \\log N)$ · Giới hạn ${problem.time_limit_ms || 2000} ms / ${problem.memory_limit_mb || 128} MB.`
-      : `Giới hạn bài: ${problem.time_limit_ms || 2000} ms · ${problem.memory_limit_mb || 128} MB (JVM chạy với \`-Xmx${problem.memory_limit_mb || 128}m\`).`;
+      ? `Độ phức tạp chủ đạo $O(N \\log N)$ · Giới hạn ${formatRuntimeSec(problem.time_limit_ms || 2000)} / ${problem.memory_limit_mb || 128} MB.`
+      : `Giới hạn bài: ${formatRuntimeSec(problem.time_limit_ms || 2000)} · ${problem.memory_limit_mb || 128} MB (JVM chạy với \`-Xmx${problem.memory_limit_mb || 128}m\`).`;
 
   for (const c of extractInlineComments(code, '//')) {
     notes.push(c);
@@ -475,11 +475,52 @@ export function buildReferenceCodeExplanation(
   return explainPythonSolution(problem, code);
 }
 
+export function formatRuntimeSec(runtimeMs?: number | null): string {
+  if (runtimeMs === undefined || runtimeMs === null || Number.isNaN(runtimeMs)) {
+    return '—';
+  }
+  const safe = Math.max(0, runtimeMs);
+  if (safe > 0 && safe < 10) {
+    return '0.01s';
+  }
+  return `${(safe / 1000).toFixed(2)}s`;
+}
+
 export function formatMemoryKb(memoryKb?: number | null): string | null {
   if (memoryKb === undefined || memoryKb === null || memoryKb <= 0) return null;
   if (memoryKb < 1024) {
     return `${Math.round(memoryKb)} KB`;
   }
   const mb = memoryKb / 1024;
-  return `${mb >= 100 ? mb.toFixed(0) : mb.toFixed(1)} MB`;
+  return `${mb.toFixed(1)} MB`;
+}
+
+export function formatLanguageLabel(language?: string | null): string {
+  if (!language) return '—';
+  const norm = language.trim().toLowerCase();
+  if (norm === 'python' || norm === 'python3' || norm === 'py') return 'Python 3';
+  if (norm === 'java') return 'Java';
+  if (norm === 'mysql' || norm === 'mariadb') return 'MySQL';
+  if (norm === 'tsql' || norm === 't-sql') return 'T-SQL';
+  if (norm === 'sql') return 'SQL';
+  return language;
+}
+
+export function formatSubmissionTimestamp(iso?: string | null): string {
+  if (!iso) return '—';
+  const trimmed = iso.trim();
+  // SQLite CURRENT_TIMESTAMP emits UTC "YYYY-MM-DD HH:MM:SS" without a timezone suffix.
+  const normalized = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(trimmed)
+    ? `${trimmed.replace(' ', 'T')}Z`
+    : trimmed;
+  const d = new Date(normalized);
+  if (Number.isNaN(d.getTime())) return trimmed;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const hh = pad(d.getHours());
+  const mm = pad(d.getMinutes());
+  const ss = pad(d.getSeconds());
+  const dd = pad(d.getDate());
+  const mo = pad(d.getMonth() + 1);
+  const yy = String(d.getFullYear()).slice(-2);
+  return `${hh}:${mm}:${ss} ${dd}/${mo}/${yy}`;
 }

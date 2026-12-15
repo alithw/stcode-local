@@ -17,6 +17,7 @@ import {
   Search,
   Send,
   Sun,
+  Terminal,
   X,
 } from 'lucide-react';
 import { api } from '../api/client';
@@ -46,7 +47,12 @@ import {
   type ConsoleTab,
 } from '../components/CodeRunnerPanel';
 import { ProblemStatementView, ReferenceSolutionView } from '../components/ProblemStatementView';
-import { formatMemoryKb } from '../lib/codeExplanation';
+import {
+  formatLanguageLabel,
+  formatMemoryKb,
+  formatRuntimeSec,
+  formatSubmissionTimestamp,
+} from '../lib/codeExplanation';
 
 type LeftTab = 'statement' | 'solution' | 'history';
 
@@ -79,6 +85,7 @@ export function ProblemWorkspacePage() {
   const navStatus = searchParams.get('status') || undefined;
   const navSearch = searchParams.get('search') || undefined;
   const navPage = searchParams.get('page') || undefined;
+  const navLimit = searchParams.get('limit') || undefined;
 
   const preservedQuery = useMemo(() => {
     const qs = new URLSearchParams();
@@ -88,9 +95,10 @@ export function ProblemWorkspacePage() {
     if (navStatus && navStatus !== 'all') qs.set('status', navStatus);
     if (navSearch?.trim()) qs.set('search', navSearch.trim());
     if (navPage && navPage !== '1') qs.set('page', navPage);
+    if (navLimit) qs.set('limit', navLimit);
     const s = qs.toString();
     return s ? `?${s}` : '';
-  }, [navSubject, navTopic, navDifficulty, navStatus, navSearch, navPage]);
+  }, [navSubject, navTopic, navDifficulty, navStatus, navSearch, navPage, navLimit]);
 
   const [problem, setProblem] = useState<ProblemDetail | null>(null);
   const [loading, setLoading] = useState(true);
@@ -346,23 +354,25 @@ export function ProblemWorkspacePage() {
       );
       if (res.verdict === 'AC') {
         const memLabel = formatMemoryKb(res.memory_kb);
+        const timeLabel = formatRuntimeSec(res.runtime_ms);
         pushToast({
           kind: 'success',
           title: `Accepted (${res.passed_count}/${res.total_count} test)`,
           description: memLabel
-            ? `Thời gian: ${res.runtime_ms} ms · Bộ nhớ: ${memLabel}`
-            : `Thời gian chạy: ${res.runtime_ms} ms`,
+            ? `Thời gian: ${timeLabel} · Bộ nhớ: ${memLabel}`
+            : `Thời gian chạy: ${timeLabel}`,
         });
       } else {
         const memLabel = formatMemoryKb(res.memory_kb);
+        const timeLabel = formatRuntimeSec(res.runtime_ms);
         pushToast({
           kind: 'error',
           title: `Kết quả: ${res.verdict} (${res.passed_count}/${res.total_count} test)`,
           description: res.compile_error
             ? 'Có lỗi biên dịch'
             : memLabel
-            ? `Thời gian: ${res.runtime_ms} ms · Bộ nhớ: ${memLabel}`
-            : 'Đã mở test đầu tiên bị sai bên dưới',
+            ? `Thời gian: ${timeLabel} · Bộ nhớ: ${memLabel}`
+            : `Thời gian: ${timeLabel} · Đã mở test đầu tiên bị sai bên dưới`,
         });
       }
       loadSubmissions();
@@ -810,24 +820,25 @@ export function ProblemWorkspacePage() {
                           <div className="flex items-center gap-2.5 min-w-0">
                             <VerdictBadge verdict={sub.verdict} size="xs" />
                             <span className="tabular-nums-mono text-xs font-medium text-slate-700 dark:text-slate-300">
-                              {sub.passed_count}/{sub.total_count} test
+                              {sub.passed_count}/{sub.total_count}
                             </span>
-                            <span className="font-mono text-[11px] uppercase text-slate-400">
-                              {sub.language}
+                            <span className="text-xs text-slate-500 dark:text-slate-400">
+                              {formatLanguageLabel(sub.language)}
+                            </span>
+                            <span className="tabular-nums-mono text-[11px] text-slate-400 truncate">
+                              {formatSubmissionTimestamp(sub.created_at)}
                             </span>
                           </div>
-                          <div className="flex items-center gap-3 text-xs tabular-nums-mono text-slate-500 dark:text-slate-400 shrink-0">
-                            <span>{sub.runtime_ms} ms</span>
+                          <div className="flex items-center gap-2.5 text-xs tabular-nums-mono text-slate-500 dark:text-slate-400 shrink-0">
+                            <span className="text-slate-700 dark:text-slate-300">
+                              {formatRuntimeSec(sub.runtime_ms)}
+                            </span>
                             {formatMemoryKb(sub.memory_kb) && (
                               <span>{formatMemoryKb(sub.memory_kb)}</span>
                             )}
-                            <span>
-                              {new Date(sub.created_at).toLocaleString('vi-VN', {
-                                day: '2-digit',
-                                month: '2-digit',
-                                hour: '2-digit',
-                                minute: '2-digit',
-                              })}
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border border-slate-200 dark:border-[#30363D] bg-canvas-light dark:bg-canvas-dark text-[11px] font-sans font-medium text-slate-600 dark:text-slate-300">
+                              <Terminal className="w-3 h-3 text-slate-400" aria-hidden="true" />
+                              Mã
                             </span>
                           </div>
                         </button>

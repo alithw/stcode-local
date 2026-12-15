@@ -303,7 +303,7 @@ pub async fn get_dashboard(State(state): State<AppState>) -> AppResult<Json<Valu
     let sub_rows = sqlx::query(
         r#"
         SELECT s.id, s.problem_code, p.title AS problem_title, p.subject,
-               s.language, s.verdict, s.passed_count, s.total_count, s.runtime_ms, s.created_at
+               s.language, s.verdict, s.passed_count, s.total_count, s.runtime_ms, s.memory_kb, s.created_at
         FROM submissions s
         LEFT JOIN problems p ON p.id = s.problem_id
         ORDER BY s.created_at DESC, s.id DESC
@@ -326,6 +326,7 @@ pub async fn get_dashboard(State(state): State<AppState>) -> AppResult<Json<Valu
                 "passed_count": r.get::<i64, _>("passed_count"),
                 "total_count": r.get::<i64, _>("total_count"),
                 "runtime_ms": r.get::<i64, _>("runtime_ms"),
+                "memory_kb": r.get::<Option<i64>, _>("memory_kb"),
                 "created_at": r.get::<String, _>("created_at"),
             })
         })

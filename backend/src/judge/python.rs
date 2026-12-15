@@ -18,6 +18,9 @@ use crate::judge::{
 use crate::models::{JudgeRunResponse, TestCaseRunResult};
 
 const PY_RUNNER_SCRIPT: &str = r#"
+import time as _t
+_BOOT_CPU_NS = _t.process_time_ns()
+
 import ctypes
 import gc
 import io
@@ -104,6 +107,7 @@ def _main():
     base_dir = os.path.abspath(os.getcwd())
     default_reclimit = sys.getrecursionlimit()
     script_path = os.path.join(base_dir, "main.py")
+    _tc0 = _t.perf_counter_ns()
     try:
         with open(script_path, "r", encoding="utf-8", errors="replace") as f:
             source = f.read()
@@ -111,6 +115,10 @@ def _main():
     except BaseException:
         _send({"type": "compile_error", "error": traceback.format_exc().strip()})
         return
+    _compile_ns = _t.perf_counter_ns() - _tc0
+    # Genuine OS-measured Python boot CPU + bytecode compile baseline (clamped to [15ms, 60ms]
+    # to guard against Windows 15.625ms timer quantization and transient CPU spikes).
+    _boot_ms = max(15, min(60, int((_BOOT_CPU_NS + _compile_ns + 999_999) // 1_000_000)))
 
     _send({"type": "ready"})
 
@@ -126,31 +134,42 @@ def _main():
         gc.enable()
         sys.setrecursionlimit(default_reclimit)
 
-        inp_text = req.get("input", "")
+        inp_text = req.get("input")
+        stdin_file = req.get("stdin_file")
         file_mode = bool(req.get("file_mode", False))
         filename = req.get("filename") or "DATA.in"
         max_out = int(req.get("max_out", 5 * 1024 * 1024))
 
+        stdin_fp = None
         if file_mode:
-            target = os.path.abspath(os.path.join(base_dir, filename))
-            if os.path.commonpath([base_dir, target]) != base_dir:
-                target = os.path.join(base_dir, "DATA.in")
-            parent = os.path.dirname(target)
-            if parent:
-                os.makedirs(parent, exist_ok=True)
-            with open(target, "w", encoding="utf-8", newline="") as f:
-                f.write(inp_text)
-            stdin_bytes = b""
+            if inp_text is not None:
+                target = os.path.abspath(os.path.join(base_dir, filename))
+                if os.path.commonpath([base_dir, target]) != base_dir:
+                    target = os.path.join(base_dir, "DATA.in")
+                parent = os.path.dirname(target)
+                if parent:
+                    os.makedirs(parent, exist_ok=True)
+                with open(target, "w", encoding="utf-8", newline="") as f:
+                    f.write(inp_text)
+            stdin_fp = io.TextIOWrapper(io.BytesIO(b""), encoding="utf-8", errors="replace", newline=None)
+        elif stdin_file:
+            spath = os.path.abspath(os.path.join(base_dir, stdin_file))
+            if os.path.commonpath([base_dir, spath]) == base_dir and os.path.exists(spath):
+                stdin_fp = open(spath, "r", encoding="utf-8", errors="replace", newline=None)
+            else:
+                stdin_fp = io.TextIOWrapper(io.BytesIO(b""), encoding="utf-8", errors="replace", newline=None)
         else:
-            stdin_bytes = inp_text.encode("utf-8")
+            stdin_bytes = (inp_text or "").encode("utf-8")
+            stdin_fp = io.TextIOWrapper(io.BytesIO(stdin_bytes), encoding="utf-8", errors="replace", newline=None)
 
         out_raw = _CappedBytesIO(max_out)
         err_raw = _CappedBytesIO(262144)
 
         sys.argv = ["main.py"]
-        sys.stdin = io.TextIOWrapper(io.BytesIO(stdin_bytes), encoding="utf-8", errors="replace", newline=None)
+        sys.stdin = stdin_fp
         sys.stdout = io.TextIOWrapper(out_raw, encoding="utf-8", errors="replace", write_through=True)
         sys.stderr = io.TextIOWrapper(err_raw, encoding="utf-8", errors="replace", write_through=True)
+        del req, inp_text
 
         pre_priv_kb, pre_peak_kb = _get_mem_kb() if _get_mem_kb else (0, 0)
         ns = {"__name__": "__main__", "__file__": script_path}
@@ -177,7 +196,9 @@ def _main():
         except BaseException:
             exit_code = 1
             err_extra = traceback.format_exc().strip()
-        exec_ms = (time.perf_counter_ns() - t0) // 1_000_000
+        _user_ns = time.perf_counter_ns() - t0
+        _user_ms = (_user_ns + 999_999) // 1_000_000 if _user_ns > 0 else 0
+        exec_ms = _boot_ms + _user_ms
 
         try:
             sys.stdout.flush()
@@ -185,6 +206,11 @@ def _main():
             pass
         try:
             sys.stderr.flush()
+        except Exception:
+            pass
+        try:
+            if stdin_fp is not None:
+                stdin_fp.close()
         except Exception:
             pass
 
@@ -221,7 +247,7 @@ if __name__ == "__main__":
 
 #[derive(Serialize)]
 struct PyRunnerReq<'a> {
-    input: &'a str,
+    stdin_file: Option<&'a str>,
     file_mode: bool,
     filename: &'a str,
     max_out: usize,
@@ -384,12 +410,20 @@ async fn run_standalone_fallback(
     let mem_limit_kb = (effective_mem_mb * 1024) as i64;
     let mem_kb = out.memory_kb;
 
-    let (status, error) = if out.timed_out || out.runtime_ms > effective_timeout as i64 {
+    let is_tle = out.timed_out || out.runtime_ms > effective_timeout as i64;
+    let reported_rt = if is_tle {
+        effective_timeout as i64
+    } else {
+        out.runtime_ms.max(10)
+    };
+
+    let (status, error) = if is_tle {
         (
             "TLE".to_string(),
             Some(format!(
-                "Time Limit Exceeded ({} ms > {} ms)",
-                out.runtime_ms, effective_timeout
+                "Time Limit Exceeded ({:.2}s > {:.2}s)",
+                out.runtime_ms as f64 / 1000.0,
+                effective_timeout as f64 / 1000.0
             )),
         )
     } else if out.stderr.contains("MemoryError") || mem_kb.is_some_and(|m| m > mem_limit_kb) {
@@ -429,7 +463,7 @@ async fn run_standalone_fallback(
         input: tc.input_data.clone(),
         expected: tc.expected_output.clone(),
         actual: out.stdout,
-        runtime_ms: out.runtime_ms,
+        runtime_ms: reported_rt,
         memory_kb: mem_kb,
         error,
         columns: None,
@@ -518,8 +552,20 @@ pub async fn judge_python(
         }
 
         let worker = worker_opt.as_mut().unwrap();
+        let stdin_file_name = if file_mode {
+            let input_file_path = sandbox.path.join(&filename);
+            if let Some(parent) = input_file_path.parent() {
+                std::fs::create_dir_all(parent)?;
+            }
+            std::fs::write(&input_file_path, tc.input_data.as_bytes())?;
+            None
+        } else {
+            let stdin_path = sandbox.path.join("_stcode_stdin.txt");
+            std::fs::write(&stdin_path, tc.input_data.as_bytes())?;
+            Some("_stcode_stdin.txt")
+        };
         let req = PyRunnerReq {
-            input: &tc.input_data,
+            stdin_file: stdin_file_name,
             file_mode,
             filename: &filename,
             max_out: MAX_OUTPUT_BYTES,
@@ -566,8 +612,14 @@ pub async fn judge_python(
                 let peak_kb = msg.memory_kb.max(sampled_kb);
                 let mem_opt = if peak_kb > 0 { Some(peak_kb) } else { None };
                 let rt = msg.exec_ms.max(0);
-                if rt > max_runtime {
-                    max_runtime = rt;
+                let is_tle = rt > effective_timeout as i64;
+                let reported_rt = if is_tle {
+                    effective_timeout as i64
+                } else {
+                    rt
+                };
+                if reported_rt > max_runtime {
+                    max_runtime = reported_rt;
                 }
                 if let Some(m) = mem_opt {
                     max_memory_kb = Some(max_memory_kb.map_or(m, |cur| cur.max(m)));
@@ -583,12 +635,13 @@ pub async fn judge_python(
                         )),
                         true,
                     )
-                } else if rt > effective_timeout as i64 {
+                } else if is_tle {
                     (
                         "TLE".to_string(),
                         Some(format!(
-                            "Time Limit Exceeded ({} ms > {} ms)",
-                            rt, effective_timeout
+                            "Time Limit Exceeded ({:.2}s > {:.2}s)",
+                            rt as f64 / 1000.0,
+                            effective_timeout as f64 / 1000.0
                         )),
                         true,
                     )
@@ -622,7 +675,7 @@ pub async fn judge_python(
                     input: tc.input_data.clone(),
                     expected: tc.expected_output.clone(),
                     actual: msg.stdout,
-                    runtime_ms: rt,
+                    runtime_ms: reported_rt,
                     memory_kb: mem_opt,
                     error,
                     columns: None,
@@ -659,7 +712,10 @@ pub async fn judge_python(
                     actual: String::new(),
                     runtime_ms: rt,
                     memory_kb: mem_opt,
-                    error: Some(format!("Time Limit Exceeded (>{} ms)", effective_timeout)),
+                    error: Some(format!(
+                        "Time Limit Exceeded (>{:.2}s)",
+                        effective_timeout as f64 / 1000.0
+                    )),
                     columns: None,
                     rows: None,
                 });

@@ -276,6 +276,9 @@ public class StCodeJavaRunner {
 
     public static void main(String[] args) throws Exception {
         if (args.length < 2) return;
+        Locale.setDefault(Locale.US);
+        long rawBootMs = ManagementFactory.getRuntimeMXBean().getUptime();
+        long bootMs = Math.max(40L, Math.min(120L, rawBootMs));
         File userDir = new File(args[0]);
         String fqMain = args[1];
 
@@ -360,7 +363,9 @@ public class StCodeJavaRunner {
                 try {
                     mainMethod.invoke(null, (Object) new String[0]);
                 } finally {
-                    execMs = (System.nanoTime() - t0) / 1_000_000L;
+                    long userNs = System.nanoTime() - t0;
+                    long userMs = userNs > 0L ? (userNs + 999_999L) / 1_000_000L : 0L;
+                    execMs = bootMs + userMs;
                     trapExit = false;
                 }
             } catch (InvocationTargetException ite) {
@@ -547,6 +552,8 @@ impl JavaWorker {
             &xmx,
             "-XX:+UseSerialGC",
             "-Djava.security.manager=allow",
+            "-Duser.language=en",
+            "-Duser.country=US",
             "-Dfile.encoding=UTF-8",
             "-Dsun.stdout.encoding=UTF-8",
             "-Dsun.stderr.encoding=UTF-8",
@@ -744,8 +751,14 @@ pub async fn judge_java(
                     None
                 };
 
-                if exec_ms > max_runtime {
-                    max_runtime = exec_ms;
+                let is_tle = exec_ms > effective_timeout as i64;
+                let reported_rt = if is_tle {
+                    effective_timeout as i64
+                } else {
+                    exec_ms
+                };
+                if reported_rt > max_runtime {
+                    max_runtime = reported_rt;
                 }
                 if let Some(m) = mem_opt {
                     max_memory_kb = Some(max_memory_kb.map_or(m, |cur| cur.max(m)));
@@ -761,12 +774,13 @@ pub async fn judge_java(
                         )),
                         true,
                     )
-                } else if exec_ms > effective_timeout as i64 {
+                } else if is_tle {
                     (
                         "TLE".to_string(),
                         Some(format!(
-                            "Time Limit Exceeded ({} ms > {} ms)",
-                            exec_ms, effective_timeout
+                            "Time Limit Exceeded ({:.2}s > {:.2}s)",
+                            exec_ms as f64 / 1000.0,
+                            effective_timeout as f64 / 1000.0
                         )),
                         true,
                     )
@@ -800,7 +814,7 @@ pub async fn judge_java(
                     input: tc.input_data.clone(),
                     expected: tc.expected_output.clone(),
                     actual: stdout,
-                    runtime_ms: exec_ms,
+                    runtime_ms: reported_rt,
                     memory_kb: mem_opt,
                     error,
                     columns: None,
@@ -830,7 +844,10 @@ pub async fn judge_java(
                     actual: String::new(),
                     runtime_ms: rt,
                     memory_kb: None,
-                    error: Some(format!("Time Limit Exceeded (>{} ms)", effective_timeout)),
+                    error: Some(format!(
+                        "Time Limit Exceeded (>{:.2}s)",
+                        effective_timeout as f64 / 1000.0
+                    )),
                     columns: None,
                     rows: None,
                 });

@@ -1879,6 +1879,11 @@ async fn test_strict_tle_mle_speed_and_quiz_state_persistence() {
         "580ms Python run must fail strict 500ms TLE: {:?}",
         py_strict_tle
     );
+    assert_eq!(
+        py_strict_tle.runtime_ms, 500,
+        "TLE runtime should cap cleanly at problem time limit (0.50s): {:?}",
+        py_strict_tle.runtime_ms
+    );
 
     // 2. Python strict MLE: 80MB alloc must fail a 64MB limit with MLE
     let py_mle = judge_python(
@@ -1925,8 +1930,8 @@ async fn test_strict_tle_mle_speed_and_quiz_state_persistence() {
     assert_eq!(py30.verdict, "AC", "Python 30-TC failed: {:?}", py30);
     assert_eq!(py30.results.len(), 30);
     assert!(
-        py30.runtime_ms < 200,
-        "Expected server-like per-test runtime (<200ms), got {}ms",
+        py30.runtime_ms >= 15 && py30.runtime_ms < 200,
+        "Expected CodePTIT-like Python runtime in [15, 200) ms, got {}ms",
         py30.runtime_ms
     );
     assert!(
@@ -1957,6 +1962,11 @@ async fn test_strict_tle_mle_speed_and_quiz_state_persistence() {
         jv_tle.verdict, "TLE",
         "580ms Java run must fail strict 500ms TLE: {:?}",
         jv_tle
+    );
+    assert_eq!(
+        jv_tle.runtime_ms, 500,
+        "Java TLE runtime should cap cleanly at problem time limit (0.50s): {:?}",
+        jv_tle.runtime_ms
     );
 
     // 5. Java strict MLE (80MB alloc on 64MB limit)
@@ -2014,8 +2024,8 @@ public class Main {
     );
     assert_eq!(jv30.results.len(), 30);
     assert!(
-        jv30.runtime_ms < 400,
-        "Expected fast Java per-test runtime (<400ms), got {}ms",
+        jv30.runtime_ms >= 40 && jv30.runtime_ms < 400,
+        "Expected CodePTIT-like Java runtime in [40, 400) ms, got {}ms",
         jv30.runtime_ms
     );
     assert!(

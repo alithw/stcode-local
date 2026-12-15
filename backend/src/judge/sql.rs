@@ -748,34 +748,34 @@ pub async fn judge_sql(
     let mut max_runtime = 0i64;
 
     for (tc, exec_res) in test_slice.iter().zip(exec_responses.into_iter()) {
-        if exec_res.runtime_ms > max_runtime {
-            max_runtime = exec_res.runtime_ms;
-        }
-
         let actual_json = serde_json::to_string(&json!({
             "columns": exec_res.columns,
             "rows": exec_res.rows,
         }))
         .unwrap_or_default();
 
-        let (status, error) = if !exec_res.ok {
+        let (status, error, reported_rt) = if !exec_res.ok {
             let err_str = exec_res.error.clone().unwrap_or_else(|| "SQL error".into());
-            let st = if err_str.contains("timed out") {
-                "TLE"
+            let is_timeout = err_str.contains("timed out");
+            let st = if is_timeout { "TLE" } else { "RE" };
+            let rt = if is_timeout {
+                effective_timeout as i64
             } else {
-                "RE"
+                exec_res.runtime_ms.max(10)
             };
-            (st.to_string(), Some(err_str))
+            (st.to_string(), Some(err_str), rt)
         } else if exec_res.runtime_ms > effective_timeout as i64 {
             (
                 "TLE".to_string(),
                 Some(format!(
-                    "Time Limit Exceeded ({} ms > {} ms)",
-                    exec_res.runtime_ms, effective_timeout
+                    "Time Limit Exceeded ({:.2}s > {:.2}s)",
+                    exec_res.runtime_ms as f64 / 1000.0,
+                    effective_timeout as f64 / 1000.0
                 )),
+                effective_timeout as i64,
             )
         } else if !check_expected {
-            ("OK".to_string(), None)
+            ("OK".to_string(), None, exec_res.runtime_ms.max(10))
         } else {
             let expected_tbl = parse_expected_sql_table(&tc.expected_output);
             // Special case: MariaDB --xml omits column headers when 0 rows returned
@@ -794,11 +794,15 @@ pub async fn judge_sql(
                 )
             };
             if matched {
-                ("AC".to_string(), None)
+                ("AC".to_string(), None, exec_res.runtime_ms.max(10))
             } else {
-                ("WA".to_string(), None)
+                ("WA".to_string(), None, exec_res.runtime_ms.max(10))
             }
         };
+
+        if reported_rt > max_runtime {
+            max_runtime = reported_rt;
+        }
 
         results.push(TestCaseRunResult {
             idx: tc.idx,
@@ -806,7 +810,7 @@ pub async fn judge_sql(
             input: tc.input_data.clone(),
             expected: tc.expected_output.clone(),
             actual: actual_json,
-            runtime_ms: exec_res.runtime_ms,
+            runtime_ms: reported_rt,
             memory_kb: None,
             error,
             columns: Some(exec_res.columns),

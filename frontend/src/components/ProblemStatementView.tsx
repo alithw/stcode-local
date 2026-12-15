@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import { parseDatasetSchema } from '../api/client';
 import type { JudgeLanguage, ProblemDetail } from '../types/api';
-import { buildReferenceCodeExplanation } from '../lib/codeExplanation';
+import { buildReferenceCodeExplanation, formatRuntimeSec } from '../lib/codeExplanation';
 import { MarkdownView } from './MarkdownView';
 import { HighlightedCode } from './HighlightedCode';
 import { SqlExpectedOrPre } from './CodeRunnerPanel';
@@ -598,7 +598,7 @@ export function ProblemStatementView({
           <>
             <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-mono rounded border border-slate-200 dark:border-[#30363D] text-slate-600 dark:text-slate-400">
               <Clock className="w-3 h-3" />
-              {problem.time_limit_ms || 2000} ms
+              {formatRuntimeSec(problem.time_limit_ms || 2000)}
             </span>
             <span className="inline-flex items-center px-2 py-0.5 text-[11px] font-mono rounded border border-slate-200 dark:border-[#30363D] text-slate-600 dark:text-slate-400">
               {problem.memory_limit_mb || 128} MB

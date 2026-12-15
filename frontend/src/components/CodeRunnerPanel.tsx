@@ -1,7 +1,8 @@
-import React, { useEffect, useRef } from 'react';
-import { ArrowUpRight, Clock, Cpu, FileCode2, Play, Send, Terminal, Trash2 } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, Clock, Cpu, FileCode2, FolderOpen, Play, Send, Terminal, Trash2 } from 'lucide-react';
 import { parseDatasetSchema } from '../api/client';
-import { formatMemoryKb } from '../lib/codeExplanation';
+import { useToast } from '../contexts/ToastContext';
+import { formatMemoryKb, formatRuntimeSec } from '../lib/codeExplanation';
 import { CodeEditor } from './CodeEditor';
 import type {
   JudgeLanguage,
@@ -118,7 +119,8 @@ export function JudgeResultPanel({
           <span className="inline-flex items-center gap-1">
             <Clock className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
             <span>
-              {runtimeMs} ms{timeLimitMs ? ` / ${timeLimitMs} ms` : ''}
+              {formatRuntimeSec(runtimeMs)}
+              {timeLimitMs ? ` / ${formatRuntimeSec(timeLimitMs)}` : ''}
             </span>
           </span>
           {!isSql && (formattedTotalMem || memoryLimitMb) && (
@@ -182,7 +184,7 @@ export function JudgeResultPanel({
                 {active.runtime_ms !== undefined && (
                   <span className="inline-flex items-center gap-1 tabular-nums-mono text-slate-500 dark:text-slate-400">
                     <Clock className="w-3 h-3 text-slate-400" aria-hidden="true" />
-                    {active.runtime_ms} ms
+                    {formatRuntimeSec(active.runtime_ms)}
                   </span>
                 )}
                 {!isSql && formattedActiveMem && (
@@ -304,8 +306,86 @@ export function CodeRunnerPanel({
   splitStorageKey = 'stcode:split:runner-v',
   showRunSubmitButtons = false,
 }: CodeRunnerPanelProps) {
+  const { pushToast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [draggingFile, setDraggingFile] = useState(false);
+
   const supportedDialects = parseSupportedDialects(problem);
   const monacoLanguage = language === 'python' ? 'python' : language === 'java' ? 'java' : 'sql';
+  const fileAccept =
+    language === 'python'
+      ? '.py,.txt,text/x-python,text/plain'
+      : language === 'java'
+      ? '.java,.txt,text/x-java-source,text/plain'
+      : '.sql,.txt,application/sql,text/plain';
+
+  const loadCodeFromFile = async (file: File) => {
+    const MAX_CODE_BYTES = 2 * 1024 * 1024;
+    if (file.size > MAX_CODE_BYTES) {
+      pushToast({
+        kind: 'error',
+        title: 'File quá lớn',
+        description: `Giới hạn tối đa 2 MB (file đã chọn: ${(file.size / (1024 * 1024)).toFixed(1)} MB).`,
+      });
+      return;
+    }
+    try {
+      const raw = await file.text();
+      if (raw.includes('\0')) {
+        pushToast({
+          kind: 'error',
+          title: 'Định dạng file không hợp lệ',
+          description: 'Vui lòng chọn file mã nguồn văn bản (.py, .java, .sql, .txt).',
+        });
+        return;
+      }
+      // Strip UTF-8 BOM and normalize line endings so Python/Java compilers never choke on \ufeff
+      const cleaned = raw.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+      onSourceCodeChange(cleaned);
+      pushToast({
+        kind: 'success',
+        title: `Đã mở file ${file.name}`,
+        description: `${cleaned.split('\n').length} dòng đã nạp vào trình soạn thảo.`,
+      });
+    } catch (e) {
+      pushToast({
+        kind: 'error',
+        title: 'Không thể đọc file',
+        description: e instanceof Error ? e.message : 'Lỗi đọc file cục bộ',
+      });
+    }
+  };
+
+  const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    // Reset input value so re-opening the exact same file after external edits still triggers onChange
+    e.target.value = '';
+    if (file) {
+      void loadCodeFromFile(file);
+    }
+  };
+
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    if (!e.dataTransfer.types.includes('Files')) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
+    if (!draggingFile) setDraggingFile(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
+    if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+    setDraggingFile(false);
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    if (!e.dataTransfer.files?.length) return;
+    e.preventDefault();
+    setDraggingFile(false);
+    const file = e.dataTransfer.files[0];
+    if (file) {
+      void loadCodeFromFile(file);
+    }
+  };
 
   const latestRef = useRef({ consoleTab, onRun, onSubmit });
   latestRef.current = { consoleTab, onRun, onSubmit };
@@ -332,7 +412,30 @@ export function CodeRunnerPanel({
   };
 
   return (
-    <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden bg-canvas-light dark:bg-canvas-dark">
+    <div
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
+      className="relative flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden bg-canvas-light dark:bg-canvas-dark"
+    >
+      {draggingFile && (
+        <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-accent/10 dark:bg-blue-500/15 border-2 border-dashed border-accent dark:border-blue-400 backdrop-blur-[1px]">
+          <div className="px-4 py-2.5 rounded-lg bg-surface-light dark:bg-surface-dark border border-accent/40 shadow-lg flex items-center gap-2 text-xs font-semibold text-accent dark:text-blue-400">
+            <FolderOpen className="w-4 h-4" aria-hidden="true" />
+            Thả file mã nguồn vào đây để nạp vào trình soạn thảo
+          </div>
+        </div>
+      )}
+
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept={fileAccept}
+        onChange={handleFileInputChange}
+        className="sr-only"
+        aria-label="Mở mã nguồn từ file"
+      />
+
       {/* Editor Header Bar */}
       <div className="h-10 px-3 border-b border-slate-200/80 dark:border-[#30363D] bg-recessed-light/60 dark:bg-recessed-dark/60 flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2 min-w-0">
@@ -379,6 +482,16 @@ export function CodeRunnerPanel({
               <span className="hidden sm:inline">Khung gợi ý</span>
             </button>
           )}
+
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="btn-ghost text-xs py-1 px-2"
+            title="Mở mã nguồn từ file trên máy (hoặc kéo thả file vào vùng code)"
+          >
+            <FolderOpen className="w-3.5 h-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">Mở file</span>
+          </button>
 
           <button
             type="button"

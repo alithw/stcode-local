@@ -29,7 +29,7 @@ pub async fn list_problems(
     Query(q): Query<ProblemListQuery>,
 ) -> AppResult<Json<ProblemListResponse>> {
     let page = q.page.unwrap_or(1).max(1);
-    let limit = q.limit.unwrap_or(50).clamp(1, 500);
+    let limit = q.limit.unwrap_or(50).clamp(1, 2000);
     let offset = (page - 1) * limit;
 
     let subject_filter = q

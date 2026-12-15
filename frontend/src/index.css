@@ -254,6 +254,63 @@
   color: #E6EDF3;
 }
 
+/* Native modal dialog backdrop & scroll containment */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  background-color: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(2px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Progressive enhancement for customizable native <select> menus */
+@supports (appearance: base-select) {
+  .branded-select,
+  .branded-select::picker(select) {
+    appearance: base-select;
+  }
+
+  .branded-select {
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .branded-select::picker(select) {
+    margin-block-start: 0.25rem;
+    padding: 0.25rem;
+    border-radius: 0.5rem;
+    border: 1px solid rgb(226 232 240);
+    background-color: #ffffff;
+    color: #0f172a;
+    box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.14);
+  }
+
+  .dark .branded-select::picker(select) {
+    border-color: #30363d;
+    background-color: #161b22;
+    color: #f0f6fc;
+    box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.55);
+  }
+
+  .branded-select option {
+    padding: 0.45rem 0.65rem;
+    border-radius: 0.375rem;
+    cursor: pointer;
+  }
+
+  .branded-select option:hover,
+  .branded-select option:focus {
+    background-color: rgba(37, 99, 235, 0.1);
+  }
+
+  .dark .branded-select option:hover,
+  .dark .branded-select option:focus {
+    background-color: rgba(59, 130, 246, 0.18);
+  }
+}
+
 /* Refined scrollbars */
 ::-webkit-scrollbar {
   width: 7px;
