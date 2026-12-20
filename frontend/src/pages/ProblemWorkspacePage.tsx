@@ -760,6 +760,28 @@ export function ProblemWorkspacePage() {
                   activeLanguage={language}
                   showHints
                   showSolution
+                  onInsertFixedMain={(fixedCode) => {
+                    const trimmedMain = fixedCode.trim();
+                    if (!trimmedMain) return;
+                    if (!sourceCode.trim()) {
+                      setSourceCode(trimmedMain + '\n');
+                      pushToast({
+                        kind: 'info',
+                        title: 'Đã chèn hàm main có sẵn vào trình soạn thảo',
+                      });
+                    } else if (sourceCode.includes(trimmedMain)) {
+                      pushToast({
+                        kind: 'info',
+                        title: 'Hàm main có sẵn đã có trong trình soạn thảo',
+                      });
+                    } else {
+                      setSourceCode(`${sourceCode.trimEnd()}\n\n${trimmedMain}\n`);
+                      pushToast({
+                        kind: 'info',
+                        title: 'Đã ghép hàm main có sẵn vào cuối trình soạn thảo',
+                      });
+                    }
+                  }}
                   onLoadSolution={(sol) => {
                     setSourceCode(sol);
                     pushToast({

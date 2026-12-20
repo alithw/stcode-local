@@ -597,7 +597,12 @@ export function CodeRunnerPanel({
                 <div className="flex items-center justify-between gap-2">
                   <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
                     Dữ liệu đầu vào tùy chỉnh (
-                    {problem.input_mode === 'file' ? problem.input_filename || 'DATA.in' : 'stdin'})
+                    {problem.input_mode === 'file'
+                      ? problem.input_filename || 'DATA.in'
+                      : problem.input_mode === 'multi_file'
+                        ? 'multi-file JSON'
+                        : 'stdin'}
+                    )
                   </label>
                   <button
                     type="button"

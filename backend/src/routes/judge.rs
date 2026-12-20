@@ -2,9 +2,13 @@ use axum::{extract::State, Json};
 use sqlx::Row;
 
 use crate::error::{AppError, AppResult};
-use crate::judge::{java::judge_java, python::judge_python, sql::judge_sql, JudgeTestInput};
+use crate::judge::{
+    java::judge_java_with_options, python::judge_python_with_options, sql::judge_sql, JudgeOptions,
+    JudgeTestInput,
+};
 use crate::models::{
-    JudgeRunRequest, JudgeRunResponse, JudgeSubmitRequest, JudgeSubmitResponse,
+    parse_preset_files_json, JudgeRunRequest, JudgeRunResponse, JudgeSubmitRequest,
+    JudgeSubmitResponse, PresetFileDto,
 };
 use crate::AppState;
 
@@ -16,6 +20,9 @@ struct ProblemJudgeMeta {
     memory_limit_mb: i64,
     input_mode: String,
     input_filename: Option<String>,
+    fixed_main_code: Option<String>,
+    fixed_main_mode: String,
+    preset_files: Vec<PresetFileDto>,
     sql_dataset_id: Option<i64>,
     sql_verify_sql: Option<String>,
 }
@@ -27,6 +34,7 @@ async fn load_problem_meta(
     let row = sqlx::query(
         r#"
         SELECT id, code, subject, time_limit_ms, memory_limit_mb, input_mode, input_filename,
+               fixed_main_code, fixed_main_mode, preset_files_json,
                sql_dataset_id, sql_verify_sql
         FROM problems
         WHERE code = ?1
@@ -37,6 +45,9 @@ async fn load_problem_meta(
     .await?
     .ok_or_else(|| AppError::NotFound(format!("Problem '{}' not found", code)))?;
 
+    let preset_files_raw: String = row.get("preset_files_json");
+    let preset_files = parse_preset_files_json(&preset_files_raw);
+
     Ok(ProblemJudgeMeta {
         id: row.get("id"),
         code: row.get("code"),
@@ -45,6 +56,9 @@ async fn load_problem_meta(
         memory_limit_mb: row.get("memory_limit_mb"),
         input_mode: row.get("input_mode"),
         input_filename: row.get("input_filename"),
+        fixed_main_code: row.get("fixed_main_code"),
+        fixed_main_mode: row.get("fixed_main_mode"),
+        preset_files,
         sql_dataset_id: row.get("sql_dataset_id"),
         sql_verify_sql: row.get("sql_verify_sql"),
     })
@@ -124,8 +138,14 @@ async fn execute_judge(
     let tl = meta.time_limit_ms.max(200) as u64;
     let ml = meta.memory_limit_mb.clamp(16, 2048) as u64;
 
+    let options = JudgeOptions {
+        fixed_main_code: meta.fixed_main_code.as_deref(),
+        fixed_main_mode: &meta.fixed_main_mode,
+        preset_files: &meta.preset_files,
+    };
+
     match lang.as_str() {
-        "python" | "py" | "python3" => judge_python(
+        "python" | "py" | "python3" => judge_python_with_options(
             &state.config.sandbox_root,
             code,
             &meta.input_mode,
@@ -134,10 +154,11 @@ async fn execute_judge(
             ml,
             tests,
             check_expected,
+            &options,
         )
         .await
         .map_err(AppError::Internal),
-        "java" => judge_java(
+        "java" => judge_java_with_options(
             &state.config.sandbox_root,
             code,
             &meta.input_mode,
@@ -146,6 +167,7 @@ async fn execute_judge(
             ml,
             tests,
             check_expected,
+            &options,
         )
         .await
         .map_err(AppError::Internal),

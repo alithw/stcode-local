@@ -11,8 +11,11 @@ import {
   Database,
   Eye,
   EyeOff,
+  FileCode2,
+  FolderOpen,
   KeyRound,
   Lightbulb,
+  Lock,
   Sparkles,
   Table2,
 } from 'lucide-react';
@@ -95,6 +98,10 @@ function buildProblemHints(problem: ProblemDetail, language: JudgeLanguage): Hin
       dataParts.push(
         `Mở tệp "${problem.input_filename || 'DATA.in'}" bằng \`with open(..., "r", encoding="utf-8")\` để đọc dữ liệu an toàn theo từng dòng hoặc tách token.`
       );
+    } else if (problem.input_mode === 'multi_file') {
+      dataParts.push(
+        'Bài tập cung cấp nhiều tệp / tệp nhị phân trong thư mục sandbox: mở đúng tên tệp theo đề bài (`rb` cho tệp nhị phân, `r` cho tệp văn bản).'
+      );
     } else if (stmtLower.includes('bộ test') || stmtLower.includes('dòng đầu')) {
       dataParts.push(
         'Đề bài có nhiều bộ test: đọc số lượng bộ test `t` ở đầu, hoặc gom token bằng `sys.stdin.read().split()` để tránh lỗi khoảng trắng/dòng trống.'
@@ -150,6 +157,10 @@ function buildProblemHints(problem: ProblemDetail, language: JudgeLanguage): Hin
     if (problem.input_mode === 'file') {
       dataParts.push(
         `Đọc tệp "${problem.input_filename || 'DATA.in'}" bằng \`Scanner(new File("${problem.input_filename || 'DATA.in'}"))\` và khai báo \`throws Exception\`.`
+      );
+    } else if (problem.input_mode === 'multi_file') {
+      dataParts.push(
+        'Bài tập dùng nhiều tệp hoặc tệp nhị phân (`DataInputStream` / `ObjectInputStream`) trong cùng thư mục chạy; đọc đúng tên tệp và ép kiểu chính xác.'
       );
     } else {
       dataParts.push(
@@ -512,11 +523,55 @@ export function ReferenceSolutionView({
   );
 }
 
+function detectPresetLanguage(path: string, fallback: string): string {
+  const lower = path.toLowerCase();
+  if (lower.endsWith('.java')) return 'java';
+  if (lower.endsWith('.py')) return 'python';
+  if (lower.endsWith('.sql')) return 'sql';
+  return fallback;
+}
+
+function formatMultiFileInputPreview(raw: string): string {
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.files)) {
+      return raw;
+    }
+    const lines: string[] = [];
+    for (const f of parsed.files) {
+      if (!f || typeof f !== 'object') continue;
+      const path = String(f.path || '(unnamed)');
+      const fmt = String(f.format || f.encoding || 'text');
+      if (fmt === 'text' || fmt === 'utf8') {
+        const content = String(f.content ?? '');
+        const clipped = content.length > 400 ? `${content.slice(0, 400)}…` : content;
+        lines.push(`[${path}] (${fmt})\n${clipped}`);
+      } else if (fmt === 'base64' || fmt === 'binary') {
+        const len = typeof f.content === 'string' ? f.content.length : 0;
+        lines.push(`[${path}] (${fmt}, ~${Math.floor((len * 3) / 4)} bytes)`);
+      } else if (Array.isArray(f.values)) {
+        const sample = f.values.slice(0, 12);
+        const suffix = f.values.length > 12 ? `, ... (${f.values.length} phần tử)` : '';
+        lines.push(`[${path}] (${fmt}): ${JSON.stringify(sample)}${suffix}`);
+      } else {
+        lines.push(`[${path}] (${fmt})`);
+      }
+    }
+    if (typeof parsed.stdin === 'string' && parsed.stdin.length > 0) {
+      lines.push(`[stdin]\n${parsed.stdin}`);
+    }
+    return lines.join('\n\n') || raw;
+  } catch {
+    return raw;
+  }
+}
+
 interface ProblemStatementViewProps {
   problem: ProblemDetail;
   activeLanguage?: JudgeLanguage;
   showHints?: boolean;
   showSolution?: boolean;
+  onInsertFixedMain?: (code: string) => void;
   onLoadSkeleton?: (skeleton: string) => void;
   onLoadSolution?: (code: string) => void;
   showPracticeLink?: boolean;
@@ -527,6 +582,7 @@ export function ProblemStatementView({
   activeLanguage,
   showHints = true,
   showSolution = true,
+  onInsertFixedMain,
   onLoadSkeleton,
   onLoadSolution,
   showPracticeLink = false,
@@ -535,10 +591,16 @@ export function ProblemStatementView({
   const [expandedTables, setExpandedTables] = useState<Record<string, boolean>>({});
   const [expandedHints, setExpandedHints] = useState<Record<number, boolean>>({});
   const [skeletonRevealed, setSkeletonRevealed] = useState(false);
+  const [fixedMainOpen, setFixedMainOpen] = useState(false);
+  const [presetFilesOpen, setPresetFilesOpen] = useState(false);
+  const [expandedPresetPaths, setExpandedPresetPaths] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     setExpandedHints({});
     setSkeletonRevealed(false);
+    setFixedMainOpen(false);
+    setPresetFilesOpen(false);
+    setExpandedPresetPaths({});
   }, [problem.code]);
 
   const effectiveLang: JudgeLanguage =
@@ -641,8 +703,209 @@ export function ProblemStatementView({
         </div>
       )}
 
+      {problem.input_mode === 'multi_file' && (
+        <div className="p-3 rounded-md border border-violet-200/80 dark:border-violet-500/25 bg-violet-50/60 dark:bg-violet-500/10 text-xs text-slate-700 dark:text-slate-300">
+          Bài tập này sử dụng nhiều tệp đầu vào hoặc tệp nhị phân
+          {problem.input_filename ? (
+            <>
+              {' '}
+              (<code className="font-mono font-semibold text-violet-700 dark:text-violet-300">{problem.input_filename}</code>)
+            </>
+          ) : null}{' '}
+          được hệ thống tự động tạo trong thư mục sandbox cho mỗi bộ test và in kết quả ra{' '}
+          <code className="font-mono">stdout</code>.
+        </div>
+      )}
+
       {/* Statement Markdown */}
       <MarkdownView content={problem.statement_md || '_Chưa có nội dung đề bài._'} />
+
+      {/* Collapsible Fixed Main Harness Card */}
+      {problem.fixed_main_code?.trim() && problem.fixed_main_mode !== 'none' && (
+        <section className="rounded-lg border border-emerald-200/80 dark:border-emerald-500/25 bg-emerald-50/35 dark:bg-emerald-500/[0.06] overflow-hidden">
+          <button
+            type="button"
+            aria-expanded={fixedMainOpen}
+            onClick={() => setFixedMainOpen((v) => !v)}
+            className="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-emerald-50/70 dark:hover:bg-emerald-500/[0.1] transition-colors"
+          >
+            <div className="flex flex-wrap items-center gap-2 min-w-0">
+              <Code2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <span className="text-xs font-semibold text-slate-900 dark:text-[#F0F6FC]">
+                Hàm main có sẵn (Fixed Main)
+              </span>
+              <span className="inline-flex items-center px-2 py-0.5 text-[10.5px] font-medium rounded border border-emerald-300/80 dark:border-emerald-500/35 bg-emerald-100/70 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300">
+                {problem.fixed_main_mode === 'replace'
+                  ? 'Hệ thống dùng main cố định'
+                  : 'Tự động ghép main'}
+              </span>
+            </div>
+            {fixedMainOpen ? (
+              <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />
+            ) : (
+              <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+            )}
+          </button>
+
+          <div className="px-3.5 pb-2.5 text-[11.5px] text-slate-600 dark:text-slate-300 leading-relaxed">
+            {problem.fixed_main_mode === 'replace'
+              ? 'Trình chấm luôn sử dụng hàm main bên dưới để kiểm thử các class bạn cài đặt.'
+              : 'Bạn có thể chỉ nộp phần khai báo class (hệ thống tự động ghép hàm main khi chấm) hoặc nộp đầy đủ cả chương trình có main.'}
+          </div>
+
+          {fixedMainOpen && (
+            <div className="px-3.5 pb-3.5 pt-2 border-t border-emerald-200/70 dark:border-emerald-500/20 space-y-2.5 bg-surface-light/85 dark:bg-surface-dark/85">
+              <div className="flex flex-wrap items-center justify-end gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => handleCopy('fixed-main', problem.fixed_main_code || '')}
+                  className="btn-secondary text-[11px] py-1 px-2"
+                >
+                  {copiedId === 'fixed-main' ? (
+                    <Check className="w-3 h-3 text-emerald-500" />
+                  ) : (
+                    <Copy className="w-3 h-3" />
+                  )}
+                  Sao chép
+                </button>
+                {onInsertFixedMain && (
+                  <button
+                    type="button"
+                    onClick={() => onInsertFixedMain(problem.fixed_main_code || '')}
+                    className="btn-primary text-[11px] py-1 px-2"
+                  >
+                    Chèn vào editor
+                  </button>
+                )}
+              </div>
+              <pre className="p-3 rounded-md border border-slate-200 dark:border-[#30363D] bg-canvas-light dark:bg-canvas-dark font-mono text-xs leading-relaxed overflow-x-auto text-slate-800 dark:text-slate-200">
+                <HighlightedCode
+                  code={problem.fixed_main_code}
+                  language={effectiveLang}
+                  hintLanguage={problem.subject}
+                />
+              </pre>
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* Collapsible Sandbox Preset Files List */}
+      {Array.isArray(problem.preset_files) && problem.preset_files.length > 0 && (
+        <section className="rounded-lg border border-slate-200/90 dark:border-[#30363D] bg-recessed-light/40 dark:bg-recessed-dark/40 overflow-hidden">
+          <button
+            type="button"
+            aria-expanded={presetFilesOpen}
+            onClick={() => setPresetFilesOpen((v) => !v)}
+            className="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-recessed-light/80 dark:hover:bg-recessed-dark/80 transition-colors"
+          >
+            <div className="flex flex-wrap items-center gap-2 min-w-0">
+              <FolderOpen className="w-4 h-4 text-accent dark:text-blue-400 shrink-0" />
+              <span className="text-xs font-semibold text-slate-900 dark:text-[#F0F6FC]">
+                File có sẵn trong sandbox
+              </span>
+              <span className="inline-flex items-center px-1.5 py-0.5 text-[10.5px] font-mono rounded border border-slate-200 dark:border-[#30363D] bg-surface-light dark:bg-surface-dark text-slate-600 dark:text-slate-300">
+                {problem.preset_files.length} file
+              </span>
+            </div>
+            {presetFilesOpen ? (
+              <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />
+            ) : (
+              <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+            )}
+          </button>
+
+          {presetFilesOpen && (
+            <div className="divide-y divide-slate-200/80 dark:divide-[#30363D] border-t border-slate-200/80 dark:border-[#30363D] bg-surface-light dark:bg-surface-dark">
+              {problem.preset_files.map((pf) => {
+                const isBase64 = (pf.encoding || 'utf8').toLowerCase() === 'base64';
+                const isJavaCompile =
+                  pf.compile !== undefined ? pf.compile : pf.path.toLowerCase().endsWith('.java');
+                const isExpanded =
+                  expandedPresetPaths[pf.path] ?? problem.preset_files!.length === 1;
+                return (
+                  <div key={pf.path}>
+                    <div className="px-3.5 py-2 flex items-center justify-between gap-2 hover:bg-recessed-light/50 dark:hover:bg-recessed-dark/50">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedPresetPaths((prev) => ({
+                            ...prev,
+                            [pf.path]: !isExpanded,
+                          }))
+                        }
+                        className="flex items-center gap-2 min-w-0 text-left flex-1"
+                      >
+                        {isExpanded ? (
+                          <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        ) : (
+                          <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        )}
+                        <FileCode2 className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0" />
+                        <code className="font-mono text-xs font-medium text-slate-800 dark:text-slate-200 truncate">
+                          {pf.path}
+                        </code>
+                        {pf.readonly !== false && (
+                          <span
+                            title="Tệp chỉ đọc trong sandbox"
+                            className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] rounded bg-slate-100 dark:bg-[#21262D] text-slate-500 dark:text-slate-400 shrink-0"
+                          >
+                            <Lock className="w-2.5 h-2.5" />
+                            chỉ đọc
+                          </span>
+                        )}
+                        {isJavaCompile && (
+                          <span className="inline-flex items-center px-1.5 py-0.5 text-[10px] rounded bg-blue-50 dark:bg-blue-500/10 text-accent dark:text-blue-300 border border-blue-200/70 dark:border-blue-500/25 shrink-0">
+                            tự biên dịch
+                          </span>
+                        )}
+                        {isBase64 && (
+                          <span className="inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono rounded bg-violet-50 dark:bg-violet-500/10 text-violet-700 dark:text-violet-300 border border-violet-200/70 dark:border-violet-500/25 shrink-0">
+                            base64
+                          </span>
+                        )}
+                      </button>
+
+                      {!isBase64 && (
+                        <button
+                          type="button"
+                          onClick={() => handleCopy(`preset-${pf.path}`, pf.content)}
+                          className="inline-flex items-center gap-1 text-[11px] text-slate-500 hover:text-slate-900 dark:hover:text-white shrink-0"
+                        >
+                          {copiedId === `preset-${pf.path}` ? (
+                            <Check className="w-3 h-3 text-emerald-500" />
+                          ) : (
+                            <Copy className="w-3 h-3" />
+                          )}
+                          Copy
+                        </button>
+                      )}
+                    </div>
+
+                    {isExpanded && (
+                      <div className="px-3.5 pb-3 pt-1">
+                        {isBase64 ? (
+                          <div className="p-2.5 rounded-md border border-dashed border-slate-300 dark:border-[#30363D] bg-canvas-light dark:bg-canvas-dark text-xs text-slate-500 dark:text-slate-400 font-mono">
+                            Tệp dữ liệu nhị phân (base64) — được nạp sẵn vào thư mục sandbox khi chấm bài.
+                          </div>
+                        ) : (
+                          <pre className="p-3 rounded-md border border-slate-200 dark:border-[#30363D] bg-canvas-light dark:bg-canvas-dark font-mono text-xs leading-relaxed overflow-x-auto max-h-64 text-slate-800 dark:text-slate-200">
+                            <HighlightedCode
+                              code={pf.content}
+                              language={detectPresetLanguage(pf.path, effectiveLang)}
+                              hintLanguage={problem.subject}
+                            />
+                          </pre>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      )}
 
       {/* SQL Schema Preview if SQL problem */}
       {problem.subject === 'sql' && problem.sql_dataset && (
@@ -741,7 +1004,11 @@ export function ProblemStatementView({
                     <div className="flex items-center justify-between mb-1.5">
                       <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                         Input{' '}
-                        {problem.input_mode === 'file' ? `(${problem.input_filename || 'DATA.in'})` : ''}
+                        {problem.input_mode === 'file'
+                          ? `(${problem.input_filename || 'DATA.in'})`
+                          : problem.input_mode === 'multi_file'
+                            ? '(nhiều file)'
+                            : ''}
                       </span>
                       <button
                         type="button"
@@ -757,7 +1024,9 @@ export function ProblemStatementView({
                       </button>
                     </div>
                     <pre className="font-mono text-xs whitespace-pre-wrap break-words bg-canvas-light dark:bg-canvas-dark p-2 rounded border border-slate-200/60 dark:border-[#30363D] max-h-48 overflow-auto">
-                      {tc.input_data || '(trống)'}
+                      {problem.input_mode === 'multi_file'
+                        ? formatMultiFileInputPreview(tc.input_data) || '(trống)'
+                        : tc.input_data || '(trống)'}
                     </pre>
                   </div>
                 )}

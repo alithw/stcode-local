@@ -237,6 +237,120 @@ pub fn parse_problem_hints_json(raw: &str) -> Vec<ProblemHintDto> {
     }
 }
 
+fn default_preset_encoding() -> String {
+    "utf8".to_string()
+}
+
+fn default_preset_readonly() -> bool {
+    true
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct PresetFileDto {
+    pub path: String,
+    #[serde(default)]
+    pub content: String,
+    #[serde(default = "default_preset_encoding")]
+    pub encoding: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub compile: Option<bool>,
+    #[serde(default = "default_preset_readonly")]
+    pub readonly: bool,
+}
+
+impl PresetFileDto {
+    pub fn should_compile(&self) -> bool {
+        self.compile
+            .unwrap_or_else(|| self.path.trim().to_ascii_lowercase().ends_with(".java"))
+    }
+}
+
+pub fn normalize_fixed_main_mode(raw: Option<&str>, has_code: bool) -> String {
+    match raw.map(str::trim).map(str::to_lowercase).as_deref() {
+        Some("append_if_missing") => "append_if_missing".to_string(),
+        Some("replace") => "replace".to_string(),
+        Some("none") => "none".to_string(),
+        _ => {
+            if has_code {
+                "append_if_missing".to_string()
+            } else {
+                "none".to_string()
+            }
+        }
+    }
+}
+
+pub fn parse_preset_files_value(val: &Value) -> Vec<PresetFileDto> {
+    match val {
+        Value::Array(items) => {
+            let mut out = Vec::with_capacity(items.len());
+            for item in items {
+                let Some(map) = item.as_object() else {
+                    continue;
+                };
+                let path = map
+                    .get("path")
+                    .and_then(Value::as_str)
+                    .map(str::trim)
+                    .unwrap_or("");
+                if path.is_empty() {
+                    continue;
+                }
+                let content = map
+                    .get("content")
+                    .and_then(Value::as_str)
+                    .unwrap_or("")
+                    .to_string();
+                let encoding = match map
+                    .get("encoding")
+                    .and_then(Value::as_str)
+                    .map(str::trim)
+                    .map(str::to_lowercase)
+                    .as_deref()
+                {
+                    Some("base64") => "base64".to_string(),
+                    _ => "utf8".to_string(),
+                };
+                let compile = map.get("compile").and_then(Value::as_bool);
+                let readonly = map
+                    .get("readonly")
+                    .and_then(Value::as_bool)
+                    .unwrap_or(true);
+                out.push(PresetFileDto {
+                    path: path.to_string(),
+                    content,
+                    encoding,
+                    compile,
+                    readonly,
+                });
+            }
+            out
+        }
+        Value::String(s) => {
+            let trimmed = s.trim();
+            if trimmed.is_empty() {
+                return Vec::new();
+            }
+            match serde_json::from_str::<Value>(trimmed) {
+                Ok(parsed @ Value::Array(_)) => parse_preset_files_value(&parsed),
+                _ => Vec::new(),
+            }
+        }
+        _ => Vec::new(),
+    }
+}
+
+pub fn parse_preset_files_json(raw: &str) -> Vec<PresetFileDto> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return Vec::new();
+    }
+    match serde_json::from_str::<Value>(trimmed) {
+        Ok(val) => parse_preset_files_value(&val),
+        Err(_) => Vec::new(),
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ProblemDetailResponse {
     pub id: i64,
@@ -255,6 +369,9 @@ pub struct ProblemDetailResponse {
     pub sql_verify_sql: Option<String>,
     pub supported_dialects: Vec<String>,
     pub starter_code: Option<String>,
+    pub fixed_main_code: Option<String>,
+    pub fixed_main_mode: String,
+    pub preset_files: Vec<PresetFileDto>,
     pub reference_solution: Option<String>,
     pub reference_lang: Option<String>,
     pub source: String,

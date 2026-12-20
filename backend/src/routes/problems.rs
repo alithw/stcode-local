@@ -8,8 +8,8 @@ use sqlx::{QueryBuilder, Row, Sqlite};
 
 use crate::error::{AppError, AppResult};
 use crate::models::{
-    parse_problem_hints_json, ProblemDetailResponse, ProblemListItem, ProblemListResponse,
-    SqlDatasetDto, SubmissionDto, TestCaseDto, TestCaseRunResult,
+    parse_preset_files_json, parse_problem_hints_json, ProblemDetailResponse, ProblemListItem,
+    ProblemListResponse, SqlDatasetDto, SubmissionDto, TestCaseDto, TestCaseRunResult,
 };
 use crate::AppState;
 
@@ -199,7 +199,8 @@ pub async fn get_problem(
         SELECT id, code, subject, title, topic, subtopic, difficulty, statement_md,
                time_limit_ms, memory_limit_mb, input_mode, input_filename,
                sql_type, sql_dataset_id, sql_verify_sql, supported_dialects_json,
-               starter_code, reference_solution, reference_lang, source, hints_json
+               starter_code, fixed_main_code, fixed_main_mode, preset_files_json,
+               reference_solution, reference_lang, source, hints_json
         FROM problems
         WHERE code = ?1
         "#,
@@ -420,6 +421,8 @@ pub async fn get_problem(
     let supported_dialects: Vec<String> = serde_json::from_str(&dialects_str).unwrap_or_default();
     let hints_str: String = row.get("hints_json");
     let hints = parse_problem_hints_json(&hints_str);
+    let preset_files_str: String = row.get("preset_files_json");
+    let preset_files = parse_preset_files_json(&preset_files_str);
 
     Ok(Json(ProblemDetailResponse {
         id: problem_id,
@@ -438,6 +441,9 @@ pub async fn get_problem(
         sql_verify_sql: row.get("sql_verify_sql"),
         supported_dialects,
         starter_code: row.get("starter_code"),
+        fixed_main_code: row.get("fixed_main_code"),
+        fixed_main_mode: row.get("fixed_main_mode"),
+        preset_files,
         reference_solution: row.get("reference_solution"),
         reference_lang: row.get("reference_lang"),
         source: row.get("source"),

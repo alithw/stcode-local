@@ -13,6 +13,107 @@ use tokio::process::Command;
 
 pub const MAX_OUTPUT_BYTES: usize = 5 * 1024 * 1024; // 5 MB
 
+/// Sanitize a relative sandbox path (allowing nested subdirectories like
+/// `danhsachsinhvien1/SinhVien.java` or `vn/edu/ptit/Invoice.java`), rejecting
+/// absolute paths, drive prefixes, NUL bytes, and `..` traversal segments.
+pub fn sanitize_sandbox_rel_path(raw: &str) -> Option<PathBuf> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() || trimmed.contains('\0') {
+        return None;
+    }
+    if trimmed.starts_with('/') || trimmed.starts_with('\\') {
+        return None;
+    }
+    let normalized = trimmed.replace('\\', "/");
+    let mut out = PathBuf::new();
+    for seg in normalized.split('/') {
+        let s = seg.trim();
+        if s.is_empty() || s == "." {
+            continue;
+        }
+        if s == ".." || s.contains(':') {
+            return None;
+        }
+        out.push(s);
+    }
+    if out.as_os_str().is_empty() {
+        None
+    } else {
+        Some(out)
+    }
+}
+
+pub fn b64_encode(input: &[u8]) -> String {
+    const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::with_capacity((input.len() + 2) / 3 * 4);
+    let mut i = 0;
+    while i < input.len() {
+        let b0 = input[i];
+        let b1 = if i + 1 < input.len() { input[i + 1] } else { 0 };
+        let b2 = if i + 2 < input.len() { input[i + 2] } else { 0 };
+        out.push(TABLE[(b0 >> 2) as usize] as char);
+        out.push(TABLE[(((b0 & 0x03) << 4) | (b1 >> 4)) as usize] as char);
+        if i + 1 < input.len() {
+            out.push(TABLE[(((b1 & 0x0f) << 2) | (b2 >> 6)) as usize] as char);
+        } else {
+            out.push('=');
+        }
+        if i + 2 < input.len() {
+            out.push(TABLE[(b2 & 0x3f) as usize] as char);
+        } else {
+            out.push('=');
+        }
+        i += 3;
+    }
+    out
+}
+
+pub fn b64_decode(input: &str) -> Vec<u8> {
+    fn val(b: u8) -> Option<u8> {
+        match b {
+            b'A'..=b'Z' => Some(b - b'A'),
+            b'a'..=b'z' => Some(b - b'a' + 26),
+            b'0'..=b'9' => Some(b - b'0' + 52),
+            b'+' => Some(62),
+            b'/' => Some(63),
+            _ => None,
+        }
+    }
+    let bytes = input.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len() * 3 / 4);
+    let mut buf = [0u8; 4];
+    let mut n = 0usize;
+    for &b in bytes {
+        if b == b'=' {
+            break;
+        }
+        if let Some(v) = val(b) {
+            buf[n] = v;
+            n += 1;
+            if n == 4 {
+                out.push((buf[0] << 2) | (buf[1] >> 4));
+                out.push((buf[1] << 4) | (buf[2] >> 2));
+                out.push((buf[2] << 6) | buf[3]);
+                n = 0;
+            }
+        }
+    }
+    if n == 2 {
+        out.push((buf[0] << 2) | (buf[1] >> 4));
+    } else if n == 3 {
+        out.push((buf[0] << 2) | (buf[1] >> 4));
+        out.push((buf[1] << 4) | (buf[2] >> 2));
+    }
+    out
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct JudgeOptions<'a> {
+    pub fixed_main_code: Option<&'a str>,
+    pub fixed_main_mode: &'a str,
+    pub preset_files: &'a [crate::models::PresetFileDto],
+}
+
 /// Restrict an imported/problem `input_filename` to a safe relative path inside the sandbox.
 /// Strips drive letters, root slashes, and `..` traversal segments; defaults to `"DATA.in"`.
 pub fn sanitize_sandbox_filename(raw: Option<&str>) -> String {

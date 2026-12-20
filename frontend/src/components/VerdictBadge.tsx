@@ -1,4 +1,4 @@
-import { BookOpen, CheckCircle2, Circle, Clock, Code2, Database, FileText, Sparkles } from 'lucide-react';
+import { BookOpen, CheckCircle2, Circle, Clock, Code2, Database, FileText, FolderOpen, Sparkles } from 'lucide-react';
 import type { Difficulty, InputMode, LessonType, ProblemStatus, Subject, Verdict } from '../types/api';
 
 const VERDICT_STYLES: Record<string, string> = {
@@ -145,6 +145,17 @@ export function InputModeBadge({
   inputFilename?: string | null;
   sqlType?: string | null;
 }) {
+  if (inputMode === 'multi_file') {
+    return (
+      <span
+        title={inputFilename ? `Nhiều tệp / tệp nhị phân (${inputFilename})` : 'Nhiều tệp / tệp nhị phân'}
+        className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-mono font-medium rounded border border-violet-200/80 dark:border-violet-500/25 bg-violet-50/70 dark:bg-violet-500/10 text-violet-700 dark:text-violet-300"
+      >
+        <FolderOpen className="w-3 h-3" />
+        {inputFilename ? `nhiều file · ${inputFilename}` : 'nhiều file / nhị phân'}
+      </span>
+    );
+  }
   if (inputMode === 'file') {
     return (
       <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-mono font-medium rounded border border-blue-200/80 dark:border-blue-500/25 bg-blue-50/70 dark:bg-blue-500/10 text-accent dark:text-blue-400">

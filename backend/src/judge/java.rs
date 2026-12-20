@@ -1,16 +1,19 @@
+use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::sync::Mutex;
 use std::time::Duration;
 
 use regex::Regex;
+use serde_json::Value;
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::process::{Child, ChildStdin, ChildStdout, Command};
 
 use crate::judge::win_limits::WinJobObject;
 use crate::judge::{
-    aggregate_verdict, compare_text_output, run_command_with_limits, sanitize_sandbox_filename,
-    JudgeTestInput, TempSandboxDir, MAX_OUTPUT_BYTES,
+    aggregate_verdict, b64_decode, b64_encode, compare_text_output, run_command_with_limits,
+    sanitize_sandbox_filename, sanitize_sandbox_rel_path, JudgeOptions, JudgeTestInput,
+    TempSandboxDir, MAX_OUTPUT_BYTES,
 };
 use crate::models::{JudgeRunResponse, TestCaseRunResult};
 
@@ -19,60 +22,158 @@ pub struct JavaSourceInfo {
     pub package_name: Option<String>,
     pub file_class_name: String,
     pub main_class_name: String,
+    pub public_class_name: Option<String>,
+    pub has_main: bool,
+    pub top_level_types: Vec<String>,
+    pub top_level_type_spans: Vec<(String, usize, usize)>,
 }
 
-fn strip_java_comments_and_strings(src: &str) -> String {
+/// Replace Java comments and string/char literals with ASCII spaces while preserving
+/// exact byte offsets and newlines so spans map 1:1 back to `src`.
+fn mask_java_comments_and_strings(src: &str) -> String {
     let bytes = src.as_bytes();
     let len = bytes.len();
-    let mut out = String::with_capacity(len);
+    let mut out = Vec::with_capacity(len);
     let mut i = 0;
     while i < len {
         if i + 1 < len && bytes[i] == b'/' && bytes[i + 1] == b'/' {
+            out.push(b' ');
+            out.push(b' ');
             i += 2;
             while i < len && bytes[i] != b'\n' {
+                out.push(b' ');
                 i += 1;
             }
         } else if i + 1 < len && bytes[i] == b'/' && bytes[i + 1] == b'*' {
+            out.push(b' ');
+            out.push(b' ');
             i += 2;
-            while i + 1 < len && !(bytes[i] == b'*' && bytes[i + 1] == b'/') {
-                if bytes[i] == b'\n' {
-                    out.push('\n');
+            while i < len {
+                if i + 1 < len && bytes[i] == b'*' && bytes[i + 1] == b'/' {
+                    out.push(b' ');
+                    out.push(b' ');
+                    i += 2;
+                    break;
                 }
+                out.push(if bytes[i] == b'\n' { b'\n' } else { b' ' });
                 i += 1;
             }
-            i = (i + 2).min(len);
+        } else if i + 2 < len && bytes[i] == b'"' && bytes[i + 1] == b'"' && bytes[i + 2] == b'"' {
+            out.extend_from_slice(b"   ");
+            i += 3;
+            while i < len {
+                if i + 2 < len && bytes[i] == b'"' && bytes[i + 1] == b'"' && bytes[i + 2] == b'"'
+                {
+                    out.extend_from_slice(b"   ");
+                    i += 3;
+                    break;
+                }
+                if bytes[i] == b'\\' && i + 1 < len {
+                    out.push(b' ');
+                    out.push(if bytes[i + 1] == b'\n' { b'\n' } else { b' ' });
+                    i += 2;
+                } else {
+                    out.push(if bytes[i] == b'\n' { b'\n' } else { b' ' });
+                    i += 1;
+                }
+            }
         } else if bytes[i] == b'"' {
-            out.push(' ');
+            out.push(b' ');
             i += 1;
-            while i < len && bytes[i] != b'"' {
+            while i < len {
+                if bytes[i] == b'"' {
+                    out.push(b' ');
+                    i += 1;
+                    break;
+                }
+                if bytes[i] == b'\n' {
+                    out.push(b'\n');
+                    i += 1;
+                    break;
+                }
                 if bytes[i] == b'\\' && i + 1 < len {
+                    out.push(b' ');
+                    out.push(if bytes[i + 1] == b'\n' { b'\n' } else { b' ' });
                     i += 2;
                 } else {
+                    out.push(b' ');
                     i += 1;
                 }
             }
-            i = (i + 1).min(len);
         } else if bytes[i] == b'\'' {
-            out.push(' ');
+            out.push(b' ');
             i += 1;
-            while i < len && bytes[i] != b'\'' {
+            while i < len {
+                if bytes[i] == b'\'' {
+                    out.push(b' ');
+                    i += 1;
+                    break;
+                }
+                if bytes[i] == b'\n' {
+                    out.push(b'\n');
+                    i += 1;
+                    break;
+                }
                 if bytes[i] == b'\\' && i + 1 < len {
+                    out.push(b' ');
+                    out.push(if bytes[i + 1] == b'\n' { b'\n' } else { b' ' });
                     i += 2;
                 } else {
+                    out.push(b' ');
                     i += 1;
                 }
             }
-            i = (i + 1).min(len);
         } else {
-            out.push(bytes[i] as char);
+            out.push(bytes[i]);
             i += 1;
         }
     }
-    out
+    String::from_utf8(out).unwrap_or_else(|e| String::from_utf8_lossy(e.as_bytes()).to_string())
+}
+
+fn find_java_decl_start(masked: &str, keyword_pos: usize) -> usize {
+    let bytes = masked.as_bytes();
+    let mut start = keyword_pos;
+    loop {
+        let mut ws = start;
+        while ws > 0 && bytes[ws - 1].is_ascii_whitespace() {
+            ws -= 1;
+        }
+        let mut tok_start = ws;
+        while tok_start > 0
+            && (bytes[tok_start - 1].is_ascii_alphanumeric()
+                || bytes[tok_start - 1] == b'_'
+                || bytes[tok_start - 1] == b'-')
+        {
+            tok_start -= 1;
+        }
+        if tok_start == ws {
+            break;
+        }
+        let tok = &masked[tok_start..ws];
+        let is_mod = matches!(
+            tok,
+            "public"
+                | "protected"
+                | "private"
+                | "abstract"
+                | "final"
+                | "static"
+                | "strictfp"
+                | "sealed"
+                | "non-sealed"
+        );
+        if is_mod {
+            start = tok_start;
+        } else {
+            break;
+        }
+    }
+    start
 }
 
 pub fn inspect_java_source(src: &str) -> JavaSourceInfo {
-    let cleaned = strip_java_comments_and_strings(src);
+    let cleaned = mask_java_comments_and_strings(src);
 
     let pkg_re = Regex::new(r"(?m)^\s*package\s+([A-Za-z_][A-Za-z0-9_.]*)\s*;").unwrap();
     let package_name = pkg_re
@@ -80,91 +181,160 @@ pub fn inspect_java_source(src: &str) -> JavaSourceInfo {
         .and_then(|c| c.get(1))
         .map(|m| m.as_str().to_string());
 
-    let public_class_re = Regex::new(
-        r"\bpublic\s+(?:(?:final|abstract|sealed|non-sealed)\s+)*class\s+([A-Za-z_][A-Za-z0-9_]*)\b",
+    let public_type_re = Regex::new(
+        r"\bpublic\s+(?:(?:final|abstract|sealed|non-sealed|strictfp)\s+)*(?:class|interface|enum|record)\s+([A-Za-z_][A-Za-z0-9_]*)\b",
     )
     .unwrap();
-    let public_class = public_class_re
+    let public_class_name = public_type_re
         .captures(&cleaned)
         .and_then(|c| c.get(1))
         .map(|m| m.as_str().to_string());
 
-    // Find all top-level class declarations with brace depth 0 and detect which contains main()
-    let class_decl_re = Regex::new(
-        r"\bclass\s+([A-Za-z_][A-Za-z0-9_]*)\b",
+    // Find all top-level type declarations at brace depth 0 and detect which contains main()
+    let type_decl_re = Regex::new(
+        r"\b(?:class|interface|enum|record)\s+([A-Za-z_][A-Za-z0-9_]*)\b",
     )
     .unwrap();
     let main_re = Regex::new(
-        r"\b(?:public\s+static|static\s+public)\s+void\s+main\s*\(",
+        r"\b(?:public\s+(?:final\s+|synchronized\s+)*static|static\s+(?:final\s+|synchronized\s+)*public)\s+(?:final\s+|synchronized\s+)*void\s+main\s*\(",
     )
     .unwrap();
 
-    let mut top_level_classes: Vec<(String, usize, usize)> = Vec::new();
+    let mut top_level_classes: Vec<(String, usize, usize, usize)> = Vec::new();
     let mut depth: i32 = 0;
+    let mut paren_depth: i32 = 0;
     let chars: Vec<(usize, char)> = cleaned.char_indices().collect();
+    let cleaned_bytes = cleaned.as_bytes();
     let mut idx = 0;
     while idx < chars.len() {
         let (byte_pos, ch) = chars[idx];
-        if depth == 0 {
-            if let Some(m) = class_decl_re.find_at(&cleaned, byte_pos) {
-                if m.start() == byte_pos {
-                    if let Some(cap) = class_decl_re.captures(&cleaned[byte_pos..]) {
-                        let name = cap[1].to_string();
-                        // Advance to opening brace of this class
-                        let mut j = idx;
-                        while j < chars.len() && chars[j].1 != '{' {
-                            j += 1;
-                        }
-                        if j < chars.len() {
-                            let start_body = chars[j].0;
-                            let mut d = 0i32;
-                            let mut k = j;
-                            while k < chars.len() {
-                                if chars[k].1 == '{' {
-                                    d += 1;
-                                } else if chars[k].1 == '}' {
-                                    d -= 1;
-                                    if d == 0 {
-                                        let end_body = chars[k].0;
-                                        top_level_classes.push((name, start_body, end_body));
-                                        idx = k;
-                                        break;
+        if depth == 0 && paren_depth == 0 {
+            let preceded_by_dot = byte_pos > 0 && cleaned_bytes[byte_pos - 1] == b'.';
+            if !preceded_by_dot {
+                if let Some(m) = type_decl_re.find_at(&cleaned, byte_pos) {
+                    if m.start() == byte_pos {
+                        if let Some(cap) = type_decl_re.captures(&cleaned[byte_pos..]) {
+                            let name = cap[1].to_string();
+                            let decl_start = find_java_decl_start(&cleaned, byte_pos);
+                            // Advance to opening brace of this type
+                            let mut j = idx;
+                            while j < chars.len() && chars[j].1 != '{' {
+                                j += 1;
+                            }
+                            if j < chars.len() {
+                                let start_body = chars[j].0;
+                                let mut d = 0i32;
+                                let mut k = j;
+                                while k < chars.len() {
+                                    if chars[k].1 == '{' {
+                                        d += 1;
+                                    } else if chars[k].1 == '}' {
+                                        d -= 1;
+                                        if d == 0 {
+                                            let end_body = chars[k].0;
+                                            top_level_classes.push((
+                                                name,
+                                                decl_start,
+                                                start_body,
+                                                end_body,
+                                            ));
+                                            idx = k;
+                                            break;
+                                        }
                                     }
+                                    k += 1;
                                 }
-                                k += 1;
                             }
                         }
                     }
                 }
             }
         }
-        if ch == '{' {
-            depth += 1;
-        } else if ch == '}' {
-            depth = (depth - 1).max(0);
+        match ch {
+            '{' => depth += 1,
+            '}' => depth = (depth - 1).max(0),
+            '(' => paren_depth += 1,
+            ')' => paren_depth = (paren_depth - 1).max(0),
+            _ => {}
         }
         idx += 1;
     }
 
     let class_with_main = top_level_classes
         .iter()
-        .find(|(_, start, end)| main_re.is_match(&cleaned[*start..=*end]))
-        .map(|(name, _, _)| name.clone());
+        .find(|(_, _, start, end)| main_re.is_match(&cleaned[*start..=*end]))
+        .map(|(name, _, _, _)| name.clone());
 
-    let first_class = top_level_classes.first().map(|(n, _, _)| n.clone());
+    let has_main = class_with_main.is_some() || main_re.is_match(&cleaned);
+    let top_level_types: Vec<String> = top_level_classes
+        .iter()
+        .map(|(n, _, _, _)| n.clone())
+        .collect();
+    let top_level_type_spans: Vec<(String, usize, usize)> = top_level_classes
+        .iter()
+        .map(|(n, decl_start, _, end_body)| (n.clone(), *decl_start, *end_body + 1))
+        .collect();
+
+    let first_class = top_level_types.first().cloned();
 
     let main_class_name = class_with_main
         .clone()
-        .or_else(|| public_class.clone())
+        .or_else(|| public_class_name.clone())
         .or_else(|| first_class.clone())
         .unwrap_or_else(|| "Main".to_string());
 
-    let file_class_name = public_class.unwrap_or_else(|| main_class_name.clone());
+    let file_class_name = public_class_name
+        .clone()
+        .unwrap_or_else(|| main_class_name.clone());
 
     JavaSourceInfo {
         package_name,
         file_class_name,
         main_class_name,
+        public_class_name,
+        has_main,
+        top_level_types,
+        top_level_type_spans,
+    }
+}
+
+fn strip_java_top_level_type(src: &str, info: &JavaSourceInfo, target_type: &str) -> String {
+    let mut bytes = src.as_bytes().to_vec();
+    for (name, start, end) in &info.top_level_type_spans {
+        if name == target_type && *start <= *end && *end <= bytes.len() {
+            for b in &mut bytes[*start..*end] {
+                if *b != b'\n' {
+                    *b = b' ';
+                }
+            }
+        }
+    }
+    String::from_utf8(bytes).unwrap_or_else(|e| String::from_utf8_lossy(e.as_bytes()).to_string())
+}
+
+fn java_package_rel_path(pkg: Option<&str>, file_stem: &str) -> PathBuf {
+    let mut rel = PathBuf::new();
+    if let Some(p) = pkg {
+        for seg in p.split('.') {
+            let s = seg.trim();
+            if !s.is_empty() {
+                rel.push(s);
+            }
+        }
+    }
+    rel.push(format!("{}.java", file_stem));
+    rel
+}
+
+fn prepare_java_fixed_main(raw: &str) -> String {
+    let info = inspect_java_source(raw);
+    if info.top_level_types.is_empty() && info.has_main {
+        format!(
+            "import java.io.*;\nimport java.util.*;\npublic class Main {{\n{}\n}}\n",
+            raw
+        )
+    } else {
+        raw.to_string()
     }
 }
 
@@ -176,6 +346,7 @@ import java.net.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.security.Permission;
+import java.text.SimpleDateFormat;
 import java.util.*;
 
 public class StCodeJavaRunner {
@@ -274,12 +445,253 @@ public class StCodeJavaRunner {
         return effective / 1024L;
     }
 
+    private static Path resolveSafe(Path basePath, String relPath) {
+        String cleaned = relPath == null ? "" : relPath.replace('\\', '/').trim();
+        if (cleaned.isEmpty() || cleaned.startsWith("/") || cleaned.contains(":")) {
+            throw new IllegalArgumentException("Invalid relative path: " + relPath);
+        }
+        Path target = basePath.resolve(cleaned).normalize();
+        if (!target.startsWith(basePath) || target.equals(basePath)) {
+            throw new IllegalArgumentException("Path escapes sandbox: " + relPath);
+        }
+        return target;
+    }
+
+    private static String readUtf8(DataInputStream dis) throws IOException {
+        int len = dis.readInt();
+        if (len <= 0) return "";
+        byte[] b = new byte[len];
+        dis.readFully(b);
+        return new String(b, StandardCharsets.UTF_8);
+    }
+
+    private static Class<?> loadFirstClass(ClassLoader cl, String... names) throws ClassNotFoundException {
+        ClassNotFoundException last = null;
+        for (String name : names) {
+            if (name == null || name.isEmpty()) continue;
+            try {
+                return cl.loadClass(name);
+            } catch (ClassNotFoundException e) {
+                last = e;
+            }
+        }
+        throw last != null ? last : new ClassNotFoundException("No class name specified");
+    }
+
+    private static void setFieldIfPresent(Object obj, String fieldName, Object val) {
+        Class<?> c = obj.getClass();
+        while (c != null) {
+            try {
+                Field f = c.getDeclaredField(fieldName);
+                f.setAccessible(true);
+                Class<?> ft = f.getType();
+                if (ft == java.util.Date.class && val instanceof String) {
+                    f.set(obj, new SimpleDateFormat("dd/MM/yyyy").parse((String) val));
+                } else if ((ft == float.class || ft == Float.class) && val instanceof Number) {
+                    f.set(obj, ((Number) val).floatValue());
+                } else if ((ft == double.class || ft == Double.class) && val instanceof Number) {
+                    f.set(obj, ((Number) val).doubleValue());
+                } else if ((ft == int.class || ft == Integer.class) && val instanceof Number) {
+                    f.set(obj, ((Number) val).intValue());
+                } else {
+                    f.set(obj, val);
+                }
+                return;
+            } catch (NoSuchFieldException e) {
+                c = c.getSuperclass();
+            } catch (Throwable ignored) {
+                return;
+            }
+        }
+    }
+
+    private static Object createSinhVien(
+        Class<?> cls,
+        int id,
+        boolean hasMa,
+        String ma,
+        String ten,
+        String lop,
+        String ngaysinh,
+        float gpa
+    ) throws Exception {
+        String effectiveMa = (hasMa && ma != null && !ma.isEmpty())
+            ? ma
+            : String.format("B20DCCN%03d", id);
+        try {
+            Constructor<?> ctor = cls.getDeclaredConstructor(
+                int.class, String.class, String.class, String.class, float.class
+            );
+            ctor.setAccessible(true);
+            Object obj = ctor.newInstance(id, ten, lop, ngaysinh, gpa);
+            if (hasMa && ma != null && !ma.isEmpty()) {
+                setFieldIfPresent(obj, "ma", ma);
+            }
+            return obj;
+        } catch (NoSuchMethodException ignored) {}
+
+        try {
+            Constructor<?> ctor = cls.getDeclaredConstructor(
+                int.class, String.class, String.class, String.class, double.class
+            );
+            ctor.setAccessible(true);
+            Object obj = ctor.newInstance(id, ten, lop, ngaysinh, (double) gpa);
+            if (hasMa && ma != null && !ma.isEmpty()) {
+                setFieldIfPresent(obj, "ma", ma);
+            }
+            return obj;
+        } catch (NoSuchMethodException ignored) {}
+
+        try {
+            Constructor<?> ctor = cls.getDeclaredConstructor(
+                String.class, String.class, String.class, String.class, float.class
+            );
+            ctor.setAccessible(true);
+            return ctor.newInstance(effectiveMa, ten, lop, ngaysinh, gpa);
+        } catch (NoSuchMethodException ignored) {}
+
+        try {
+            Constructor<?> ctor = cls.getDeclaredConstructor(
+                String.class, String.class, String.class, String.class, double.class
+            );
+            ctor.setAccessible(true);
+            return ctor.newInstance(effectiveMa, ten, lop, ngaysinh, (double) gpa);
+        } catch (NoSuchMethodException ignored) {}
+
+        Constructor<?> noArg = cls.getDeclaredConstructor();
+        noArg.setAccessible(true);
+        Object obj = noArg.newInstance();
+        setFieldIfPresent(obj, "ma", effectiveMa);
+        setFieldIfPresent(obj, "ten", ten);
+        setFieldIfPresent(obj, "lop", lop);
+        setFieldIfPresent(obj, "ngaysinh", ngaysinh);
+        setFieldIfPresent(obj, "gpa", gpa);
+        return obj;
+    }
+
+    private static Object createPair(Class<?> cls, int a, int b) throws Exception {
+        try {
+            Constructor<?> ctor = cls.getDeclaredConstructor(int.class, int.class);
+            ctor.setAccessible(true);
+            return ctor.newInstance(a, b);
+        } catch (NoSuchMethodException ignored) {}
+
+        try {
+            Constructor<?> ctor = cls.getDeclaredConstructor(Integer.class, Integer.class);
+            ctor.setAccessible(true);
+            return ctor.newInstance(a, b);
+        } catch (NoSuchMethodException ignored) {}
+
+        try {
+            Constructor<?> ctor = cls.getDeclaredConstructor(Object.class, Object.class);
+            ctor.setAccessible(true);
+            return ctor.newInstance(a, b);
+        } catch (NoSuchMethodException ignored) {}
+
+        Constructor<?> noArg = cls.getDeclaredConstructor();
+        noArg.setAccessible(true);
+        Object obj = noArg.newInstance();
+        setFieldIfPresent(obj, "first", a);
+        setFieldIfPresent(obj, "second", b);
+        return obj;
+    }
+
+    private static void materializeFile(
+        File userDir,
+        Path basePath,
+        String fmt,
+        String relPath,
+        byte[] payload,
+        Set<Path> generated
+    ) throws Exception {
+        Path target = resolveSafe(basePath, relPath);
+        if (target.getParent() != null) {
+            Files.createDirectories(target.getParent());
+        }
+        generated.add(target);
+
+        if ("raw".equals(fmt) || "text".equals(fmt) || "base64".equals(fmt)) {
+            Files.write(target, payload);
+        } else if ("java_data_int_stream".equals(fmt)) {
+            int count = payload.length / 4;
+            try (DataInputStream dis = new DataInputStream(new ByteArrayInputStream(payload));
+                 DataOutputStream dos = new DataOutputStream(new BufferedOutputStream(Files.newOutputStream(target)))) {
+                for (int i = 0; i < count; i++) {
+                    dos.writeInt(dis.readInt());
+                }
+            }
+        } else if ("java_object_int_list".equals(fmt)) {
+            int count = payload.length / 4;
+            ArrayList<Integer> list = new ArrayList<>(count);
+            try (DataInputStream dis = new DataInputStream(new ByteArrayInputStream(payload))) {
+                for (int i = 0; i < count; i++) {
+                    list.add(dis.readInt());
+                }
+            }
+            try (ObjectOutputStream oos = new ObjectOutputStream(new BufferedOutputStream(Files.newOutputStream(target)))) {
+                oos.writeObject(list);
+            }
+        } else if ("java_object_string_list".equals(fmt)) {
+            ArrayList<String> list;
+            try (DataInputStream dis = new DataInputStream(new ByteArrayInputStream(payload))) {
+                int count = dis.readInt();
+                list = new ArrayList<>(Math.max(0, count));
+                for (int i = 0; i < count; i++) {
+                    list.add(readUtf8(dis));
+                }
+            }
+            try (ObjectOutputStream oos = new ObjectOutputStream(new BufferedOutputStream(Files.newOutputStream(target)))) {
+                oos.writeObject(list);
+            }
+        } else if ("java_object_sinhvien_list".equals(fmt)) {
+            try (DataInputStream dis = new DataInputStream(new ByteArrayInputStream(payload));
+                 URLClassLoader cl = new URLClassLoader(new URL[]{ userDir.toURI().toURL() }, ClassLoader.getPlatformClassLoader())) {
+                String clsName = readUtf8(dis);
+                int count = dis.readInt();
+                Class<?> svCls = loadFirstClass(cl, clsName, "danhsachsinhvien1.SinhVien", "SinhVien");
+                ArrayList<Object> list = new ArrayList<>(Math.max(0, count));
+                for (int i = 0; i < count; i++) {
+                    int id = dis.readInt();
+                    boolean hasMa = dis.readByte() != 0;
+                    String ma = readUtf8(dis);
+                    String ten = readUtf8(dis);
+                    String lop = readUtf8(dis);
+                    String ngaysinh = readUtf8(dis);
+                    float gpa = dis.readFloat();
+                    list.add(createSinhVien(svCls, id, hasMa, ma, ten, lop, ngaysinh, gpa));
+                }
+                try (ObjectOutputStream oos = new ObjectOutputStream(new BufferedOutputStream(Files.newOutputStream(target)))) {
+                    oos.writeObject(list);
+                }
+            }
+        } else if ("java_object_pair_list".equals(fmt)) {
+            try (DataInputStream dis = new DataInputStream(new ByteArrayInputStream(payload));
+                 URLClassLoader cl = new URLClassLoader(new URL[]{ userDir.toURI().toURL() }, ClassLoader.getPlatformClassLoader())) {
+                String clsName = readUtf8(dis);
+                int count = dis.readInt();
+                Class<?> pairCls = loadFirstClass(cl, clsName, "test.Pair", "Pair");
+                ArrayList<Object> list = new ArrayList<>(Math.max(0, count));
+                for (int i = 0; i < count; i++) {
+                    int a = dis.readInt();
+                    int b = dis.readInt();
+                    list.add(createPair(pairCls, a, b));
+                }
+                try (ObjectOutputStream oos = new ObjectOutputStream(new BufferedOutputStream(Files.newOutputStream(target)))) {
+                    oos.writeObject(list);
+                }
+            }
+        } else {
+            Files.write(target, payload);
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         if (args.length < 2) return;
         Locale.setDefault(Locale.US);
         long rawBootMs = ManagementFactory.getRuntimeMXBean().getUptime();
         long bootMs = Math.max(40L, Math.min(120L, rawBootMs));
         File userDir = new File(args[0]);
+        Path basePath = userDir.toPath().toAbsolutePath().normalize();
         String fqMain = args[1];
 
         InputStream origIn = System.in;
@@ -293,6 +705,7 @@ public class StCodeJavaRunner {
         Base64.Encoder b64Enc = Base64.getEncoder();
         List<MemoryPoolMXBean> pools = heapPools();
         long heapMaxBytes = ManagementFactory.getMemoryMXBean().getHeapMemoryUsage().getMax();
+        Set<Path> generatedTestFiles = new HashSet<>();
 
         protoOut.println("READY");
         protoOut.flush();
@@ -300,26 +713,88 @@ public class StCodeJavaRunner {
         String line;
         while ((line = protoIn.readLine()) != null) {
             if (line.equals("QUIT")) break;
-            if (!line.startsWith("RUN\t")) continue;
 
-            String[] parts = line.split("\t", -1);
-            if (parts.length < 5) continue;
+            boolean isRun = line.startsWith("RUN\t");
+            boolean isRunM = line.startsWith("RUNM\t");
+            if (!isRun && !isRunM) continue;
 
-            boolean fileMode = "1".equals(parts[1]);
-            String filename = new String(b64Dec.decode(parts[2]), StandardCharsets.UTF_8);
-            byte[] inputBytes = b64Dec.decode(parts[3]);
-            int maxOut = Integer.parseInt(parts[4]);
+            byte[] stdinBytes = new byte[0];
+            int maxOut = 5 * 1024 * 1024;
+            String prepErr = "";
 
-            if (fileMode) {
-                Path basePath = userDir.toPath().toAbsolutePath().normalize();
-                Path target = basePath.resolve(filename).normalize();
-                if (!target.startsWith(basePath)) {
-                    target = basePath.resolve("DATA.in");
+            if (isRun) {
+                String[] parts = line.split("\t", -1);
+                if (parts.length < 5) continue;
+                boolean fileMode = "1".equals(parts[1]);
+                String filename = new String(b64Dec.decode(parts[2]), StandardCharsets.UTF_8);
+                byte[] inputBytes = b64Dec.decode(parts[3]);
+                maxOut = Integer.parseInt(parts[4]);
+
+                for (Path old : generatedTestFiles) {
+                    try { Files.deleteIfExists(old); } catch (Throwable ignored) {}
                 }
-                if (target.getParent() != null) {
-                    Files.createDirectories(target.getParent());
+                generatedTestFiles.clear();
+
+                if (fileMode) {
+                    try {
+                        Path target = resolveSafe(basePath, filename);
+                        if (target.getParent() != null) {
+                            Files.createDirectories(target.getParent());
+                        }
+                        Files.write(target, inputBytes);
+                        generatedTestFiles.add(target);
+                    } catch (Throwable t) {
+                        Path fallback = basePath.resolve("DATA.in");
+                        Files.write(fallback, inputBytes);
+                        generatedTestFiles.add(fallback);
+                    }
+                    stdinBytes = new byte[0];
+                } else {
+                    stdinBytes = inputBytes;
                 }
-                Files.write(target, inputBytes);
+            } else {
+                String[] parts = line.split("\t", -1);
+                if (parts.length < 4) continue;
+                stdinBytes = b64Dec.decode(parts[1]);
+                maxOut = Integer.parseInt(parts[2]);
+                int fileCount = Integer.parseInt(parts[3]);
+
+                List<String> fileLines = new ArrayList<>(Math.max(0, fileCount));
+                for (int i = 0; i < fileCount; i++) {
+                    String fl = protoIn.readLine();
+                    if (fl == null) break;
+                    fileLines.add(fl);
+                }
+
+                for (Path old : generatedTestFiles) {
+                    try { Files.deleteIfExists(old); } catch (Throwable ignored) {}
+                }
+                generatedTestFiles.clear();
+
+                try {
+                    for (String fl : fileLines) {
+                        if (!fl.startsWith("FILE\t")) continue;
+                        String[] fp = fl.split("\t", -1);
+                        if (fp.length < 4) continue;
+                        String fmt = fp[1];
+                        String relPath = new String(b64Dec.decode(fp[2]), StandardCharsets.UTF_8);
+                        byte[] payload = b64Dec.decode(fp[3]);
+                        materializeFile(userDir, basePath, fmt, relPath, payload, generatedTestFiles);
+                    }
+                } catch (Throwable t) {
+                    StringWriter sw = new StringWriter();
+                    t.printStackTrace(new PrintWriter(sw));
+                    prepErr = "Test file preparation failed: " + sw.toString().trim();
+                }
+            }
+
+            if (!prepErr.isEmpty()) {
+                byte[] errBytes = prepErr.getBytes(StandardCharsets.UTF_8);
+                protoOut.println(
+                    "RES\t0\t0\t1\t0\t0\t\t" + b64Enc.encodeToString(errBytes)
+                );
+                protoOut.flush();
+                continue;
             }
 
             if (heapMaxBytes > 0 && currentHeapUsedBytes() > heapMaxBytes / 3) {
@@ -333,7 +808,7 @@ public class StCodeJavaRunner {
             CappedOutputStream errCap = new CappedOutputStream(262144);
             PrintStream userOut = new PrintStream(outCap, true, StandardCharsets.UTF_8);
             PrintStream userErr = new PrintStream(errCap, true, StandardCharsets.UTF_8);
-            InputStream userIn = new ByteArrayInputStream(fileMode ? new byte[0] : inputBytes);
+            InputStream userIn = new ByteArrayInputStream(stdinBytes);
 
             int exitCode = 0;
             boolean oom = false;
@@ -426,72 +901,250 @@ public class StCodeJavaRunner {
 
 static RUNNER_COMPILE_LOCK: Mutex<()> = Mutex::new(());
 
-fn b64_encode(input: &[u8]) -> String {
-    const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    let mut out = String::with_capacity((input.len() + 2) / 3 * 4);
-    let mut i = 0;
-    while i < input.len() {
-        let b0 = input[i];
-        let b1 = if i + 1 < input.len() { input[i + 1] } else { 0 };
-        let b2 = if i + 2 < input.len() { input[i + 2] } else { 0 };
-        out.push(TABLE[(b0 >> 2) as usize] as char);
-        out.push(TABLE[(((b0 & 0x03) << 4) | (b1 >> 4)) as usize] as char);
-        if i + 1 < input.len() {
-            out.push(TABLE[(((b1 & 0x0f) << 2) | (b2 >> 6)) as usize] as char);
-        } else {
-            out.push('=');
-        }
-        if i + 2 < input.len() {
-            out.push(TABLE[(b2 & 0x3f) as usize] as char);
-        } else {
-            out.push('=');
-        }
-        i += 3;
-    }
-    out
+fn write_len_prefixed_utf8(buf: &mut Vec<u8>, s: &str) {
+    let bytes = s.as_bytes();
+    buf.extend_from_slice(&(bytes.len() as u32).to_be_bytes());
+    buf.extend_from_slice(bytes);
 }
 
-fn b64_decode(input: &str) -> Vec<u8> {
-    fn val(b: u8) -> Option<u8> {
-        match b {
-            b'A'..=b'Z' => Some(b - b'A'),
-            b'a'..=b'z' => Some(b - b'a' + 26),
-            b'0'..=b'9' => Some(b - b'0' + 52),
-            b'+' => Some(62),
-            b'/' => Some(63),
-            _ => None,
-        }
+fn parse_i32_value(v: &Value) -> Option<i32> {
+    if let Some(n) = v.as_i64() {
+        Some(n as i32)
+    } else if let Some(n) = v.as_u64() {
+        Some(n as i32)
+    } else if let Some(s) = v.as_str() {
+        s.trim().parse::<i32>().ok()
+    } else {
+        None
     }
-    let bytes = input.as_bytes();
-    let mut out = Vec::with_capacity(bytes.len() * 3 / 4);
-    let mut buf = [0u8; 4];
-    let mut n = 0usize;
-    for &b in bytes {
-        if b == b'=' {
-            break;
-        }
-        if let Some(v) = val(b) {
-            buf[n] = v;
-            n += 1;
-            if n == 4 {
-                out.push((buf[0] << 2) | (buf[1] >> 4));
-                out.push((buf[1] << 4) | (buf[2] >> 2));
-                out.push((buf[2] << 6) | buf[3]);
-                n = 0;
+}
+
+fn parse_f32_value(v: &Value) -> Option<f32> {
+    if let Some(f) = v.as_f64() {
+        Some(f as f32)
+    } else if let Some(s) = v.as_str() {
+        s.trim().parse::<f32>().ok()
+    } else {
+        None
+    }
+}
+
+fn extract_trailing_digits_i32(s: &str) -> Option<i32> {
+    let digits: String = s
+        .chars()
+        .rev()
+        .take_while(|c| c.is_ascii_digit())
+        .collect::<String>()
+        .chars()
+        .rev()
+        .collect();
+    if digits.is_empty() {
+        None
+    } else {
+        digits.parse::<i32>().ok()
+    }
+}
+
+fn build_java_multi_file_request(tc_input: &str, max_out: usize) -> Option<String> {
+    let parsed: Value = serde_json::from_str(tc_input).ok()?;
+    let obj = parsed.as_object()?;
+    let files = obj.get("files")?.as_array()?;
+    let stdin_str = obj.get("stdin").and_then(Value::as_str).unwrap_or("");
+
+    let mut file_lines: Vec<String> = Vec::with_capacity(files.len());
+    for item in files {
+        let Some(fobj) = item.as_object() else {
+            continue;
+        };
+        let Some(path_raw) = fobj.get("path").and_then(Value::as_str) else {
+            continue;
+        };
+        let Some(rel_path) = sanitize_sandbox_rel_path(path_raw) else {
+            continue;
+        };
+        let rel_str = rel_path.to_string_lossy().replace('\\', "/");
+        let fmt = fobj
+            .get("format")
+            .and_then(Value::as_str)
+            .or_else(|| fobj.get("encoding").and_then(Value::as_str))
+            .unwrap_or("text")
+            .trim()
+            .to_ascii_lowercase();
+
+        let (wire_fmt, payload_bytes): (&str, Vec<u8>) = match fmt.as_str() {
+            "text" | "utf8" => {
+                let content = fobj.get("content").and_then(Value::as_str).unwrap_or("");
+                ("raw", content.as_bytes().to_vec())
             }
-        }
+            "base64" | "binary" => {
+                let content = fobj.get("content").and_then(Value::as_str).unwrap_or("");
+                ("raw", b64_decode(content))
+            }
+            "java_data_int_stream" | "java_object_int_list" => {
+                let vals = fobj
+                    .get("values")
+                    .and_then(Value::as_array)
+                    .map(|a| a.as_slice())
+                    .unwrap_or(&[]);
+                let mut buf = Vec::with_capacity(vals.len() * 4);
+                for v in vals {
+                    if let Some(n) = parse_i32_value(v) {
+                        buf.extend_from_slice(&n.to_be_bytes());
+                    }
+                }
+                let kind = if fmt == "java_data_int_stream" {
+                    "java_data_int_stream"
+                } else {
+                    "java_object_int_list"
+                };
+                (kind, buf)
+            }
+            "java_object_string_list" => {
+                let vals = fobj
+                    .get("values")
+                    .and_then(Value::as_array)
+                    .map(|a| a.as_slice())
+                    .unwrap_or(&[]);
+                let mut buf = Vec::new();
+                buf.extend_from_slice(&(vals.len() as u32).to_be_bytes());
+                for v in vals {
+                    let s = match v {
+                        Value::String(st) => st.clone(),
+                        other => other.to_string(),
+                    };
+                    write_len_prefixed_utf8(&mut buf, &s);
+                }
+                ("java_object_string_list", buf)
+            }
+            "java_object_sinhvien_list" => {
+                let class_name = fobj
+                    .get("class_name")
+                    .and_then(Value::as_str)
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                    .unwrap_or("danhsachsinhvien1.SinhVien");
+                let vals = fobj
+                    .get("values")
+                    .and_then(Value::as_array)
+                    .map(|a| a.as_slice())
+                    .unwrap_or(&[]);
+                let mut buf = Vec::new();
+                write_len_prefixed_utf8(&mut buf, class_name);
+                buf.extend_from_slice(&(vals.len() as u32).to_be_bytes());
+                for (idx, v) in vals.iter().enumerate() {
+                    let ma_opt = v
+                        .get("ma")
+                        .and_then(Value::as_str)
+                        .map(str::trim)
+                        .filter(|s| !s.is_empty());
+                    let id = v
+                        .get("id")
+                        .and_then(parse_i32_value)
+                        .or_else(|| ma_opt.and_then(extract_trailing_digits_i32))
+                        .unwrap_or((idx + 1) as i32);
+                    let ten = v
+                        .get("ten")
+                        .or_else(|| v.get("name"))
+                        .and_then(Value::as_str)
+                        .unwrap_or("");
+                    let lop = v
+                        .get("lop")
+                        .or_else(|| v.get("className"))
+                        .and_then(Value::as_str)
+                        .unwrap_or("");
+                    let ngaysinh = v
+                        .get("ngaysinh")
+                        .or_else(|| v.get("ngaySinh"))
+                        .or_else(|| v.get("dob"))
+                        .and_then(Value::as_str)
+                        .unwrap_or("01/01/2000");
+                    let gpa = v.get("gpa").and_then(parse_f32_value).unwrap_or(0.0f32);
+
+                    buf.extend_from_slice(&id.to_be_bytes());
+                    buf.push(if ma_opt.is_some() { 1 } else { 0 });
+                    write_len_prefixed_utf8(&mut buf, ma_opt.unwrap_or(""));
+                    write_len_prefixed_utf8(&mut buf, ten);
+                    write_len_prefixed_utf8(&mut buf, lop);
+                    write_len_prefixed_utf8(&mut buf, ngaysinh);
+                    buf.extend_from_slice(&gpa.to_bits().to_be_bytes());
+                }
+                ("java_object_sinhvien_list", buf)
+            }
+            "java_object_pair_list" => {
+                let class_name = fobj
+                    .get("class_name")
+                    .and_then(Value::as_str)
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                    .unwrap_or("test.Pair");
+                let vals = fobj
+                    .get("values")
+                    .and_then(Value::as_array)
+                    .map(|a| a.as_slice())
+                    .unwrap_or(&[]);
+                let mut pairs: Vec<(i32, i32)> = Vec::with_capacity(vals.len());
+                for v in vals {
+                    if let Some(arr) = v.as_array() {
+                        if arr.len() >= 2 {
+                            if let (Some(a), Some(b)) =
+                                (parse_i32_value(&arr[0]), parse_i32_value(&arr[1]))
+                            {
+                                pairs.push((a, b));
+                            }
+                        }
+                    } else if let Some(pobj) = v.as_object() {
+                        let a = pobj
+                            .get("first")
+                            .or_else(|| pobj.get("a"))
+                            .or_else(|| pobj.get("x"))
+                            .and_then(parse_i32_value);
+                        let b = pobj
+                            .get("second")
+                            .or_else(|| pobj.get("b"))
+                            .or_else(|| pobj.get("y"))
+                            .and_then(parse_i32_value);
+                        if let (Some(a), Some(b)) = (a, b) {
+                            pairs.push((a, b));
+                        }
+                    }
+                }
+                let mut buf = Vec::new();
+                write_len_prefixed_utf8(&mut buf, class_name);
+                buf.extend_from_slice(&(pairs.len() as u32).to_be_bytes());
+                for (a, b) in pairs {
+                    buf.extend_from_slice(&a.to_be_bytes());
+                    buf.extend_from_slice(&b.to_be_bytes());
+                }
+                ("java_object_pair_list", buf)
+            }
+            _ => {
+                let content = fobj.get("content").and_then(Value::as_str).unwrap_or("");
+                ("raw", content.as_bytes().to_vec())
+            }
+        };
+
+        file_lines.push(format!(
+            "FILE\t{}\t{}\t{}\n",
+            wire_fmt,
+            b64_encode(rel_str.as_bytes()),
+            b64_encode(&payload_bytes)
+        ));
     }
-    if n == 2 {
-        out.push((buf[0] << 2) | (buf[1] >> 4));
-    } else if n == 3 {
-        out.push((buf[0] << 2) | (buf[1] >> 4));
-        out.push((buf[1] << 4) | (buf[2] >> 2));
+
+    let mut req = format!(
+        "RUNM\t{}\t{}\t{}\n",
+        b64_encode(stdin_str.as_bytes()),
+        max_out,
+        file_lines.len()
+    );
+    for fl in file_lines {
+        req.push_str(&fl);
     }
-    out
+    Some(req)
 }
 
 async fn ensure_java_runner_compiled(sandbox_root: &Path) -> anyhow::Result<PathBuf> {
-    let runner_dir = sandbox_root.join("_runner_v1");
+    let runner_dir = sandbox_root.join("_runner_v2");
     let src_file = runner_dir.join("StCodeJavaRunner.java");
     let class_file = runner_dir.join("StCodeJavaRunner.class");
 
@@ -642,20 +1295,170 @@ pub async fn judge_java(
     tests: &[JudgeTestInput],
     check_expected: bool,
 ) -> anyhow::Result<JudgeRunResponse> {
+    judge_java_with_options(
+        sandbox_root,
+        code,
+        input_mode,
+        input_filename,
+        time_limit_ms,
+        memory_limit_mb,
+        tests,
+        check_expected,
+        &JudgeOptions::default(),
+    )
+    .await
+}
+
+pub async fn judge_java_with_options(
+    sandbox_root: &Path,
+    code: &str,
+    input_mode: &str,
+    input_filename: Option<&str>,
+    time_limit_ms: u64,
+    memory_limit_mb: u64,
+    tests: &[JudgeTestInput],
+    check_expected: bool,
+    options: &JudgeOptions<'_>,
+) -> anyhow::Result<JudgeRunResponse> {
     let sandbox = TempSandboxDir::create(sandbox_root)?;
-    let info = inspect_java_source(code);
+    let orig_user_info = inspect_java_source(code);
 
-    let source_filename = format!("{}.java", info.file_class_name);
-    let source_path = sandbox.path.join(&source_filename);
-    std::fs::write(&source_path, code.as_bytes())?;
+    let mode = options.fixed_main_mode.trim().to_ascii_lowercase();
+    let fixed_main_opt = options
+        .fixed_main_code
+        .map(str::trim)
+        .filter(|s| !s.is_empty());
 
-    // Compile with javac -encoding UTF-8 -d <sandbox> <source_filename>
+    let use_fixed_main = match (mode.as_str(), fixed_main_opt) {
+        ("replace", Some(_)) => true,
+        ("append_if_missing", Some(_)) => !orig_user_info.has_main,
+        _ => false,
+    };
+
+    let (effective_user_code, effective_user_info, fixed_main_source, fixed_main_info) =
+        if use_fixed_main {
+            let prepared_main = prepare_java_fixed_main(fixed_main_opt.unwrap());
+            let main_info = inspect_java_source(&prepared_main);
+            let adjusted_user = if mode == "replace"
+                && orig_user_info.package_name == main_info.package_name
+                && orig_user_info
+                    .top_level_types
+                    .iter()
+                    .any(|t| t == &main_info.main_class_name)
+            {
+                strip_java_top_level_type(code, &orig_user_info, &main_info.main_class_name)
+            } else {
+                code.to_string()
+            };
+            let adjusted_info = inspect_java_source(&adjusted_user);
+            (
+                adjusted_user,
+                adjusted_info,
+                Some(prepared_main),
+                Some(main_info),
+            )
+        } else {
+            (code.to_string(), orig_user_info, None, None)
+        };
+
+    // Track all declared (package, top-level type) pairs from user & fixed main so preset
+    // .java files are skipped ONLY on an exact same-package class name collision.
+    let mut declared_types: HashSet<(Option<String>, String)> = HashSet::new();
+    for t in &effective_user_info.top_level_types {
+        declared_types.insert((effective_user_info.package_name.clone(), t.clone()));
+    }
+    if let Some(ref minfo) = fixed_main_info {
+        for t in &minfo.top_level_types {
+            declared_types.insert((minfo.package_name.clone(), t.clone()));
+        }
+    }
+
+    let mut java_files_to_compile: Vec<PathBuf> = Vec::new();
+
+    // 1. Write preset files into sandbox
+    for pf in options.preset_files {
+        let Some(rel_path) = sanitize_sandbox_rel_path(&pf.path) else {
+            continue;
+        };
+        let bytes = if pf.encoding.eq_ignore_ascii_case("base64") {
+            b64_decode(&pf.content)
+        } else {
+            pf.content.as_bytes().to_vec()
+        };
+        let should_compile = pf.should_compile();
+        if should_compile {
+            let preset_src = String::from_utf8_lossy(&bytes);
+            let pinfo = inspect_java_source(&preset_src);
+            let collides = pinfo
+                .top_level_types
+                .iter()
+                .any(|t| declared_types.contains(&(pinfo.package_name.clone(), t.clone())));
+            if collides {
+                continue;
+            }
+        }
+        let target = sandbox.path.join(&rel_path);
+        if let Some(parent) = target.parent() {
+            std::fs::create_dir_all(parent)?;
+        }
+        std::fs::write(&target, &bytes)?;
+        if should_compile {
+            java_files_to_compile.push(rel_path);
+        }
+    }
+
+    // 2. Write fixed main source file (if active)
+    let mut fixed_main_rel: Option<PathBuf> = None;
+    if let (Some(ref msrc), Some(ref minfo)) = (&fixed_main_source, &fixed_main_info) {
+        let rel = java_package_rel_path(minfo.package_name.as_deref(), &minfo.file_class_name);
+        let full = sandbox.path.join(&rel);
+        if let Some(parent) = full.parent() {
+            std::fs::create_dir_all(parent)?;
+        }
+        std::fs::write(&full, msrc.as_bytes())?;
+        java_files_to_compile.push(rel.clone());
+        fixed_main_rel = Some(rel);
+    }
+
+    // 3. Write user source file (skip if completely stripped empty in replace mode)
+    let has_user_code =
+        !effective_user_info.top_level_types.is_empty() || fixed_main_source.is_none();
+    if has_user_code {
+        let mut user_stem = if let Some(ref pub_cls) = effective_user_info.public_class_name {
+            pub_cls.clone()
+        } else if let Some(first) = effective_user_info.top_level_types.first() {
+            first.clone()
+        } else {
+            "UserCode".to_string()
+        };
+        let mut user_rel =
+            java_package_rel_path(effective_user_info.package_name.as_deref(), &user_stem);
+        if fixed_main_rel.as_ref() == Some(&user_rel)
+            && effective_user_info.public_class_name.is_none()
+        {
+            user_stem = "UserCode".to_string();
+            user_rel =
+                java_package_rel_path(effective_user_info.package_name.as_deref(), &user_stem);
+        }
+        let user_full = sandbox.path.join(&user_rel);
+        if let Some(parent) = user_full.parent() {
+            std::fs::create_dir_all(parent)?;
+        }
+        std::fs::write(&user_full, effective_user_code.as_bytes())?;
+        java_files_to_compile.push(user_rel);
+    }
+
+    // Compile all Java source files together with javac -encoding UTF-8 -d <sandbox> -sourcepath <sandbox>
     let mut javac = Command::new("javac");
     javac
         .args(["-encoding", "UTF-8", "-d"])
         .arg(&sandbox.path)
-        .arg(&source_filename)
+        .arg("-sourcepath")
+        .arg(&sandbox.path)
         .current_dir(&sandbox.path);
+    for jf in &java_files_to_compile {
+        javac.arg(jf);
+    }
 
     let compile_out = run_command_with_limits(javac, None, 20_000, MAX_OUTPUT_BYTES).await?;
     if compile_out.timed_out || compile_out.exit_code != Some(0) {
@@ -676,15 +1479,17 @@ pub async fn judge_java(
 
     let runner_dir = ensure_java_runner_compiled(sandbox_root).await?;
 
-    let fq_main = match &info.package_name {
-        Some(pkg) => format!("{}.{}", pkg, info.main_class_name),
-        None => info.main_class_name.clone(),
+    let entry_info = fixed_main_info.as_ref().unwrap_or(&effective_user_info);
+    let fq_main = match &entry_info.package_name {
+        Some(pkg) => format!("{}.{}", pkg, entry_info.main_class_name),
+        None => entry_info.main_class_name.clone(),
     };
 
     let effective_timeout = time_limit_ms.clamp(200, 20_000);
     let effective_mem_mb = memory_limit_mb.clamp(16, 2048);
     let mem_limit_kb = (effective_mem_mb * 1024) as i64;
     let file_mode = input_mode.eq_ignore_ascii_case("file");
+    let multi_file_mode = input_mode.eq_ignore_ascii_case("multi_file");
     let filename = sanitize_sandbox_filename(input_filename);
     let filename_b64 = b64_encode(filename.as_bytes());
 
@@ -703,14 +1508,30 @@ pub async fn judge_java(
         }
         let worker = worker_opt.as_mut().unwrap();
 
-        let input_b64 = b64_encode(tc.input_data.as_bytes());
-        let req_line = format!(
-            "RUN\t{}\t{}\t{}\t{}\n",
-            if file_mode { "1" } else { "0" },
-            filename_b64,
-            input_b64,
-            MAX_OUTPUT_BYTES
-        );
+        let req_line = if multi_file_mode {
+            if let Some(runm) = build_java_multi_file_request(&tc.input_data, MAX_OUTPUT_BYTES) {
+                runm
+            } else {
+                let fallback_file = input_filename.is_some();
+                let input_b64 = b64_encode(tc.input_data.as_bytes());
+                format!(
+                    "RUN\t{}\t{}\t{}\t{}\n",
+                    if fallback_file { "1" } else { "0" },
+                    filename_b64,
+                    input_b64,
+                    MAX_OUTPUT_BYTES
+                )
+            }
+        } else {
+            let input_b64 = b64_encode(tc.input_data.as_bytes());
+            format!(
+                "RUN\t{}\t{}\t{}\t{}\n",
+                if file_mode { "1" } else { "0" },
+                filename_b64,
+                input_b64,
+                MAX_OUTPUT_BYTES
+            )
+        };
 
         let write_ok = worker.stdin.write_all(req_line.as_bytes()).await.is_ok()
             && worker.stdin.flush().await.is_ok();

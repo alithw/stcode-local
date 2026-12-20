@@ -6,26 +6,319 @@ use std::sync::{
 };
 use std::time::Duration;
 
+use regex::Regex;
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::process::{Child, ChildStdin, ChildStdout, Command};
 
 use crate::judge::win_limits::{ProcessProbe, WinJobObject};
 use crate::judge::{
-    aggregate_verdict, compare_text_output, run_command_with_limits, sanitize_sandbox_filename,
-    JudgeTestInput, TempSandboxDir, MAX_OUTPUT_BYTES,
+    aggregate_verdict, b64_decode, compare_text_output, run_command_with_limits,
+    sanitize_sandbox_filename, sanitize_sandbox_rel_path, JudgeOptions, JudgeTestInput,
+    TempSandboxDir, MAX_OUTPUT_BYTES,
 };
 use crate::models::{JudgeRunResponse, TestCaseRunResult};
+
+/// Mask Python comments and string literals (preserving indentation and line count)
+/// so we can accurately detect `if __name__` and top-level `input(` / `sys.stdin`.
+fn analyze_python_lines(code: &str) -> Vec<(usize, String, bool)> {
+    // Returns per-line: (leading_spaces, masked_code_without_comments_or_strings, starts_in_multiline_str)
+    let mut result = Vec::new();
+    let mut in_triple: Option<u8> = None; // Some(b'"') or Some(b'\'')
+
+    for raw_line in code.split('\n') {
+        let line = raw_line.trim_end_matches('\r');
+        let starts_in_ml = in_triple.is_some();
+        let bytes = line.as_bytes();
+        let len = bytes.len();
+
+        let mut indent = 0usize;
+        while indent < len && (bytes[indent] == b' ' || bytes[indent] == b'\t') {
+            indent += if bytes[indent] == b'\t' { 4 } else { 1 };
+        }
+
+        let mut masked = String::with_capacity(len);
+        let mut i = 0usize;
+        while i < len {
+            if let Some(q) = in_triple {
+                if i + 2 < len && bytes[i] == q && bytes[i + 1] == q && bytes[i + 2] == q {
+                    masked.push_str("   ");
+                    i += 3;
+                    in_triple = None;
+                } else if bytes[i] == b'\\' && i + 1 < len {
+                    masked.push_str("  ");
+                    i += 2;
+                } else {
+                    masked.push(' ');
+                    i += 1;
+                }
+                continue;
+            }
+
+            if bytes[i] == b'#' {
+                break;
+            }
+            if i + 2 < len
+                && ((bytes[i] == b'"' && bytes[i + 1] == b'"' && bytes[i + 2] == b'"')
+                    || (bytes[i] == b'\'' && bytes[i + 1] == b'\'' && bytes[i + 2] == b'\''))
+            {
+                in_triple = Some(bytes[i]);
+                masked.push_str("   ");
+                i += 3;
+                continue;
+            }
+            if bytes[i] == b'"' || bytes[i] == b'\'' {
+                let q = bytes[i];
+                masked.push(' ');
+                i += 1;
+                while i < len {
+                    if bytes[i] == b'\\' && i + 1 < len {
+                        masked.push_str("  ");
+                        i += 2;
+                    } else if bytes[i] == q {
+                        masked.push(' ');
+                        i += 1;
+                        break;
+                    } else {
+                        masked.push(' ');
+                        i += 1;
+                    }
+                }
+                continue;
+            }
+
+            let ch = line[i..].chars().next().unwrap();
+            masked.push(ch);
+            i += ch.len_utf8();
+        }
+
+        result.push((indent, masked, starts_in_ml));
+    }
+    result
+}
+
+pub fn apply_python_fixed_main(
+    user_code: &str,
+    fixed_main_code: Option<&str>,
+    mode: &str,
+) -> String {
+    let Some(fixed) = fixed_main_code.map(str::trim).filter(|s| !s.is_empty()) else {
+        return user_code.to_string();
+    };
+    let mode_norm = mode.trim().to_ascii_lowercase();
+    if mode_norm != "append_if_missing" && mode_norm != "replace" {
+        return user_code.to_string();
+    }
+
+    let analyzed = analyze_python_lines(user_code);
+    let if_name_re = Regex::new(r"\bif\s+\(?__name__\b").unwrap();
+    let if_name_main_head_re = Regex::new(r"^if\s+\(?__name__\s*==").unwrap();
+    let input_call_re = Regex::new(r"\binput\s*\(").unwrap();
+    let sys_stdin_re = Regex::new(r"\bsys\.stdin\b").unwrap();
+    let stdin_dot_re = Regex::new(r"\bstdin\.").unwrap();
+    let from_sys_stdin_re = Regex::new(r"\bfrom\s+sys\s+import\b.*\bstdin\b").unwrap();
+
+    if mode_norm == "append_if_missing" {
+        let imports_stdin_directly = analyzed
+            .iter()
+            .any(|(_, m, _)| from_sys_stdin_re.is_match(m));
+        let has_entry = analyzed.iter().any(|(indent, masked, starts_ml)| {
+            if *starts_ml {
+                return false;
+            }
+            let trimmed = masked.trim();
+            if trimmed.is_empty() {
+                return false;
+            }
+            if if_name_re.is_match(trimmed) {
+                return true;
+            }
+            if *indent == 0 {
+                if input_call_re.is_match(trimmed) || sys_stdin_re.is_match(trimmed) {
+                    return true;
+                }
+                if imports_stdin_directly && stdin_dot_re.is_match(trimmed) {
+                    return true;
+                }
+            }
+            false
+        });
+        if has_entry {
+            return user_code.to_string();
+        }
+        return format!("{}\n\n{}\n", user_code.trim_end(), fixed);
+    }
+
+    // mode == "replace": strip any top-level `if __name__ == ...:` block and append fixed_main_code
+    let raw_lines: Vec<&str> = user_code.split('\n').collect();
+    let mut kept: Vec<&str> = Vec::with_capacity(raw_lines.len());
+    let mut skipping_main = false;
+    for (idx, raw) in raw_lines.iter().enumerate() {
+        let (indent, ref masked, starts_ml) = analyzed[idx];
+        let trimmed_masked = masked.trim();
+        let trimmed_raw = raw.trim();
+        if skipping_main {
+            if starts_ml || trimmed_raw.is_empty() || trimmed_raw.starts_with('#') || indent > 0 {
+                continue;
+            }
+            skipping_main = false;
+        }
+        if !starts_ml && indent == 0 && if_name_main_head_re.is_match(trimmed_masked) {
+            skipping_main = true;
+            continue;
+        }
+        kept.push(raw);
+    }
+    let stripped = kept.join("\n");
+    format!("{}\n\n{}\n", stripped.trim_end(), fixed)
+}
+
+fn encode_java_utf8_field(buf: &mut Vec<u8>, s: &str) {
+    let b = s.as_bytes();
+    buf.extend_from_slice(&(b.len() as u16).to_be_bytes());
+    buf.extend_from_slice(b);
+}
+
+fn encode_java_object_int_list_bytes(values: &[i32]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(128 + values.len() * 10);
+    out.extend_from_slice(&[0xAC, 0xED, 0x00, 0x05]);
+    out.push(0x73);
+    out.push(0x72);
+    encode_java_utf8_field(&mut out, "java.util.ArrayList");
+    out.extend_from_slice(&8683452581122892189i64.to_be_bytes());
+    out.push(0x03);
+    out.extend_from_slice(&1u16.to_be_bytes());
+    out.push(b'I');
+    encode_java_utf8_field(&mut out, "size");
+    out.push(0x78);
+    out.push(0x70);
+    out.extend_from_slice(&(values.len() as i32).to_be_bytes());
+    out.extend_from_slice(&[0x77, 0x04]);
+    out.extend_from_slice(&(values.len() as i32).to_be_bytes());
+    for (idx, &v) in values.iter().enumerate() {
+        out.push(0x73);
+        if idx == 0 {
+            out.push(0x72);
+            encode_java_utf8_field(&mut out, "java.lang.Integer");
+            out.extend_from_slice(&1360826667806852920i64.to_be_bytes());
+            out.push(0x02);
+            out.extend_from_slice(&1u16.to_be_bytes());
+            out.push(b'I');
+            encode_java_utf8_field(&mut out, "value");
+            out.push(0x78);
+            out.push(0x72);
+            encode_java_utf8_field(&mut out, "java.lang.Number");
+            out.extend_from_slice(&(-8742448824652078965i64).to_be_bytes());
+            out.push(0x02);
+            out.extend_from_slice(&0u16.to_be_bytes());
+            out.push(0x78);
+            out.push(0x70);
+        } else {
+            out.push(0x71);
+            out.extend_from_slice(&0x007E0002u32.to_be_bytes());
+        }
+        out.extend_from_slice(&v.to_be_bytes());
+    }
+    out.push(0x78);
+    out
+}
+
+fn materialize_python_multi_files_rust(
+    sandbox_dir: &Path,
+    raw_input: &str,
+    default_filename: &str,
+) -> anyhow::Result<Option<String>> {
+    if let Ok(parsed) = serde_json::from_str::<Value>(raw_input) {
+        if let Some(obj) = parsed.as_object() {
+            if let Some(files) = obj.get("files").and_then(Value::as_array) {
+                for item in files {
+                    let Some(fobj) = item.as_object() else {
+                        continue;
+                    };
+                    let Some(path_raw) = fobj.get("path").and_then(Value::as_str) else {
+                        continue;
+                    };
+                    let Some(rel) = sanitize_sandbox_rel_path(path_raw) else {
+                        continue;
+                    };
+                    let target = sandbox_dir.join(&rel);
+                    if let Some(parent) = target.parent() {
+                        std::fs::create_dir_all(parent)?;
+                    }
+                    let fmt = fobj
+                        .get("format")
+                        .and_then(Value::as_str)
+                        .or_else(|| fobj.get("encoding").and_then(Value::as_str))
+                        .unwrap_or("text")
+                        .trim()
+                        .to_ascii_lowercase();
+                    let bytes: Vec<u8> = match fmt.as_str() {
+                        "base64" | "binary" => {
+                            let content = fobj.get("content").and_then(Value::as_str).unwrap_or("");
+                            b64_decode(content)
+                        }
+                        "java_data_int_stream" => {
+                            let vals = fobj
+                                .get("values")
+                                .and_then(Value::as_array)
+                                .map(|a| a.as_slice())
+                                .unwrap_or(&[]);
+                            let mut buf = Vec::with_capacity(vals.len() * 4);
+                            for v in vals {
+                                if let Some(n) = v.as_i64() {
+                                    buf.extend_from_slice(&(n as i32).to_be_bytes());
+                                }
+                            }
+                            buf
+                        }
+                        "java_object_int_list" => {
+                            let vals: Vec<i32> = fobj
+                                .get("values")
+                                .and_then(Value::as_array)
+                                .map(|a| {
+                                    a.iter()
+                                        .filter_map(|v| v.as_i64().map(|n| n as i32))
+                                        .collect()
+                                })
+                                .unwrap_or_default();
+                            encode_java_object_int_list_bytes(&vals)
+                        }
+                        _ => {
+                            let content = fobj.get("content").and_then(Value::as_str).unwrap_or("");
+                            content.as_bytes().to_vec()
+                        }
+                    };
+                    std::fs::write(&target, &bytes)?;
+                }
+                let stdin_str = obj
+                    .get("stdin")
+                    .and_then(Value::as_str)
+                    .unwrap_or("")
+                    .to_string();
+                return Ok(Some(stdin_str));
+            }
+        }
+    }
+    let fallback_path = sandbox_dir.join(default_filename);
+    if let Some(parent) = fallback_path.parent() {
+        std::fs::create_dir_all(parent)?;
+    }
+    std::fs::write(&fallback_path, raw_input.as_bytes())?;
+    Ok(None)
+}
 
 const PY_RUNNER_SCRIPT: &str = r#"
 import time as _t
 _BOOT_CPU_NS = _t.process_time_ns()
 
+import base64
 import ctypes
 import gc
 import io
 import json
 import os
+import struct
 import sys
 import time
 import traceback
@@ -98,6 +391,104 @@ class _CappedBytesIO(io.RawIOBase):
         return bytes(self._buf)
 
 
+def _java_utf(s):
+    b = str(s).encode("utf-8")
+    return struct.pack(">H", len(b)) + b
+
+
+def _encode_java_data_int_stream(values):
+    out = bytearray()
+    for v in (values or []):
+        out.extend(struct.pack(">i", int(v)))
+    return bytes(out)
+
+
+def _encode_java_object_int_list(values):
+    vals = [int(v) for v in (values or [])]
+    out = bytearray(b"\xac\xed\x00\x05")
+    out.append(0x73)  # TC_OBJECT
+    out.append(0x72)  # TC_CLASSDESC java.util.ArrayList
+    out.extend(_java_utf("java.util.ArrayList"))
+    out.extend(struct.pack(">q", 8683452581122892189))
+    out.append(0x03)
+    out.extend(struct.pack(">H", 1))
+    out.append(ord("I"))
+    out.extend(_java_utf("size"))
+    out.append(0x78)
+    out.append(0x70)
+    out.extend(struct.pack(">i", len(vals)))
+    out.extend(b"\x77\x04")
+    out.extend(struct.pack(">i", len(vals)))
+    for idx, v in enumerate(vals):
+        out.append(0x73)  # TC_OBJECT
+        if idx == 0:
+            out.append(0x72)  # TC_CLASSDESC java.lang.Integer
+            out.extend(_java_utf("java.lang.Integer"))
+            out.extend(struct.pack(">q", 1360826667806852920))
+            out.append(0x02)
+            out.extend(struct.pack(">H", 1))
+            out.append(ord("I"))
+            out.extend(_java_utf("value"))
+            out.append(0x78)
+            out.append(0x72)  # superClassDesc java.lang.Number
+            out.extend(_java_utf("java.lang.Number"))
+            out.extend(struct.pack(">q", -8742448824652078965))
+            out.append(0x02)
+            out.extend(struct.pack(">H", 0))
+            out.append(0x78)
+            out.append(0x70)
+        else:
+            out.append(0x71)  # TC_REFERENCE Integer classDesc (0x7E0002)
+            out.extend(struct.pack(">I", 0x007E0002))
+        out.extend(struct.pack(">i", v))
+    out.append(0x78)
+    return bytes(out)
+
+
+def _encode_java_object_string_list(values):
+    vals = [str(v) for v in (values or [])]
+    out = bytearray(b"\xac\xed\x00\x05")
+    out.append(0x73)
+    out.append(0x72)
+    out.extend(_java_utf("java.util.ArrayList"))
+    out.extend(struct.pack(">q", 8683452581122892189))
+    out.append(0x03)
+    out.extend(struct.pack(">H", 1))
+    out.append(ord("I"))
+    out.extend(_java_utf("size"))
+    out.append(0x78)
+    out.append(0x70)
+    out.extend(struct.pack(">i", len(vals)))
+    out.extend(b"\x77\x04")
+    out.extend(struct.pack(">i", len(vals)))
+    for s in vals:
+        b = s.encode("utf-8")
+        if len(b) <= 65535:
+            out.append(0x74)  # TC_STRING
+            out.extend(struct.pack(">H", len(b)))
+        else:
+            out.append(0x7C)  # TC_LONGSTRING
+            out.extend(struct.pack(">Q", len(b)))
+        out.extend(b)
+    out.append(0x78)
+    return bytes(out)
+
+
+def _resolve_safe_path(base_dir, raw_path):
+    if not raw_path or not isinstance(raw_path, str):
+        return None
+    cleaned = raw_path.replace("\\", "/").strip()
+    if not cleaned or cleaned.startswith("/") or ":" in cleaned or "\x00" in cleaned:
+        return None
+    parts = [p for p in cleaned.split("/") if p and p != "."]
+    if not parts or any(p == ".." for p in parts):
+        return None
+    target = os.path.abspath(os.path.join(base_dir, *parts))
+    if os.path.commonpath([base_dir, target]) != base_dir or target == base_dir:
+        return None
+    return target
+
+
 def _send(obj):
     _proto_out.write(json.dumps(obj, ensure_ascii=False) + "\n")
     _proto_out.flush()
@@ -122,6 +513,8 @@ def _main():
 
     _send({"type": "ready"})
 
+    generated_files = set()
+
     for raw_line in _proto_in:
         raw_line = raw_line.strip()
         if not raw_line:
@@ -134,23 +527,74 @@ def _main():
         gc.enable()
         sys.setrecursionlimit(default_reclimit)
 
+        for old_path in list(generated_files):
+            try:
+                if os.path.exists(old_path):
+                    os.remove(old_path)
+            except Exception:
+                pass
+        generated_files.clear()
+
         inp_text = req.get("input")
         stdin_file = req.get("stdin_file")
         file_mode = bool(req.get("file_mode", False))
+        multi_file = bool(req.get("multi_file", False))
+        multi_spec_file = req.get("multi_spec_file")
         filename = req.get("filename") or "DATA.in"
         max_out = int(req.get("max_out", 5 * 1024 * 1024))
 
         stdin_fp = None
-        if file_mode:
+        if multi_file and multi_spec_file:
+            spec_path = _resolve_safe_path(base_dir, multi_spec_file)
+            raw_spec = ""
+            if spec_path and os.path.exists(spec_path):
+                with open(spec_path, "r", encoding="utf-8", errors="replace") as sf:
+                    raw_spec = sf.read()
+            parsed_multi = None
+            try:
+                cand = json.loads(raw_spec)
+                if isinstance(cand, dict) and isinstance(cand.get("files"), list):
+                    parsed_multi = cand
+            except Exception:
+                parsed_multi = None
+
+            if parsed_multi is not None:
+                for fitem in parsed_multi["files"]:
+                    if not isinstance(fitem, dict):
+                        continue
+                    target = _resolve_safe_path(base_dir, fitem.get("path"))
+                    if not target:
+                        continue
+                    parent = os.path.dirname(target)
+                    if parent:
+                        os.makedirs(parent, exist_ok=True)
+                    fmt = str(fitem.get("format") or fitem.get("encoding") or "text").strip().lower()
+                    if fmt in ("base64", "binary"):
+                        data_bytes = base64.b64decode(fitem.get("content") or "")
+                    elif fmt == "java_object_int_list":
+                        data_bytes = _encode_java_object_int_list(fitem.get("values") or [])
+                    elif fmt == "java_data_int_stream":
+                        data_bytes = _encode_java_data_int_stream(fitem.get("values") or [])
+                    elif fmt == "java_object_string_list":
+                        data_bytes = _encode_java_object_string_list(fitem.get("values") or [])
+                    else:
+                        data_bytes = str(fitem.get("content") or "").encode("utf-8")
+                    with open(target, "wb") as out_f:
+                        out_f.write(data_bytes)
+                    generated_files.add(target)
+                stdin_str = str(parsed_multi.get("stdin") or "")
+                stdin_fp = io.TextIOWrapper(io.BytesIO(stdin_str.encode("utf-8")), encoding="utf-8", errors="replace", newline=None)
+            else:
+                stdin_fp = io.TextIOWrapper(io.BytesIO(raw_spec.encode("utf-8")), encoding="utf-8", errors="replace", newline=None)
+        elif file_mode:
             if inp_text is not None:
-                target = os.path.abspath(os.path.join(base_dir, filename))
-                if os.path.commonpath([base_dir, target]) != base_dir:
-                    target = os.path.join(base_dir, "DATA.in")
+                target = _resolve_safe_path(base_dir, filename) or os.path.join(base_dir, "DATA.in")
                 parent = os.path.dirname(target)
                 if parent:
                     os.makedirs(parent, exist_ok=True)
                 with open(target, "w", encoding="utf-8", newline="") as f:
                     f.write(inp_text)
+                generated_files.add(target)
             stdin_fp = io.TextIOWrapper(io.BytesIO(b""), encoding="utf-8", errors="replace", newline=None)
         elif stdin_file:
             spath = os.path.abspath(os.path.join(base_dir, stdin_file))
@@ -249,6 +693,8 @@ if __name__ == "__main__":
 struct PyRunnerReq<'a> {
     stdin_file: Option<&'a str>,
     file_mode: bool,
+    multi_file: bool,
+    multi_spec_file: Option<&'a str>,
     filename: &'a str,
     max_out: usize,
 }
@@ -382,12 +828,17 @@ async fn run_standalone_fallback(
     sandbox_dir: &Path,
     tc: &JudgeTestInput,
     file_mode: bool,
+    multi_file_mode: bool,
     filename: &str,
     effective_timeout: u64,
     effective_mem_mb: u64,
     check_expected: bool,
 ) -> anyhow::Result<TestCaseRunResult> {
-    let stdin_payload = if file_mode {
+    let owned_stdin: Option<String>;
+    let stdin_payload = if multi_file_mode {
+        owned_stdin = materialize_python_multi_files_rust(sandbox_dir, &tc.input_data, filename)?;
+        owned_stdin.as_deref()
+    } else if file_mode {
         let input_file_path = sandbox_dir.join(filename);
         if let Some(parent) = input_file_path.parent() {
             std::fs::create_dir_all(parent)?;
@@ -481,9 +932,55 @@ pub async fn judge_python(
     tests: &[JudgeTestInput],
     check_expected: bool,
 ) -> anyhow::Result<JudgeRunResponse> {
+    judge_python_with_options(
+        sandbox_root,
+        code,
+        input_mode,
+        input_filename,
+        time_limit_ms,
+        memory_limit_mb,
+        tests,
+        check_expected,
+        &JudgeOptions::default(),
+    )
+    .await
+}
+
+pub async fn judge_python_with_options(
+    sandbox_root: &Path,
+    code: &str,
+    input_mode: &str,
+    input_filename: Option<&str>,
+    time_limit_ms: u64,
+    memory_limit_mb: u64,
+    tests: &[JudgeTestInput],
+    check_expected: bool,
+    options: &JudgeOptions<'_>,
+) -> anyhow::Result<JudgeRunResponse> {
     let sandbox = TempSandboxDir::create(sandbox_root)?;
+
+    // 1. Write preset files into sandbox (utf8 or base64)
+    for pf in options.preset_files {
+        let Some(rel_path) = sanitize_sandbox_rel_path(&pf.path) else {
+            continue;
+        };
+        let bytes = if pf.encoding.eq_ignore_ascii_case("base64") {
+            b64_decode(&pf.content)
+        } else {
+            pf.content.as_bytes().to_vec()
+        };
+        let target = sandbox.path.join(&rel_path);
+        if let Some(parent) = target.parent() {
+            std::fs::create_dir_all(parent)?;
+        }
+        std::fs::write(&target, &bytes)?;
+    }
+
+    // 2. Apply fixed main harness (if configured)
+    let final_code = apply_python_fixed_main(code, options.fixed_main_code, options.fixed_main_mode);
+
     let script_path = sandbox.path.join("main.py");
-    std::fs::write(&script_path, code.as_bytes())?;
+    std::fs::write(&script_path, final_code.as_bytes())?;
     let runner_path = sandbox.path.join("_stcode_py_runner.py");
     std::fs::write(&runner_path, PY_RUNNER_SCRIPT.as_bytes())?;
 
@@ -495,6 +992,7 @@ pub async fn judge_python(
     let hard_cap_bytes = ((effective_mem_mb + 24) as usize).saturating_mul(1024 * 1024);
 
     let file_mode = input_mode.eq_ignore_ascii_case("file");
+    let multi_file_mode = input_mode.eq_ignore_ascii_case("multi_file");
     let filename = sanitize_sandbox_filename(input_filename);
 
     let mut results = Vec::with_capacity(tests.len());
@@ -552,21 +1050,27 @@ pub async fn judge_python(
         }
 
         let worker = worker_opt.as_mut().unwrap();
-        let stdin_file_name = if file_mode {
+        let (stdin_file_name, multi_spec_file_name) = if multi_file_mode {
+            let spec_path = sandbox.path.join("_stcode_multifile.json");
+            std::fs::write(&spec_path, tc.input_data.as_bytes())?;
+            (None, Some("_stcode_multifile.json"))
+        } else if file_mode {
             let input_file_path = sandbox.path.join(&filename);
             if let Some(parent) = input_file_path.parent() {
                 std::fs::create_dir_all(parent)?;
             }
             std::fs::write(&input_file_path, tc.input_data.as_bytes())?;
-            None
+            (None, None)
         } else {
             let stdin_path = sandbox.path.join("_stcode_stdin.txt");
             std::fs::write(&stdin_path, tc.input_data.as_bytes())?;
-            Some("_stcode_stdin.txt")
+            (Some("_stcode_stdin.txt"), None)
         };
         let req = PyRunnerReq {
             stdin_file: stdin_file_name,
             file_mode,
+            multi_file: multi_file_mode,
+            multi_spec_file: multi_spec_file_name,
             filename: &filename,
             max_out: MAX_OUTPUT_BYTES,
         };
@@ -760,6 +1264,7 @@ pub async fn judge_python(
                         &sandbox.path,
                         tc,
                         file_mode,
+                        multi_file_mode,
                         &filename,
                         effective_timeout,
                         effective_mem_mb,

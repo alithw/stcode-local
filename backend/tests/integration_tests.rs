@@ -2105,3 +2105,620 @@ public class Main {
     assert_eq!(get_resp["progress"]["quiz_state"]["selectedAnswers"]["0"][0], 1);
     assert_eq!(get_resp["progress"]["quiz_state"]["checkedQuiz"]["0"], true);
 }
+
+#[tokio::test]
+async fn test_fixed_main_preset_files_and_multi_file_java_and_python() {
+    let (app, _state) = test_app().await;
+
+    // 1. Java Fixed Main (append_if_missing) via HTTP import -> GET -> submit (class-only & full)
+    let java_fixed_main = r#"
+import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int a = sc.nextInt(), b = sc.nextInt();
+        Adder adder = new Adder(a, b);
+        System.out.println(adder.sum());
+    }
+}
+"#;
+    let (st, _) = send_json(
+        &app,
+        "POST",
+        "/api/import",
+        Some(json!({
+            "version": "1.0",
+            "problems": [{
+                "code": "J_FM_TEST",
+                "subject": "java",
+                "title": "Fixed Main Adder",
+                "topic": "OOP",
+                "difficulty": "easy",
+                "statement_md": "Implement class Adder",
+                "input_mode": "stdin",
+                "fixed_main_code": java_fixed_main,
+                "fixed_main_mode": "append_if_missing",
+                "test_cases": [
+                    {"idx": 1, "input_data": "3 5\n", "expected_output": "8", "is_sample": true},
+                    {"idx": 2, "input_data": "100 250\n", "expected_output": "350", "is_sample": false}
+                ]
+            }]
+        })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+
+    let (st, detail) = send_json(&app, "GET", "/api/problems/J_FM_TEST", None).await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(detail["fixed_main_mode"], "append_if_missing");
+    assert!(detail["fixed_main_code"].as_str().unwrap().contains("new Adder"));
+    assert_eq!(detail["preset_files"].as_array().unwrap().len(), 0);
+
+    // 1a. Class-only (package-private, no main)
+    let (st, sub1) = send_json(
+        &app,
+        "POST",
+        "/api/judge/submit",
+        Some(json!({
+            "problem_code": "J_FM_TEST",
+            "language": "java",
+            "code": "class Adder { int a, b; Adder(int a, int b){this.a=a;this.b=b;} int sum(){return a+b;} }"
+        })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(sub1["verdict"], "AC", "Java class-only non-public failed: {}", sub1);
+
+    // 1b. Class-only (public class Adder, no main)
+    let (st, sub2) = send_json(
+        &app,
+        "POST",
+        "/api/judge/submit",
+        Some(json!({
+            "problem_code": "J_FM_TEST",
+            "language": "java",
+            "code": "public class Adder { int a, b; public Adder(int a, int b){this.a=a;this.b=b;} public int sum(){return a+b;} }"
+        })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(sub2["verdict"], "AC", "Java public class-only failed: {}", sub2);
+
+    // 1c. Full standalone solution (already has main)
+    let (st, sub3) = send_json(
+        &app,
+        "POST",
+        "/api/judge/submit",
+        Some(json!({
+            "problem_code": "J_FM_TEST",
+            "language": "java",
+            "code": "import java.util.*; public class MyApp { public static void main(String[] args){ Scanner sc=new Scanner(System.in); System.out.println(sc.nextInt()+sc.nextInt()); } }"
+        })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(sub3["verdict"], "AC", "Java full standalone failed: {}", sub3);
+
+    // 2. Java Fixed Main (replace mode): user submits wrong Main + valid Adder -> judge replaces Main
+    let (st, _) = send_json(
+        &app,
+        "POST",
+        "/api/import",
+        Some(json!({
+            "version": "1.0",
+            "problems": [{
+                "code": "J_FM_TEST",
+                "subject": "java",
+                "title": "Fixed Main Adder Replace",
+                "topic": "OOP",
+                "difficulty": "easy",
+                "statement_md": "Implement class Adder",
+                "input_mode": "stdin",
+                "fixed_main_code": java_fixed_main,
+                "fixed_main_mode": "replace"
+            }]
+        })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+    let (st, sub_rep) = send_json(
+        &app,
+        "POST",
+        "/api/judge/submit",
+        Some(json!({
+            "problem_code": "J_FM_TEST",
+            "language": "java",
+            "code": "class Adder { int a,b; Adder(int a,int b){this.a=a;this.b=b;} int sum(){return a+b;} }\npublic class Main { public static void main(String[] args){ System.out.println(-999); } }"
+        })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(sub_rep["verdict"], "AC", "Java replace mode failed: {}", sub_rep);
+
+    // 3. Java Preset Files (danhsachsinhvien1/SinhVien.java) + multi_file (java_object_sinhvien_list)
+    let sv_preset = r#"package danhsachsinhvien1;
+import java.io.*;
+import java.text.*;
+import java.util.*;
+public class SinhVien implements Serializable {
+    private String ma, ten, lop;
+    private Date ngaysinh;
+    private float gpa;
+    public SinhVien(int id, String ten, String lop, String ngaysinh, float gpa) throws ParseException {
+        this.ma = String.format("B20DCCN%03d", id);
+        this.ten = ten;
+        this.lop = lop;
+        this.ngaysinh = new SimpleDateFormat("dd/MM/yyyy").parse(ngaysinh);
+        this.gpa = gpa;
+    }
+    public String toString() {
+        return ma + " " + ten + " " + lop + " " + new SimpleDateFormat("dd/MM/yyyy").format(ngaysinh) + " " + String.format("%.2f", gpa).replace(',', '.');
+    }
+}
+"#;
+    let sv_tc1 = json!({
+        "files": [{
+            "path": "SV.in",
+            "format": "java_object_sinhvien_list",
+            "values": [
+                {"id": 1, "ten": "Nguyen Van An", "lop": "D20CQCN01-B", "ngaysinh": "02/02/2002", "gpa": 3.5},
+                {"id": 2, "ten": "Tran Thi Binh", "lop": "D20CQCN02-B", "ngaysinh": "15/08/2002", "gpa": 3.85}
+            ]
+        }],
+        "stdin": ""
+    });
+    let (st, _) = send_json(
+        &app,
+        "POST",
+        "/api/import",
+        Some(json!({
+            "version": "1.0",
+            "problems": [{
+                "code": "J_SV_MULTI",
+                "subject": "java",
+                "title": "SV Binary Preset Test",
+                "topic": "IO",
+                "difficulty": "medium",
+                "statement_md": "Read SV.in",
+                "input_mode": "multi_file",
+                "input_filename": "SV.in",
+                "preset_files": [{
+                    "path": "danhsachsinhvien1/SinhVien.java",
+                    "content": sv_preset,
+                    "encoding": "utf8",
+                    "compile": true,
+                    "readonly": true
+                }],
+                "test_cases": [{
+                    "idx": 1,
+                    "input_data": sv_tc1.to_string(),
+                    "expected_output": "B20DCCN001 Nguyen Van An D20CQCN01-B 02/02/2002 3.50\nB20DCCN002 Tran Thi Binh D20CQCN02-B 15/08/2002 3.85",
+                    "is_sample": true
+                }]
+            }]
+        })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+
+    let (st, sv_detail) = send_json(&app, "GET", "/api/problems/J_SV_MULTI", None).await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(sv_detail["input_mode"], "multi_file");
+    assert_eq!(sv_detail["preset_files"][0]["path"], "danhsachsinhvien1/SinhVien.java");
+
+    // 3a. Submit using preset SinhVien (no SinhVien declared by user)
+    let sv_user_no_preset_dup = r#"package danhsachsinhvien1;
+import java.io.*;
+import java.util.*;
+public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] args) throws Exception {
+        ObjectInputStream ois = new ObjectInputStream(new FileInputStream("SV.in"));
+        ArrayList<SinhVien> list = (ArrayList<SinhVien>) ois.readObject();
+        ois.close();
+        for (SinhVien sv : list) System.out.println(sv);
+    }
+}
+"#;
+    let (st, sv_sub1) = send_json(
+        &app,
+        "POST",
+        "/api/judge/submit",
+        Some(json!({
+            "problem_code": "J_SV_MULTI",
+            "language": "java",
+            "code": sv_user_no_preset_dup
+        })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(sv_sub1["verdict"], "AC", "Java preset SinhVien failed: {}", sv_sub1);
+
+    // 3b. Submit WITH same-package SinhVien class -> preset skipped without duplicate-class CE
+    let sv_user_with_same_pkg = format!(
+        "{}\n{}",
+        sv_preset.replace("public class SinhVien", "class SinhVien"),
+        r#"
+public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] args) throws Exception {
+        ObjectInputStream ois = new ObjectInputStream(new FileInputStream("SV.in"));
+        ArrayList<SinhVien> list = (ArrayList<SinhVien>) ois.readObject();
+        ois.close();
+        for (SinhVien sv : list) System.out.println(sv);
+    }
+}
+"#
+    );
+    let (st, sv_sub2) = send_json(
+        &app,
+        "POST",
+        "/api/judge/submit",
+        Some(json!({
+            "problem_code": "J_SV_MULTI",
+            "language": "java",
+            "code": sv_user_with_same_pkg
+        })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(sv_sub2["verdict"], "AC", "Java duplicate-class preset skip failed: {}", sv_sub2);
+
+    // 3c. Exact thuchanh2/bai13.java pattern (default-package SinhVien + resolveClass + preset danhsachsinhvien1/SinhVien.java)
+    let bai13_style_code = r#"
+import java.io.*;
+import java.text.*;
+import java.util.*;
+
+class SinhVien implements Serializable {
+    private static final long serialVersionUID = -2310979990177150982L;
+    private String ma, ten, lop;
+    private Date ngaysinh;
+    private float gpa;
+    public String toString() {
+        SimpleDateFormat f = new SimpleDateFormat("dd/MM/yyyy");
+        return ma + " " + ten + " " + lop + " " + f.format(ngaysinh) + " " + String.format("%.2f", gpa).replace(',', '.');
+    }
+}
+
+public class bai13 {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] args) throws Exception {
+        ObjectInputStream o = new ObjectInputStream(new FileInputStream("SV.in")) {
+            @Override
+            protected Class<?> resolveClass(ObjectStreamClass d) throws IOException, ClassNotFoundException {
+                if (d.getName().contains("SinhVien")) return SinhVien.class;
+                return super.resolveClass(d);
+            }
+        };
+        ArrayList<SinhVien> a = (ArrayList<SinhVien>) o.readObject();
+        for (SinhVien s : a) System.out.println(s);
+        o.close();
+    }
+}
+"#;
+    let (st, sv_sub3) = send_json(
+        &app,
+        "POST",
+        "/api/judge/submit",
+        Some(json!({
+            "problem_code": "J_SV_MULTI",
+            "language": "java",
+            "code": bai13_style_code
+        })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(sv_sub3["verdict"], "AC", "Java bai13 resolveClass + preset SinhVien failed: {}", sv_sub3);
+
+    // 4. Java multi_file covering text, base64, java_data_int_stream, java_object_int_list, java_object_string_list, java_object_pair_list + stdin
+    let pair_preset = r#"package test;
+import java.io.Serializable;
+public class Pair implements Serializable, Comparable<Pair> {
+    private int first, second;
+    public Pair(int first, int second) { this.first = first; this.second = second; }
+    public int getFirst() { return first; }
+    public int getSecond() { return second; }
+    public int compareTo(Pair o) { return Integer.compare(this.first, o.first); }
+    public String toString() { return "(" + first + "," + second + ")"; }
+}
+"#;
+    let multi_tc = json!({
+        "files": [
+            {"path": "TXT.in", "format": "text", "content": "hello"},
+            {"path": "B64.in", "format": "base64", "content": "UFRJVA=="},
+            {"path": "DATA.IN", "format": "java_data_int_stream", "values": [10, 20, 30]},
+            {"path": "INTS.in", "format": "java_object_int_list", "values": [1, 2, 3, 4]},
+            {"path": "STRS.in", "format": "java_object_string_list", "values": ["Java", "OOP"]},
+            {"path": "PAIRS.in", "format": "java_object_pair_list", "values": [[3, 4], [1, 2]]}
+        ],
+        "stdin": "OK"
+    });
+    let (st, _) = send_json(
+        &app,
+        "POST",
+        "/api/import",
+        Some(json!({
+            "version": "1.0",
+            "problems": [{
+                "code": "J_ALL_BIN",
+                "subject": "java",
+                "title": "All Binary Formats",
+                "topic": "IO",
+                "difficulty": "medium",
+                "statement_md": "Read all files",
+                "input_mode": "multi_file",
+                "preset_files": [{"path": "test/Pair.java", "content": pair_preset}],
+                "test_cases": [{
+                    "idx": 1,
+                    "input_data": multi_tc.to_string(),
+                    "expected_output": "hello PTIT 60 10 Java,OOP (3,4)(1,2) OK",
+                    "is_sample": true
+                }]
+            }]
+        })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+
+    let all_bin_code = r#"
+import java.io.*;
+import java.nio.file.*;
+import java.util.*;
+import test.Pair;
+public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] args) throws Exception {
+        String txt = Files.readString(Path.of("TXT.in")).trim();
+        String b64 = Files.readString(Path.of("B64.in")).trim();
+        int dataSum = 0;
+        try (DataInputStream dis = new DataInputStream(new FileInputStream("DATA.IN"))) {
+            while (true) { try { dataSum += dis.readInt(); } catch (EOFException e) { break; } }
+        }
+        int objIntSum = 0;
+        try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream("INTS.in"))) {
+            for (Integer x : (ArrayList<Integer>) ois.readObject()) objIntSum += x;
+        }
+        String strs;
+        try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream("STRS.in"))) {
+            strs = String.join(",", (ArrayList<String>) ois.readObject());
+        }
+        StringBuilder pairs = new StringBuilder();
+        try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream("PAIRS.in"))) {
+            for (Pair p : (ArrayList<Pair>) ois.readObject()) pairs.append(p.toString());
+        }
+        Scanner sc = new Scanner(System.in);
+        String st = sc.next();
+        System.out.println(txt + " " + b64 + " " + dataSum + " " + objIntSum + " " + strs + " " + pairs + " " + st);
+    }
+}
+"#;
+    let (st, all_bin_res) = send_json(
+        &app,
+        "POST",
+        "/api/judge/submit",
+        Some(json!({
+            "problem_code": "J_ALL_BIN",
+            "language": "java",
+            "code": all_bin_code
+        })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(all_bin_res["verdict"], "AC", "Java all binary formats failed: {}", all_bin_res);
+
+    // 5. Python Fixed Main (append_if_missing + replace) + Preset Files + Multi-file java_object_int_list
+    let py_fixed_main = r#"if __name__ == '__main__':
+    arr = input().split()
+    p = Point(int(arr[0]), int(arr[1]))
+    print(p.norm2())
+"#;
+    let (st, _) = send_json(
+        &app,
+        "POST",
+        "/api/import",
+        Some(json!({
+            "version": "1.0",
+            "problems": [{
+                "code": "PY_FM_TEST",
+                "subject": "python",
+                "title": "Python Fixed Main Point",
+                "topic": "OOP",
+                "difficulty": "easy",
+                "statement_md": "Implement Point",
+                "input_mode": "stdin",
+                "fixed_main_code": py_fixed_main,
+                "fixed_main_mode": "append_if_missing",
+                "preset_files": [{
+                    "path": "my_const.py",
+                    "content": "BONUS = 0\n",
+                    "encoding": "utf8",
+                    "readonly": true
+                }],
+                "test_cases": [
+                    {"idx": 1, "input_data": "3 4\n", "expected_output": "25", "is_sample": true}
+                ]
+            }]
+        })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+
+    // 5a. Class-only Python submission using preset module
+    let (st, py_sub1) = send_json(
+        &app,
+        "POST",
+        "/api/judge/submit",
+        Some(json!({
+            "problem_code": "PY_FM_TEST",
+            "language": "python",
+            "code": "from my_const import BONUS\nclass Point:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n    def norm2(self):\n        return self.x * self.x + self.y * self.y + BONUS\n"
+        })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(py_sub1["verdict"], "AC", "Python class-only + preset failed: {}", py_sub1);
+
+    // 5b. Full standalone Python submission with if __name__
+    let (st, py_sub2) = send_json(
+        &app,
+        "POST",
+        "/api/judge/submit",
+        Some(json!({
+            "problem_code": "PY_FM_TEST",
+            "language": "python",
+            "code": "if __name__ == '__main__':\n    a, b = map(int, input().split())\n    print(a*a + b*b)\n"
+        })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(py_sub2["verdict"], "AC", "Python full standalone failed: {}", py_sub2);
+
+    // 5b2. Python top-level input() without if __name__ (should NOT double-append fixed_main)
+    let (st, py_sub_top) = send_json(
+        &app,
+        "POST",
+        "/api/judge/submit",
+        Some(json!({
+            "problem_code": "PY_FM_TEST",
+            "language": "python",
+            "code": "a, b = map(int, input().split())\nprint(a*a + b*b)\n"
+        })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(py_sub_top["verdict"], "AC", "Python top-level input() failed: {}", py_sub_top);
+
+    // 5b3. Python replace mode strips wrong if __name__ block and attaches fixed_main_code
+    let (st, _) = send_json(
+        &app,
+        "POST",
+        "/api/import",
+        Some(json!({
+            "version": "1.0",
+            "problems": [{
+                "code": "PY_FM_TEST",
+                "subject": "python",
+                "title": "Python Fixed Main Point Replace",
+                "topic": "OOP",
+                "difficulty": "easy",
+                "statement_md": "Implement Point",
+                "input_mode": "stdin",
+                "fixed_main_code": py_fixed_main,
+                "fixed_main_mode": "replace"
+            }]
+        })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+    let (st, py_sub_rep) = send_json(
+        &app,
+        "POST",
+        "/api/judge/submit",
+        Some(json!({
+            "problem_code": "PY_FM_TEST",
+            "language": "python",
+            "code": "class Point:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n    def norm2(self):\n        return self.x * self.x + self.y * self.y\n\nif __name__ == '__main__':\n    print(-999)\n"
+        })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(py_sub_rep["verdict"], "AC", "Python replace mode failed: {}", py_sub_rep);
+
+    // 5c. Python multi_file with java_object_int_list + text + base64
+    let py_multi_tc = json!({
+        "files": [
+            {"path": "DATA1.in", "format": "java_object_int_list", "values": [12, 34, 12, 50]},
+            {"path": "META.txt", "format": "text", "content": "sum="},
+            {"path": "TAG.bin", "format": "base64", "content": "IQ=="}
+        ],
+        "stdin": ""
+    });
+    let (st, _) = send_json(
+        &app,
+        "POST",
+        "/api/import",
+        Some(json!({
+            "version": "1.0",
+            "problems": [{
+                "code": "PY_MULTI_BIN",
+                "subject": "python",
+                "title": "Python Binary Java Int List",
+                "topic": "IO",
+                "difficulty": "medium",
+                "statement_md": "Parse Java ArrayList<Integer>",
+                "input_mode": "multi_file",
+                "test_cases": [{
+                    "idx": 1,
+                    "input_data": py_multi_tc.to_string(),
+                    "expected_output": "sum=108!",
+                    "is_sample": true
+                }]
+            }]
+        })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+
+    let py_java_parser = r#"
+import struct
+
+def read_java_int_list(path):
+    b = open(path, 'rb').read()
+    assert b[:4] == b'\xac\xed\x00\x05'
+    pos = 4
+    def u1():
+        nonlocal pos
+        v = b[pos]; pos += 1; return v
+    def u2():
+        nonlocal pos
+        v = struct.unpack_from('>H', b, pos)[0]; pos += 2; return v
+    def i4():
+        nonlocal pos
+        v = struct.unpack_from('>i', b, pos)[0]; pos += 4; return v
+    def utf():
+        nonlocal pos
+        n = u2(); s = b[pos:pos+n].decode('utf-8'); pos += n; return s
+    def skip_cd():
+        nonlocal pos
+        t = u1()
+        if t == 0x70: return
+        if t == 0x71: pos += 4; return
+        assert t == 0x72
+        utf(); pos += 8; u1(); fc = u2()
+        for _ in range(fc):
+            u1(); utf()
+        assert u1() == 0x78
+        skip_cd()
+    assert u1() == 0x73
+    skip_cd()
+    sz = i4()
+    assert u1() == 0x77 and u1() == 0x04
+    cap = i4()
+    res = []
+    for _ in range(sz):
+        assert u1() == 0x73
+        skip_cd()
+        res.append(i4())
+    assert u1() == 0x78
+    return res
+
+nums = read_java_int_list('DATA1.in')
+meta = open('META.txt', 'r', encoding='utf-8').read()
+tag = open('TAG.bin', 'rb').read().decode('utf-8')
+print(f"{meta}{sum(nums)}{tag}")
+"#;
+    let (st, py_multi_res) = send_json(
+        &app,
+        "POST",
+        "/api/judge/submit",
+        Some(json!({
+            "problem_code": "PY_MULTI_BIN",
+            "language": "python",
+            "code": py_java_parser
+        })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(py_multi_res["verdict"], "AC", "Python multi_file java_object_int_list failed: {}", py_multi_res);
+}

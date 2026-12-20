@@ -2,7 +2,7 @@ export type Subject = 'python' | 'java' | 'sql';
 export type Difficulty = 'warmup' | 'easy' | 'medium' | 'hard';
 export type LessonType = 'reading' | 'guided' | 'practice';
 export type ProblemStatus = 'ac' | 'attempted' | 'todo';
-export type InputMode = 'stdin' | 'file' | 'sql';
+export type InputMode = 'stdin' | 'file' | 'multi_file' | 'sql';
 export type SqlDialect = 'tsql' | 'mysql';
 export type JudgeLanguage = 'python' | 'java' | 'tsql' | 'mysql';
 export type Verdict = 'AC' | 'WA' | 'TLE' | 'MLE' | 'RE' | 'CE' | 'PENDING' | 'ERR';
@@ -183,6 +183,14 @@ export interface ProblemHint {
   content: string;
 }
 
+export interface PresetFile {
+  path: string;
+  content: string;
+  encoding?: string;
+  compile?: boolean;
+  readonly?: boolean;
+}
+
 export interface ProblemDetail {
   id?: number;
   code: string;
@@ -202,6 +210,9 @@ export interface ProblemDetail {
   supported_dialects?: SqlDialect[];
   supported_dialects_json?: string | null;
   starter_code?: string | null;
+  fixed_main_code?: string | null;
+  fixed_main_mode?: string;
+  preset_files?: PresetFile[];
   reference_solution?: string | null;
   reference_lang?: string | null;
   source?: string | null;

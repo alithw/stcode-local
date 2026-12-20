@@ -5,7 +5,10 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sqlx::{Row, SqlitePool};
 
-use crate::models::{parse_problem_hints_json, parse_problem_hints_value, ImportSummary};
+use crate::models::{
+    normalize_fixed_main_mode, parse_preset_files_json, parse_preset_files_value,
+    parse_problem_hints_json, parse_problem_hints_value, ImportSummary,
+};
 
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 pub struct ImportBundle {
@@ -110,6 +113,12 @@ pub struct ImportProblem {
     pub supported_dialects: Option<Vec<String>>,
     #[serde(default)]
     pub starter_code: Option<String>,
+    #[serde(default)]
+    pub fixed_main_code: Option<String>,
+    #[serde(default)]
+    pub fixed_main_mode: Option<String>,
+    #[serde(default)]
+    pub preset_files: Option<Value>,
     #[serde(default)]
     pub reference_solution: Option<String>,
     #[serde(default)]
@@ -268,15 +277,49 @@ pub async fn import_bundle(pool: &SqlitePool, bundle: ImportBundle) -> anyhow::R
             None => None,
         };
 
+        let explicit_none_mode = prob
+            .fixed_main_mode
+            .as_deref()
+            .map(str::trim)
+            .is_some_and(|m| m.eq_ignore_ascii_case("none"));
+        let has_fixed_main_code_field = prob.fixed_main_code.is_some() || explicit_none_mode;
+        let fixed_main_code_val: Option<String> = prob
+            .fixed_main_code
+            .as_deref()
+            .filter(|s| !s.trim().is_empty())
+            .map(str::to_string);
+        let fixed_main_mode_opt: Option<String> = if prob.fixed_main_mode.is_some() {
+            Some(normalize_fixed_main_mode(
+                prob.fixed_main_mode.as_deref(),
+                fixed_main_code_val.is_some(),
+            ))
+        } else if fixed_main_code_val.is_some() {
+            Some("append_if_missing".to_string())
+        } else {
+            None
+        };
+        let preset_files_json_opt: Option<String> = match prob.preset_files.as_ref() {
+            Some(val) => {
+                let normalized = parse_preset_files_value(val);
+                Some(serde_json::to_string(&normalized)?)
+            }
+            None => None,
+        };
+
         sqlx::query(
             r#"
             INSERT INTO problems (
                 code, subject, title, topic, subtopic, difficulty, statement_md,
                 time_limit_ms, memory_limit_mb, input_mode, input_filename,
                 sql_type, sql_dataset_id, sql_verify_sql, supported_dialects_json,
-                reference_solution, reference_lang, source, hints_json, starter_code
+                reference_solution, reference_lang, source, hints_json, starter_code,
+                fixed_main_code, fixed_main_mode, preset_files_json
             )
-            VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, COALESCE(?19, '[]'), ?20)
+            VALUES (
+                ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15,
+                ?16, ?17, ?18, COALESCE(?19, '[]'), ?20,
+                ?21, COALESCE(?22, 'none'), COALESCE(?23, '[]')
+            )
             ON CONFLICT(code) DO UPDATE SET
                 subject = excluded.subject,
                 title = excluded.title,
@@ -296,7 +339,10 @@ pub async fn import_bundle(pool: &SqlitePool, bundle: ImportBundle) -> anyhow::R
                 reference_lang = excluded.reference_lang,
                 source = excluded.source,
                 hints_json = CASE WHEN ?19 IS NOT NULL THEN excluded.hints_json ELSE problems.hints_json END,
-                starter_code = COALESCE(excluded.starter_code, problems.starter_code)
+                starter_code = COALESCE(excluded.starter_code, problems.starter_code),
+                fixed_main_code = CASE WHEN ?24 = 1 THEN excluded.fixed_main_code ELSE problems.fixed_main_code END,
+                fixed_main_mode = CASE WHEN ?22 IS NOT NULL THEN excluded.fixed_main_mode ELSE problems.fixed_main_mode END,
+                preset_files_json = CASE WHEN ?23 IS NOT NULL THEN excluded.preset_files_json ELSE problems.preset_files_json END
             "#,
         )
         .bind(&prob.code)
@@ -319,6 +365,10 @@ pub async fn import_bundle(pool: &SqlitePool, bundle: ImportBundle) -> anyhow::R
         .bind(&source)
         .bind(&hints_json_opt)
         .bind(&prob.starter_code)
+        .bind(&fixed_main_code_val)
+        .bind(&fixed_main_mode_opt)
+        .bind(&preset_files_json_opt)
+        .bind(if has_fixed_main_code_field { 1i64 } else { 0i64 })
         .execute(&mut *tx)
         .await?;
 
@@ -785,7 +835,8 @@ pub async fn export_bundle(pool: &SqlitePool) -> anyhow::Result<Value> {
         SELECT id, code, subject, title, topic, subtopic, difficulty, statement_md,
                time_limit_ms, memory_limit_mb, input_mode, input_filename,
                sql_type, sql_dataset_id, sql_verify_sql, supported_dialects_json,
-               starter_code, reference_solution, reference_lang, source, hints_json
+               starter_code, fixed_main_code, fixed_main_mode, preset_files_json,
+               reference_solution, reference_lang, source, hints_json
         FROM problems ORDER BY subject, code
         "#,
     )
@@ -822,6 +873,8 @@ pub async fn export_bundle(pool: &SqlitePool) -> anyhow::Result<Value> {
         let dialects: Vec<String> = serde_json::from_str(&dialects_str).unwrap_or_default();
         let hints_str: String = pr.get("hints_json");
         let hints = parse_problem_hints_json(&hints_str);
+        let preset_files_str: String = pr.get("preset_files_json");
+        let preset_files = parse_preset_files_json(&preset_files_str);
 
         problems.push(json!({
             "code": pr.get::<String, _>("code"),
@@ -840,6 +893,9 @@ pub async fn export_bundle(pool: &SqlitePool) -> anyhow::Result<Value> {
             "sql_verify_sql": pr.get::<Option<String>, _>("sql_verify_sql"),
             "supported_dialects": dialects,
             "starter_code": pr.get::<Option<String>, _>("starter_code"),
+            "fixed_main_code": pr.get::<Option<String>, _>("fixed_main_code"),
+            "fixed_main_mode": pr.get::<String, _>("fixed_main_mode"),
+            "preset_files": preset_files,
             "reference_solution": pr.get::<Option<String>, _>("reference_solution"),
             "reference_lang": pr.get::<Option<String>, _>("reference_lang"),
             "source": pr.get::<String, _>("source"),
