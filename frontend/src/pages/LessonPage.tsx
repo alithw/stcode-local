@@ -151,7 +151,7 @@ export function LessonPage() {
   const [activeStep, setActiveStep] = useState<StepNumber>(1);
   const [leftMode, setLeftMode] = useState<LeftMode>('theory');
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
-  const readingQuizRef = useRef<HTMLElement | null>(null);
+  const rightScrollRef = useRef<HTMLDivElement | null>(null);
 
   // Step 1: Checkpoint quiz state
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number[]>>({});
@@ -400,7 +400,9 @@ export function LessonPage() {
 
   const quizzes = detail?.checkpoint_quizzes ?? [];
   const linkedProblems = detail?.problems ?? [];
-  const isReadingOnly = linkedProblems.length === 0;
+  const hasProblems = linkedProblems.length > 0;
+  const isQuizOnlyLesson = !hasProblems && quizzes.length > 0;
+  const isPureReadingNoQuiz = !hasProblems && quizzes.length === 0;
   const resolvedLessonType = resolveLessonType(
     detail?.lesson.lesson_type,
     linkedProblems.length
@@ -420,14 +422,15 @@ export function LessonPage() {
   useEffect(() => {
     if (!loading && detail) {
       scrollContainerRef.current?.scrollTo({ top: 0 });
+      rightScrollRef.current?.scrollTo({ top: 0 });
     }
   }, [slug, loading, detail?.lesson.slug]);
 
   useEffect(() => {
-    if (!step2Unlocked) {
+    if (!step2Unlocked || !hasProblems) {
       setLeftMode('theory');
     }
-  }, [step2Unlocked]);
+  }, [step2Unlocked, hasProblems]);
 
   const computeQuizScore = useCallback(
     (nextWrongMap: Record<number, boolean>, totalQ: number): number => {
@@ -887,8 +890,8 @@ export function LessonPage() {
     </div>
   );
 
-  const lockedCtaLabel = isReadingOnly
-    ? 'Hoàn thành kiểm tra nhanh'
+  const lockedCtaLabel = isQuizOnlyLesson
+    ? 'Hoàn thành trắc nghiệm'
     : quizzes.length === 0
     ? 'Đạt AC bài thực hành'
     : 'Mở khi 1 & 2 hoàn thành';
@@ -1045,35 +1048,28 @@ export function LessonPage() {
           </nav>
         </div>
 
-        {/* Center: Pure Reading Status Pills OR 2-Step Progress Pill Stepper */}
+        {/* Center: Pure Reading Badge, Quiz-Only Pill, OR 2-Step Progress Pill Stepper */}
         <div className="flex items-center gap-1.5 shrink-0">
-          {isReadingOnly ? (
-            <>
-              <LessonTypeBadge lessonType="reading" problemCount={0} size="sm" />
-              {quizzes.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    readingQuizRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                  }
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border transition-colors ${
-                    step1Complete || isCompletedInDb
-                      ? 'border-emerald-200 dark:border-emerald-500/30 bg-emerald-50/70 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
-                      : 'border-slate-200 dark:border-[#30363D] text-slate-600 dark:text-slate-300 hover:border-accent hover:text-accent dark:hover:text-blue-400'
-                  }`}
-                >
-                  {step1Complete || isCompletedInDb ? (
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  ) : (
-                    <HelpCircle className="w-3.5 h-3.5 shrink-0" />
-                  )}
-                  <span>Kiểm tra nhanh</span>
-                  <span className="tabular-nums-mono text-[10.5px] px-1.5 py-0.5 rounded bg-surface-light/80 dark:bg-canvas-dark/80 border border-slate-200/70 dark:border-[#30363D]">
-                    {step1Complete ? `${quizzes.length}/${quizzes.length}` : `${passedQuizCount}/${quizzes.length}`}
-                  </span>
-                </button>
+          {isPureReadingNoQuiz ? (
+            <LessonTypeBadge lessonType="reading" problemCount={0} size="sm" />
+          ) : isQuizOnlyLesson ? (
+            <div
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border transition-colors ${
+                step1Complete
+                  ? 'border-emerald-200 dark:border-emerald-500/30 bg-emerald-50/70 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                  : 'border-accent bg-accent/10 dark:bg-blue-500/15 text-accent dark:text-blue-400'
+              }`}
+            >
+              {step1Complete ? (
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              ) : (
+                <HelpCircle className="w-3.5 h-3.5 shrink-0" />
               )}
-            </>
+              <span>Trắc nghiệm</span>
+              <span className="tabular-nums-mono text-[10.5px] px-1.5 py-0.5 rounded bg-surface-light/80 dark:bg-canvas-dark/80 border border-slate-200/70 dark:border-[#30363D]">
+                {step1Complete ? `${quizzes.length}/${quizzes.length}` : `${passedQuizCount}/${quizzes.length}`} đúng
+              </span>
+            </div>
           ) : (
             <>
               <button
@@ -1197,7 +1193,9 @@ export function LessonPage() {
             <span>
               {lessonRequirementsMet
                 ? detail.next_slug
-                  ? 'Hoàn thành & Sang bài tiếp theo'
+                  ? isQuizOnlyLesson
+                    ? 'Sang bài tiếp theo'
+                    : 'Hoàn thành & Sang bài tiếp theo'
                   : 'Hoàn thành khóa học'
                 : lockedCtaLabel}
             </span>
@@ -1228,11 +1226,11 @@ export function LessonPage() {
         </div>
       </div>
 
-      {/* Main Content: Centered Pure Reading Mode OR 2-Pane Split Workspace */}
-      {isReadingOnly ? (
+      {/* Main Content: Pure Reading Mode (no quiz, no code) OR 2-Pane Split Workspace (Quiz-Only & Quiz+Code) */}
+      {isPureReadingNoQuiz ? (
         <div
           ref={scrollContainerRef}
-          className="flex-1 min-h-0 overflow-y-auto bg-canvas-light dark:bg-canvas-dark select-text"
+          className="flex-1 min-h-0 overflow-y-auto overscroll-contain [scrollbar-gutter:stable] bg-canvas-light dark:bg-canvas-dark select-text"
         >
           <article className="max-w-3xl mx-auto px-5 py-7 space-y-8">
             <header className="pb-5 border-b border-slate-200/80 dark:border-[#30363D]">
@@ -1250,72 +1248,10 @@ export function LessonPage() {
                     Khoảng {detail.lesson.estimated_minutes} phút đọc
                   </span>
                 )}
-                {detail.progress?.quiz_score != null && (
-                  <span className="tabular-nums-mono text-emerald-600 dark:text-emerald-400 font-medium">
-                    Điểm kiểm tra nhanh: {detail.progress.quiz_score}%
-                  </span>
-                )}
               </div>
             </header>
 
             <MarkdownView content={detail.lesson.content_md} />
-
-            {quizzes.length > 0 && (
-              <section
-                ref={readingQuizRef}
-                id="checkpoint-quizzes"
-                className="pt-6 border-t border-slate-200/80 dark:border-[#30363D] space-y-4"
-              >
-                <div className="card-editorial p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div>
-                    <p className="section-label">Kiểm tra nhanh</p>
-                    <h2 className="text-base font-bold text-slate-900 dark:text-[#F0F6FC] mt-0.5">
-                      Củng cố kiến thức ({quizzes.length} câu)
-                    </h2>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                      Trả lời đúng {quizzes.length} câu ngắn bên dưới để hoàn thành bài đọc (có thể thử lại ngay nếu chọn nhầm).
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-3 shrink-0">
-                    {(Object.keys(selectedAnswers).length > 0 || Object.keys(checkedQuiz).length > 0) && (
-                      <button
-                        type="button"
-                        onClick={handleResetAllQuizzes}
-                        className="btn-ghost text-xs py-1 px-2 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
-                        title="Xóa đáp án đã lưu và làm lại trắc nghiệm"
-                      >
-                        <RotateCcw className="w-3 h-3" />
-                        Làm lại
-                      </button>
-                    )}
-                    <div className="text-right shrink-0">
-                      <div className="flex items-center justify-end gap-1.5">
-                        <span
-                          className={`text-[10.5px] font-semibold px-1.5 py-0.5 rounded border ${
-                            step1Complete
-                              ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30'
-                              : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700'
-                          }`}
-                        >
-                          {step1Complete ? 'Đã hoàn thành' : 'Chưa hoàn thành'}
-                        </span>
-                        <span className="tabular-nums-mono text-sm font-bold text-slate-900 dark:text-[#F0F6FC]">
-                          {passedQuizCount} / {quizzes.length} đúng
-                        </span>
-                      </div>
-                      <div className="w-32 h-1.5 rounded-full bg-slate-200 dark:bg-[#21262D] overflow-hidden mt-1.5 ml-auto">
-                        <div
-                          className="h-full bg-emerald-600 dark:bg-emerald-500 transition-all duration-300"
-                          style={{ width: `${(passedQuizCount / quizzes.length) * 100}%` }}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {renderQuizCards()}
-              </section>
-            )}
 
             {/* Completion CTA Footer */}
             <footer className="pt-4 pb-6 border-t border-slate-200/80 dark:border-[#30363D] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1340,28 +1276,18 @@ export function LessonPage() {
               </div>
 
               <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:justify-end">
-                {!lessonRequirementsMet && quizzes.length > 0 && (
-                  <span className="text-xs text-slate-500 dark:text-slate-400">
-                    Còn {quizzes.length - passedQuizCount} câu kiểm tra nhanh cần hoàn thành
-                  </span>
-                )}
                 <button
                   type="button"
                   disabled={!lessonRequirementsMet || savingProgress}
                   onClick={handleFinishAndNext}
-                  className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md text-sm font-semibold transition-colors ${
-                    lessonRequirementsMet
-                      ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-hairline'
-                      : 'bg-recessed-light dark:bg-recessed-dark border border-slate-200 dark:border-[#30363D] text-slate-400 dark:text-slate-500 cursor-not-allowed'
-                  }`}
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md text-sm font-semibold transition-colors bg-emerald-600 hover:bg-emerald-700 text-white shadow-hairline"
                 >
-                  {!lessonRequirementsMet && <Lock className="w-4 h-4 shrink-0" />}
                   <span>
                     {detail.next_slug
                       ? 'Hoàn thành & Sang bài tiếp theo'
                       : 'Hoàn thành khóa học'}
                   </span>
-                  {lessonRequirementsMet && <ArrowRight className="w-4 h-4 shrink-0" />}
+                  <ArrowRight className="w-4 h-4 shrink-0" />
                 </button>
               </div>
             </footer>
@@ -1391,45 +1317,47 @@ export function LessonPage() {
                     <span>Lý thuyết &amp; Ví dụ</span>
                   </button>
 
-                  <button
-                    type="button"
-                    disabled={!step2Unlocked}
-                    onClick={() => {
-                      if (step2Unlocked) setLeftMode('problem');
-                    }}
-                    title={
-                      step2Unlocked
-                        ? 'Xem Đề bài & Gợi ý thực hành'
-                        : 'Hoàn thành 1. Trắc nghiệm để mở khóa Đề bài & Gợi ý'
-                    }
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium transition-colors ${
-                      !step2Unlocked
-                        ? 'text-slate-400 dark:text-slate-500 opacity-55 cursor-not-allowed'
-                        : leftMode === 'problem'
-                        ? 'bg-accent text-white shadow-hairline'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                    }`}
-                  >
-                    {!step2Unlocked ? (
-                      <Lock className="w-3 h-3 shrink-0" />
-                    ) : (
-                      <Code2 className="w-3.5 h-3.5 shrink-0" />
-                    )}
-                    <span>Đề bài &amp; Gợi ý</span>
-                    {activeProblemCode && (
-                      <span
-                        className={`tabular-nums-mono text-[10.5px] px-1.5 py-0.2 rounded ${
-                          !step2Unlocked
-                            ? 'bg-recessed-light/80 dark:bg-recessed-dark/80 text-slate-400 dark:text-slate-500'
-                            : leftMode === 'problem'
-                            ? 'bg-white/20 text-white'
-                            : 'bg-recessed-light dark:bg-recessed-dark text-slate-600 dark:text-slate-300'
-                        }`}
-                      >
-                        {activeProblemCode}
-                      </span>
-                    )}
-                  </button>
+                  {hasProblems && (
+                    <button
+                      type="button"
+                      disabled={!step2Unlocked}
+                      onClick={() => {
+                        if (step2Unlocked) setLeftMode('problem');
+                      }}
+                      title={
+                        step2Unlocked
+                          ? 'Xem Đề bài & Gợi ý thực hành'
+                          : 'Hoàn thành 1. Trắc nghiệm để mở khóa Đề bài & Gợi ý'
+                      }
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium transition-colors ${
+                        !step2Unlocked
+                          ? 'text-slate-400 dark:text-slate-500 opacity-55 cursor-not-allowed'
+                          : leftMode === 'problem'
+                          ? 'bg-accent text-white shadow-hairline'
+                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                      }`}
+                    >
+                      {!step2Unlocked ? (
+                        <Lock className="w-3 h-3 shrink-0" />
+                      ) : (
+                        <Code2 className="w-3.5 h-3.5 shrink-0" />
+                      )}
+                      <span>Đề bài &amp; Gợi ý</span>
+                      {activeProblemCode && (
+                        <span
+                          className={`tabular-nums-mono text-[10.5px] px-1.5 py-0.2 rounded ${
+                            !step2Unlocked
+                              ? 'bg-recessed-light/80 dark:bg-recessed-dark/80 text-slate-400 dark:text-slate-500'
+                              : leftMode === 'problem'
+                              ? 'bg-white/20 text-white'
+                              : 'bg-recessed-light dark:bg-recessed-dark text-slate-600 dark:text-slate-300'
+                          }`}
+                        >
+                          {activeProblemCode}
+                        </span>
+                      )}
+                    </button>
+                  )}
                 </div>
 
                 <div className="flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 shrink-0">
@@ -1448,9 +1376,9 @@ export function LessonPage() {
               {/* Left Scrollable Body */}
               <div
                 ref={scrollContainerRef}
-                className="flex-1 min-h-0 overflow-y-auto p-5 select-text"
+                className="flex-1 min-h-0 overflow-y-auto overscroll-contain [scrollbar-gutter:stable] p-5 select-text"
               >
-                {leftMode === 'theory' ? (
+                {leftMode === 'theory' || !hasProblems ? (
                   <div className="space-y-5">
                     <header className="pb-4 border-b border-slate-200/80 dark:border-[#30363D]">
                       <div className="flex flex-wrap items-center gap-2">
@@ -1481,7 +1409,7 @@ export function LessonPage() {
 
                     <MarkdownView content={detail.lesson.content_md} />
 
-                    {step2Unlocked && (
+                    {hasProblems && step2Unlocked && (
                       <div className="p-4 rounded-lg border border-slate-200/80 dark:border-[#30363D] bg-recessed-light/60 dark:bg-recessed-dark/60 flex flex-wrap items-center justify-between gap-3">
                         <div className="text-xs text-slate-600 dark:text-slate-300">
                           <span className="font-semibold text-slate-900 dark:text-[#F0F6FC]">
@@ -1583,19 +1511,26 @@ export function LessonPage() {
             </>
           }
           right={
-            activeStep === 1 ? (
-              /* RIGHT PANE — STEP 1: INTERACTIVE CHECKPOINT QUIZZES (IMMEDIATELY ACCESSIBLE) */
-              <div className="flex-1 min-h-0 overflow-y-auto p-5 space-y-5">
-                {/* Step 1 Header Card */}
+            activeStep === 1 || isQuizOnlyLesson ? (
+              /* RIGHT PANE — CHECKPOINT QUIZZES (BOTH QUIZ-ONLY & 2-STEP LESSONS) */
+              <div
+                ref={rightScrollRef}
+                className="flex-1 min-h-0 overflow-y-auto overscroll-contain [scrollbar-gutter:stable] p-5 space-y-5 select-text"
+              >
+                {/* Step 1 / Quiz Header Card */}
                 <div className="card-editorial p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <p className="section-label">1 / 2 · Kiểm tra nhanh</p>
+                    <p className="section-label">
+                      {isQuizOnlyLesson ? 'Kiểm tra nhanh' : '1 / 2 · Kiểm tra nhanh'}
+                    </p>
                     <h2 className="text-base font-bold text-slate-900 dark:text-[#F0F6FC] mt-0.5">
                       Trắc nghiệm củng cố ({quizzes.length} câu)
                     </h2>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                       {quizzes.length === 0
                         ? 'Bài học này không có câu hỏi trắc nghiệm — bạn có thể chuyển sang phần Code ngay.'
+                        : isQuizOnlyLesson
+                        ? 'Đọc lý thuyết bên trái và trả lời đúng các câu hỏi để hoàn thành bài học (có thể làm lại ngay nếu chọn nhầm).'
                         : 'Đọc lý thuyết bên trái và trả lời đúng các câu hỏi để mở khóa 2. Code (có thể làm lại ngay nếu chọn nhầm).'}
                     </p>
                   </div>
@@ -1612,7 +1547,7 @@ export function LessonPage() {
                         Làm lại
                       </button>
                     )}
-                    {isCompletedInDb && quizzes.length > 0 && !step1Complete && (
+                    {hasProblems && isCompletedInDb && quizzes.length > 0 && !step1Complete && (
                       <button
                         type="button"
                         onClick={goToStep2}
@@ -1665,28 +1600,48 @@ export function LessonPage() {
                   renderQuizCards()
                 )}
 
-                {/* Step 1 Pass Banner (Manual button — no auto-advance) */}
+                {/* Completion Banner (Manual button — direct to Next Lesson for quiz-only, or Step 2 for code lessons) */}
                 {step1Complete && quizzes.length > 0 && (
                   <div className="p-4 rounded-lg border border-emerald-300 dark:border-emerald-500/40 bg-emerald-50/70 dark:bg-emerald-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex items-start gap-2.5">
                       <Sparkles className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                       <div>
                         <p className="text-sm font-bold text-emerald-900 dark:text-emerald-200">
-                          Tuyệt vời! Bạn đã hoàn thành 1. Trắc nghiệm ({quizzes.length}/{quizzes.length} câu đúng)
+                          {isQuizOnlyLesson
+                            ? `Tuyệt vời! Bạn đã hoàn thành bài học (${quizzes.length}/${quizzes.length} câu đúng)`
+                            : `Tuyệt vời! Bạn đã hoàn thành 1. Trắc nghiệm (${quizzes.length}/${quizzes.length} câu đúng)`}
                         </p>
                         <p className="text-xs text-emerald-800/80 dark:text-emerald-300/80 mt-0.5">
-                          Đáp án đã được lưu tự động và phần 2. Code đã mở khóa. Nhấn nút bên phải khi bạn sẵn sàng chuyển sang code.
+                          {isQuizOnlyLesson
+                            ? detail.next_slug
+                              ? 'Đáp án và tiến độ đã được lưu tự động. Nhấn nút bên phải để chuyển thẳng sang bài tiếp theo.'
+                              : 'Đáp án và tiến độ đã được lưu tự động. Bạn đã hoàn thành bài học cuối cùng của khóa học.'
+                            : 'Đáp án đã được lưu tự động và phần 2. Code đã mở khóa. Nhấn nút bên phải khi bạn sẵn sàng chuyển sang code.'}
                         </p>
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={goToStep2}
-                      className="btn-primary text-xs shrink-0"
-                    >
-                      <span>Sang 2. Code</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
+                    {isQuizOnlyLesson ? (
+                      <button
+                        type="button"
+                        disabled={savingProgress}
+                        onClick={handleFinishAndNext}
+                        className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-hairline transition-colors shrink-0"
+                      >
+                        <span>
+                          {detail.next_slug ? 'Sang bài tiếp theo' : 'Hoàn thành khóa học'}
+                        </span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={goToStep2}
+                        className="btn-primary text-xs shrink-0"
+                      >
+                        <span>Sang 2. Code</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                   </div>
                 )}
               </div>
