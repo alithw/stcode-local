@@ -475,6 +475,28 @@ export function buildReferenceCodeExplanation(
   return explainPythonSolution(problem, code);
 }
 
+export function isSqlLanguage(language?: string | null): boolean {
+  if (!language) return false;
+  const norm = language.trim().toLowerCase();
+  return (
+    norm === 'sql' ||
+    norm === 'mysql' ||
+    norm === 'mariadb' ||
+    norm === 'tsql' ||
+    norm === 't-sql' ||
+    norm === 'mssql' ||
+    norm === 'sqlserver'
+  );
+}
+
+export function formatRuntimeMs(runtimeMs?: number | null): string {
+  if (runtimeMs === undefined || runtimeMs === null || Number.isNaN(runtimeMs)) {
+    return '—';
+  }
+  const safe = Math.max(0, Math.round(runtimeMs));
+  return `${safe} ms`;
+}
+
 export function formatRuntimeSec(runtimeMs?: number | null): string {
   if (runtimeMs === undefined || runtimeMs === null || Number.isNaN(runtimeMs)) {
     return '—';
@@ -484,6 +506,16 @@ export function formatRuntimeSec(runtimeMs?: number | null): string {
     return '0.01s';
   }
   return `${(safe / 1000).toFixed(2)}s`;
+}
+
+export function formatRuntimeForLanguage(
+  runtimeMs?: number | null,
+  languageOrSubject?: string | null
+): string {
+  if (isSqlLanguage(languageOrSubject)) {
+    return formatRuntimeMs(runtimeMs);
+  }
+  return formatRuntimeSec(runtimeMs);
 }
 
 export function formatMemoryKb(memoryKb?: number | null): string | null {

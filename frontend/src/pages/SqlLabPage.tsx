@@ -29,7 +29,7 @@ import { api, parseDatasetSchema } from '../api/client';
 import { useLayoutControls } from '../components/Layout';
 import { useToast } from '../contexts/ToastContext';
 import type { SqlDataset, SqlDialect, SqlExecuteResponse } from '../types/api';
-import { formatRuntimeSec } from '../lib/codeExplanation';
+import { formatRuntimeMs } from '../lib/codeExplanation';
 import { SQL_LAB_CHALLENGES, type SqlLabChallenge } from '../data/sqlLabChallenges';
 import { CodeEditor } from '../components/CodeEditor';
 import { SqlResultGrid } from '../components/SqlResultGrid';
@@ -870,7 +870,7 @@ export function SqlLabPage() {
                   ) : result ? (
                     result.ok ? (
                       <span className="text-[11px] tabular-nums-mono text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
-                        {result.row_count} dòng · {formatRuntimeSec(result.runtime_ms)}
+                        {result.row_count} dòng · {formatRuntimeMs(result.runtime_ms)}
                       </span>
                     ) : (
                       <span className="text-[11px] font-medium text-rose-600 dark:text-rose-400 whitespace-nowrap">

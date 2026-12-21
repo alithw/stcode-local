@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Clock, Cpu, FileCode2, FolderOpen, Play, Send, Terminal, Trash2 } from 'lucide-react';
 import { parseDatasetSchema } from '../api/client';
 import { useToast } from '../contexts/ToastContext';
-import { formatMemoryKb, formatRuntimeSec } from '../lib/codeExplanation';
+import { formatMemoryKb, formatRuntimeMs, formatRuntimeSec } from '../lib/codeExplanation';
 import { CodeEditor } from './CodeEditor';
 import type {
   JudgeLanguage,
@@ -119,8 +119,10 @@ export function JudgeResultPanel({
           <span className="inline-flex items-center gap-1">
             <Clock className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
             <span>
-              {formatRuntimeSec(runtimeMs)}
-              {timeLimitMs ? ` / ${formatRuntimeSec(timeLimitMs)}` : ''}
+              {isSql ? formatRuntimeMs(runtimeMs) : formatRuntimeSec(runtimeMs)}
+              {timeLimitMs
+                ? ` / ${isSql ? formatRuntimeMs(timeLimitMs) : formatRuntimeSec(timeLimitMs)}`
+                : ''}
             </span>
           </span>
           {!isSql && (formattedTotalMem || memoryLimitMb) && (
@@ -184,7 +186,7 @@ export function JudgeResultPanel({
                 {active.runtime_ms !== undefined && (
                   <span className="inline-flex items-center gap-1 tabular-nums-mono text-slate-500 dark:text-slate-400">
                     <Clock className="w-3 h-3 text-slate-400" aria-hidden="true" />
-                    {formatRuntimeSec(active.runtime_ms)}
+                    {isSql ? formatRuntimeMs(active.runtime_ms) : formatRuntimeSec(active.runtime_ms)}
                   </span>
                 )}
                 {!isSql && formattedActiveMem && (

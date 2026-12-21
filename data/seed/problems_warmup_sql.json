@@ -59,6 +59,235 @@
           "is_sample": true,
           "is_generated": false,
           "order_sensitive": true
+        },
+        {
+          "idx": 2,
+          "input_data": "INSERT INTO KHOA (MaKhoa, TenKhoa, NamThanhLap) VALUES ('AI', 'Tri tue Nhan tao', 2024);\nINSERT INTO MONHOC (MaMH, TenMH, SoTinChi, MaKhoa) VALUES\n('INT1999', 'Khai pha du lieu', 4, 'CNTT'),\n('AI1001', 'Nhap mon AI', 3, 'AI');\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCCN020', 'Nguyen Bien Nam', '2004-01-01', 'Nam', 'Ha Noi', 'D22CQCN01', 85),\n('B22DCCN021', 'Nguyen Bien Nu', '2004-12-31', 'Nu', 'Ha Noi', 'D22CQCN01', 84),\n('B22DCCN022', 'Tran Ngoai Bien', '2003-12-31', 'Nam', 'Ha Noi', 'D22CQCN02', 90),\n('B22DCCN023', 'Le Khong Diem', '2004-06-15', 'Nu', 'Hue', 'D22CQCN02', 75);\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCCN020', 'INT1313', '20241', 10.00, 9.00, 9.50, 9.40, 'GV01'),\n('B22DCCN021', 'INT1313', '20241', 5.00, 4.00, 4.00, 4.00, 'GV01'),\n('B22DCCN022', 'INT1313', '20241', 4.00, 4.00, 3.90, 3.99, 'GV01'),\n('B22DCCN020', 'INT1332', '20241', 8.50, 8.50, 8.50, 8.50, 'GV02'),\n('B22DCCN021', 'ELE1301', '20242', 8.00, 8.50, 8.50, 8.50, 'GV05');",
+          "expected_output": {
+            "columns": [
+              "MaKhoa",
+              "TenKhoa"
+            ],
+            "rows": [
+              [
+                "AI",
+                "Tri tue Nhan tao"
+              ],
+              [
+                "ATTT",
+                "An toan Thong tin"
+              ],
+              [
+                "CNTT",
+                "Cong nghe Thong tin"
+              ],
+              [
+                "DTVT",
+                "Dien tu Vien thong"
+              ],
+              [
+                "KT",
+                "Kinh te So"
+              ],
+              [
+                "TTDPT",
+                "Cong nghe Da phuong tien"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 3,
+          "input_data": "INSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCCN030', 'Nguyen Minh Anh', '2004-03-03', 'Nu', 'Ha Noi', 'D22CQCN01', 92),\n('B22DCCN031', 'Pham Gia Bao', '2004-04-04', 'Nam', 'Ha Noi', 'D22CQCN02', 85),\n('B22DCAT030', 'Nguyen Quang Huy', '2004-05-05', 'Nam', 'Hai Phong', 'D22CQAT01', 88);\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCCN030', 'INT1313', '20241', 10.00, 9.00, 9.50, 9.40, 'GV01'),\n('B22DCCN031', 'INT1313', '20241', 9.00, 8.50, 8.50, 8.50, 'GV01'),\n('B22DCCN031', 'INT1332', '20241', 8.50, 8.50, 8.50, 8.50, 'GV02'),\n('B22DCAT030', 'INT1408', '20242', 9.00, 8.00, 8.50, 8.50, 'GV04'),\n('B22DCAT030', 'ELE1301', '20241', 8.00, 7.50, 8.00, 7.80, 'GV05');",
+          "expected_output": {
+            "columns": [
+              "MaKhoa",
+              "TenKhoa"
+            ],
+            "rows": [
+              [
+                "ATTT",
+                "An toan Thong tin"
+              ],
+              [
+                "CNTT",
+                "Cong nghe Thong tin"
+              ],
+              [
+                "DTVT",
+                "Dien tu Vien thong"
+              ],
+              [
+                "KT",
+                "Kinh te So"
+              ],
+              [
+                "TTDPT",
+                "Cong nghe Da phuong tien"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 4,
+          "input_data": "DELETE FROM KETQUA WHERE MaSV IN ('B22DCCN001', 'B22DCCN006', 'B22DCAT002');\nDELETE FROM SINHVIEN WHERE MaSV IN ('B22DCCN001', 'B22DCCN006', 'B23DCKT002');",
+          "expected_output": {
+            "columns": [
+              "MaKhoa",
+              "TenKhoa"
+            ],
+            "rows": [
+              [
+                "ATTT",
+                "An toan Thong tin"
+              ],
+              [
+                "CNTT",
+                "Cong nghe Thong tin"
+              ],
+              [
+                "DTVT",
+                "Dien tu Vien thong"
+              ],
+              [
+                "KT",
+                "Kinh te So"
+              ],
+              [
+                "TTDPT",
+                "Cong nghe Da phuong tien"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 5,
+          "input_data": "INSERT INTO KHOA (MaKhoa, TenKhoa, NamThanhLap) VALUES ('VL', 'Vat ly Ky thuat', NULL);\nINSERT INTO LOP (MaLop, TenLop, MaKhoa, KhoaHoc) VALUES ('D24CQVL01', 'Vat ly 01', 'VL', 2024);\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B24DCVL001', 'Vu Khong Que', '2004-08-08', 'Nam', NULL, 'D24CQVL01', NULL),\n('B24DCVL002', 'Do Chua Thi', '2004-09-09', 'Nu', 'Ha Noi', 'D22CQCN01', 90);\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B24DCVL001', 'INT1313', '20241', 8.00, 7.00, NULL, NULL, 'GV01');",
+          "expected_output": {
+            "columns": [
+              "MaKhoa",
+              "TenKhoa"
+            ],
+            "rows": [
+              [
+                "ATTT",
+                "An toan Thong tin"
+              ],
+              [
+                "CNTT",
+                "Cong nghe Thong tin"
+              ],
+              [
+                "DTVT",
+                "Dien tu Vien thong"
+              ],
+              [
+                "KT",
+                "Kinh te So"
+              ],
+              [
+                "TTDPT",
+                "Cong nghe Da phuong tien"
+              ],
+              [
+                "VL",
+                "Vat ly Ky thuat"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 6,
+          "input_data": "INSERT INTO LOP (MaLop, TenLop, MaKhoa, KhoaHoc) VALUES ('D22CQPT01', 'Da phuong tien 01', 'TTDPT', 2022);\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCPT001', 'Nguyen Thi Lan', '2004-02-20', 'Nu', 'Ha Noi', 'D22CQPT01', 89),\n('B22DCPT002', 'Tran Van Minh', '2004-06-12', 'Nam', 'Da Nang', 'D22CQPT01', 93),\n('B22DCPT003', 'Nguyen Duc Anh', '2004-11-11', 'Nam', 'Ha Noi', 'D22CQCN01', 87),\n('B23DCKT003', 'Le Thi Mai', '2005-03-18', 'Nu', 'Hai Phong', 'D23CQKT01', 79);\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCPT001', 'MUL1301', '20241', 9.00, 8.50, 9.00, 8.90, 'GV02'),\n('B22DCPT002', 'MUL1301', '20241', 9.50, 9.00, 9.50, 9.40, 'GV02'),\n('B22DCPT003', 'MUL1301', '20241', 8.00, 8.00, 8.00, 8.00, 'GV02'),\n('B22DCPT003', 'INT1313', '20241', 9.50, 9.50, 9.80, 9.70, 'GV01'),\n('B23DCKT003', 'ECO1201', '20242', 7.00, 6.00, 5.50, 5.80, 'GV06'),\n('B23DCKT001', 'INT1313', '20241', 5.00, 4.00, 3.00, 3.50, 'GV01');",
+          "expected_output": {
+            "columns": [
+              "MaKhoa",
+              "TenKhoa"
+            ],
+            "rows": [
+              [
+                "ATTT",
+                "An toan Thong tin"
+              ],
+              [
+                "CNTT",
+                "Cong nghe Thong tin"
+              ],
+              [
+                "DTVT",
+                "Dien tu Vien thong"
+              ],
+              [
+                "KT",
+                "Kinh te So"
+              ],
+              [
+                "TTDPT",
+                "Cong nghe Da phuong tien"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 7,
+          "input_data": "DELETE FROM KETQUA;\nDELETE FROM SINHVIEN;\nDELETE FROM GIANGVIEN;\nDELETE FROM MONHOC;\nDELETE FROM LOP;\nDELETE FROM KHOA;\nINSERT INTO KHOA (MaKhoa, TenKhoa, NamThanhLap) VALUES\n('CNTT', 'Cong nghe Thong tin', 1997),\n('KHMT', 'Khoa hoc May tinh', 2018),\n('TOAN', 'Toan Tin', 2000);\nINSERT INTO LOP (MaLop, TenLop, MaKhoa, KhoaHoc) VALUES\n('D22CQCN01', 'CNTT 01', 'CNTT', 2022),\n('D22CQKH01', 'KHMT 01', 'KHMT', 2022);\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCCN003', 'Nguyen Van Cuong', '2004-05-10', 'Nam', 'Ha Noi', 'D22CQCN01', 86),\n('B22DCCN010', 'Tran Thi Hoa', '2004-10-15', 'Nu', 'Ha Noi', 'D22CQCN01', 94),\n('B22DCKH001', 'Nguyen Minh Duc', '2004-03-22', 'Nam', 'Da Nang', 'D22CQKH01', 80),\n('B22DCKH002', 'Le Thu Trang', '2005-01-12', 'Nu', 'Hue', 'D22CQKH01', 72),\n('B22DCKH003', 'Pham Anh Tuan', '2004-07-07', 'Nam', 'Hai Phong', 'D22CQKH01', 88);\nINSERT INTO MONHOC (MaMH, TenMH, SoTinChi, MaKhoa) VALUES\n('INT1313', 'Co so du lieu', 3, 'CNTT'),\n('KH2001', 'Hoc may', 4, 'KHMT'),\n('TO1001', 'Giai tich', 2, 'TOAN');\nINSERT INTO GIANGVIEN (MaGV, HoTen, HocVi, MaKhoa, Email) VALUES\n('GV10', 'TS. Dang Van An', 'TS', 'CNTT', 'andv@ptit.edu.vn'),\n('GV11', 'ThS. Bui Thi Binh', 'ThS', 'KHMT', 'binhbt@ptit.edu.vn');\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCCN003', 'INT1313', '20241', 9.00, 8.50, 9.00, 8.90, 'GV10'),\n('B22DCCN010', 'INT1313', '20241', 10.00, 9.50, 9.00, 9.20, 'GV10'),\n('B22DCKH001', 'INT1313', '20241', 6.00, 4.00, 3.00, 3.60, 'GV10'),\n('B22DCCN010', 'KH2001', '20242', 9.00, 8.50, 8.50, 8.60, 'GV11'),\n('B22DCKH002', 'KH2001', '20242', 7.50, 7.00, 7.00, 7.10, 'GV11');",
+          "expected_output": {
+            "columns": [
+              "MaKhoa",
+              "TenKhoa"
+            ],
+            "rows": [
+              [
+                "CNTT",
+                "Cong nghe Thong tin"
+              ],
+              [
+                "KHMT",
+                "Khoa hoc May tinh"
+              ],
+              [
+                "TOAN",
+                "Toan Tin"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 8,
+          "input_data": "DELETE FROM KETQUA;\nDELETE FROM SINHVIEN;\nDELETE FROM GIANGVIEN;\nDELETE FROM MONHOC;\nDELETE FROM LOP;\nDELETE FROM KHOA;\nINSERT INTO KHOA (MaKhoa, TenKhoa, NamThanhLap) VALUES ('CNTT', 'Cong nghe Thong tin', 1997);\nINSERT INTO LOP (MaLop, TenLop, MaKhoa, KhoaHoc) VALUES ('D22CQCN01', 'CNTT 01', 'CNTT', 2022);\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCCN003', 'Le Hoang Cuong', '2004-09-10', 'Nam', 'Da Nang', 'D22CQCN01', 80),\n('B22DCCN004', 'Nguyen Thi Mai', '2003-01-01', 'Nu', 'Ha Noi', 'D22CQCN01', 90);\nINSERT INTO MONHOC (MaMH, TenMH, SoTinChi, MaKhoa) VALUES ('INT1313', 'Co so du lieu', 3, 'CNTT');\nINSERT INTO GIANGVIEN (MaGV, HoTen, HocVi, MaKhoa, Email) VALUES ('GV01', 'TS. Hung', 'TS', 'CNTT', 'h@ptit.edu.vn');\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCCN003', 'INT1313', '20241', 8.00, 8.00, 8.00, 8.00, 'GV01');",
+          "expected_output": {
+            "columns": [
+              "MaKhoa",
+              "TenKhoa"
+            ],
+            "rows": [
+              [
+                "CNTT",
+                "Cong nghe Thong tin"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
         }
       ],
       "hints": [
@@ -122,6 +351,203 @@
           "is_sample": true,
           "is_generated": false,
           "order_sensitive": true
+        },
+        {
+          "idx": 2,
+          "input_data": "INSERT INTO KHOA (MaKhoa, TenKhoa, NamThanhLap) VALUES ('AI', 'Tri tue Nhan tao', 2024);\nINSERT INTO MONHOC (MaMH, TenMH, SoTinChi, MaKhoa) VALUES\n('INT1999', 'Khai pha du lieu', 4, 'CNTT'),\n('AI1001', 'Nhap mon AI', 3, 'AI');\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCCN020', 'Nguyen Bien Nam', '2004-01-01', 'Nam', 'Ha Noi', 'D22CQCN01', 85),\n('B22DCCN021', 'Nguyen Bien Nu', '2004-12-31', 'Nu', 'Ha Noi', 'D22CQCN01', 84),\n('B22DCCN022', 'Tran Ngoai Bien', '2003-12-31', 'Nam', 'Ha Noi', 'D22CQCN02', 90),\n('B22DCCN023', 'Le Khong Diem', '2004-06-15', 'Nu', 'Hue', 'D22CQCN02', 75);\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCCN020', 'INT1313', '20241', 10.00, 9.00, 9.50, 9.40, 'GV01'),\n('B22DCCN021', 'INT1313', '20241', 5.00, 4.00, 4.00, 4.00, 'GV01'),\n('B22DCCN022', 'INT1313', '20241', 4.00, 4.00, 3.90, 3.99, 'GV01'),\n('B22DCCN020', 'INT1332', '20241', 8.50, 8.50, 8.50, 8.50, 'GV02'),\n('B22DCCN021', 'ELE1301', '20242', 8.00, 8.50, 8.50, 8.50, 'GV05');",
+          "expected_output": {
+            "columns": [
+              "ma_sv",
+              "ho_ten"
+            ],
+            "rows": [
+              [
+                "B22DCCN001",
+                "Nguyen Minh Anh"
+              ],
+              [
+                "B22DCCN002",
+                "Tran Duc Binh"
+              ],
+              [
+                "B22DCCN003",
+                "Le Hoang Cuong"
+              ],
+              [
+                "B22DCCN020",
+                "Nguyen Bien Nam"
+              ],
+              [
+                "B22DCCN021",
+                "Nguyen Bien Nu"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 3,
+          "input_data": "INSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCCN030', 'Nguyen Minh Anh', '2004-03-03', 'Nu', 'Ha Noi', 'D22CQCN01', 92),\n('B22DCCN031', 'Pham Gia Bao', '2004-04-04', 'Nam', 'Ha Noi', 'D22CQCN02', 85),\n('B22DCAT030', 'Nguyen Quang Huy', '2004-05-05', 'Nam', 'Hai Phong', 'D22CQAT01', 88);\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCCN030', 'INT1313', '20241', 10.00, 9.00, 9.50, 9.40, 'GV01'),\n('B22DCCN031', 'INT1313', '20241', 9.00, 8.50, 8.50, 8.50, 'GV01'),\n('B22DCCN031', 'INT1332', '20241', 8.50, 8.50, 8.50, 8.50, 'GV02'),\n('B22DCAT030', 'INT1408', '20242', 9.00, 8.00, 8.50, 8.50, 'GV04'),\n('B22DCAT030', 'ELE1301', '20241', 8.00, 7.50, 8.00, 7.80, 'GV05');",
+          "expected_output": {
+            "columns": [
+              "ma_sv",
+              "ho_ten"
+            ],
+            "rows": [
+              [
+                "B22DCCN001",
+                "Nguyen Minh Anh"
+              ],
+              [
+                "B22DCCN002",
+                "Tran Duc Binh"
+              ],
+              [
+                "B22DCCN003",
+                "Le Hoang Cuong"
+              ],
+              [
+                "B22DCCN030",
+                "Nguyen Minh Anh"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 4,
+          "input_data": "DELETE FROM KETQUA WHERE MaSV IN ('B22DCCN001', 'B22DCCN006', 'B22DCAT002');\nDELETE FROM SINHVIEN WHERE MaSV IN ('B22DCCN001', 'B22DCCN006', 'B23DCKT002');",
+          "expected_output": {
+            "columns": [
+              "ma_sv",
+              "ho_ten"
+            ],
+            "rows": [
+              [
+                "B22DCCN002",
+                "Tran Duc Binh"
+              ],
+              [
+                "B22DCCN003",
+                "Le Hoang Cuong"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 5,
+          "input_data": "INSERT INTO KHOA (MaKhoa, TenKhoa, NamThanhLap) VALUES ('VL', 'Vat ly Ky thuat', NULL);\nINSERT INTO LOP (MaLop, TenLop, MaKhoa, KhoaHoc) VALUES ('D24CQVL01', 'Vat ly 01', 'VL', 2024);\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B24DCVL001', 'Vu Khong Que', '2004-08-08', 'Nam', NULL, 'D24CQVL01', NULL),\n('B24DCVL002', 'Do Chua Thi', '2004-09-09', 'Nu', 'Ha Noi', 'D22CQCN01', 90);\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B24DCVL001', 'INT1313', '20241', 8.00, 7.00, NULL, NULL, 'GV01');",
+          "expected_output": {
+            "columns": [
+              "ma_sv",
+              "ho_ten"
+            ],
+            "rows": [
+              [
+                "B22DCCN001",
+                "Nguyen Minh Anh"
+              ],
+              [
+                "B22DCCN002",
+                "Tran Duc Binh"
+              ],
+              [
+                "B22DCCN003",
+                "Le Hoang Cuong"
+              ],
+              [
+                "B24DCVL002",
+                "Do Chua Thi"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 6,
+          "input_data": "INSERT INTO LOP (MaLop, TenLop, MaKhoa, KhoaHoc) VALUES ('D22CQPT01', 'Da phuong tien 01', 'TTDPT', 2022);\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCPT001', 'Nguyen Thi Lan', '2004-02-20', 'Nu', 'Ha Noi', 'D22CQPT01', 89),\n('B22DCPT002', 'Tran Van Minh', '2004-06-12', 'Nam', 'Da Nang', 'D22CQPT01', 93),\n('B22DCPT003', 'Nguyen Duc Anh', '2004-11-11', 'Nam', 'Ha Noi', 'D22CQCN01', 87),\n('B23DCKT003', 'Le Thi Mai', '2005-03-18', 'Nu', 'Hai Phong', 'D23CQKT01', 79);\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCPT001', 'MUL1301', '20241', 9.00, 8.50, 9.00, 8.90, 'GV02'),\n('B22DCPT002', 'MUL1301', '20241', 9.50, 9.00, 9.50, 9.40, 'GV02'),\n('B22DCPT003', 'MUL1301', '20241', 8.00, 8.00, 8.00, 8.00, 'GV02'),\n('B22DCPT003', 'INT1313', '20241', 9.50, 9.50, 9.80, 9.70, 'GV01'),\n('B23DCKT003', 'ECO1201', '20242', 7.00, 6.00, 5.50, 5.80, 'GV06'),\n('B23DCKT001', 'INT1313', '20241', 5.00, 4.00, 3.00, 3.50, 'GV01');",
+          "expected_output": {
+            "columns": [
+              "ma_sv",
+              "ho_ten"
+            ],
+            "rows": [
+              [
+                "B22DCCN001",
+                "Nguyen Minh Anh"
+              ],
+              [
+                "B22DCCN002",
+                "Tran Duc Binh"
+              ],
+              [
+                "B22DCCN003",
+                "Le Hoang Cuong"
+              ],
+              [
+                "B22DCPT003",
+                "Nguyen Duc Anh"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 7,
+          "input_data": "DELETE FROM KETQUA;\nDELETE FROM SINHVIEN;\nDELETE FROM GIANGVIEN;\nDELETE FROM MONHOC;\nDELETE FROM LOP;\nDELETE FROM KHOA;\nINSERT INTO KHOA (MaKhoa, TenKhoa, NamThanhLap) VALUES\n('CNTT', 'Cong nghe Thong tin', 1997),\n('KHMT', 'Khoa hoc May tinh', 2018),\n('TOAN', 'Toan Tin', 2000);\nINSERT INTO LOP (MaLop, TenLop, MaKhoa, KhoaHoc) VALUES\n('D22CQCN01', 'CNTT 01', 'CNTT', 2022),\n('D22CQKH01', 'KHMT 01', 'KHMT', 2022);\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCCN003', 'Nguyen Van Cuong', '2004-05-10', 'Nam', 'Ha Noi', 'D22CQCN01', 86),\n('B22DCCN010', 'Tran Thi Hoa', '2004-10-15', 'Nu', 'Ha Noi', 'D22CQCN01', 94),\n('B22DCKH001', 'Nguyen Minh Duc', '2004-03-22', 'Nam', 'Da Nang', 'D22CQKH01', 80),\n('B22DCKH002', 'Le Thu Trang', '2005-01-12', 'Nu', 'Hue', 'D22CQKH01', 72),\n('B22DCKH003', 'Pham Anh Tuan', '2004-07-07', 'Nam', 'Hai Phong', 'D22CQKH01', 88);\nINSERT INTO MONHOC (MaMH, TenMH, SoTinChi, MaKhoa) VALUES\n('INT1313', 'Co so du lieu', 3, 'CNTT'),\n('KH2001', 'Hoc may', 4, 'KHMT'),\n('TO1001', 'Giai tich', 2, 'TOAN');\nINSERT INTO GIANGVIEN (MaGV, HoTen, HocVi, MaKhoa, Email) VALUES\n('GV10', 'TS. Dang Van An', 'TS', 'CNTT', 'andv@ptit.edu.vn'),\n('GV11', 'ThS. Bui Thi Binh', 'ThS', 'KHMT', 'binhbt@ptit.edu.vn');\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCCN003', 'INT1313', '20241', 9.00, 8.50, 9.00, 8.90, 'GV10'),\n('B22DCCN010', 'INT1313', '20241', 10.00, 9.50, 9.00, 9.20, 'GV10'),\n('B22DCKH001', 'INT1313', '20241', 6.00, 4.00, 3.00, 3.60, 'GV10'),\n('B22DCCN010', 'KH2001', '20242', 9.00, 8.50, 8.50, 8.60, 'GV11'),\n('B22DCKH002', 'KH2001', '20242', 7.50, 7.00, 7.00, 7.10, 'GV11');",
+          "expected_output": {
+            "columns": [
+              "ma_sv",
+              "ho_ten"
+            ],
+            "rows": [
+              [
+                "B22DCCN003",
+                "Nguyen Van Cuong"
+              ],
+              [
+                "B22DCCN010",
+                "Tran Thi Hoa"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 8,
+          "input_data": "DELETE FROM KETQUA;\nDELETE FROM SINHVIEN;\nDELETE FROM GIANGVIEN;\nDELETE FROM MONHOC;\nDELETE FROM LOP;\nDELETE FROM KHOA;\nINSERT INTO KHOA (MaKhoa, TenKhoa, NamThanhLap) VALUES ('CNTT', 'Cong nghe Thong tin', 1997);\nINSERT INTO LOP (MaLop, TenLop, MaKhoa, KhoaHoc) VALUES ('D22CQCN01', 'CNTT 01', 'CNTT', 2022);\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCCN003', 'Le Hoang Cuong', '2004-09-10', 'Nam', 'Da Nang', 'D22CQCN01', 80),\n('B22DCCN004', 'Nguyen Thi Mai', '2003-01-01', 'Nu', 'Ha Noi', 'D22CQCN01', 90);\nINSERT INTO MONHOC (MaMH, TenMH, SoTinChi, MaKhoa) VALUES ('INT1313', 'Co so du lieu', 3, 'CNTT');\nINSERT INTO GIANGVIEN (MaGV, HoTen, HocVi, MaKhoa, Email) VALUES ('GV01', 'TS. Hung', 'TS', 'CNTT', 'h@ptit.edu.vn');\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCCN003', 'INT1313', '20241', 8.00, 8.00, 8.00, 8.00, 'GV01');",
+          "expected_output": {
+            "columns": [
+              "ma_sv",
+              "ho_ten"
+            ],
+            "rows": [
+              [
+                "B22DCCN003",
+                "Le Hoang Cuong"
+              ],
+              [
+                "B22DCCN004",
+                "Nguyen Thi Mai"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
         }
       ],
       "hints": [
@@ -172,27 +598,253 @@
               [
                 "B22DCAT002",
                 "Bui Ngoc Mai",
-                90
+                "90"
               ],
               [
                 "B22DCCN001",
                 "Nguyen Minh Anh",
-                92
+                "92"
               ],
               [
                 "B22DCCN004",
                 "Pham Thu Dung",
-                88
+                "88"
               ],
               [
                 "B23DCCN002",
                 "Truong My Quyen",
-                91
+                "91"
               ]
             ]
           },
           "is_sample": true,
           "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 2,
+          "input_data": "INSERT INTO KHOA (MaKhoa, TenKhoa, NamThanhLap) VALUES ('AI', 'Tri tue Nhan tao', 2024);\nINSERT INTO MONHOC (MaMH, TenMH, SoTinChi, MaKhoa) VALUES\n('INT1999', 'Khai pha du lieu', 4, 'CNTT'),\n('AI1001', 'Nhap mon AI', 3, 'AI');\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCCN020', 'Nguyen Bien Nam', '2004-01-01', 'Nam', 'Ha Noi', 'D22CQCN01', 85),\n('B22DCCN021', 'Nguyen Bien Nu', '2004-12-31', 'Nu', 'Ha Noi', 'D22CQCN01', 84),\n('B22DCCN022', 'Tran Ngoai Bien', '2003-12-31', 'Nam', 'Ha Noi', 'D22CQCN02', 90),\n('B22DCCN023', 'Le Khong Diem', '2004-06-15', 'Nu', 'Hue', 'D22CQCN02', 75);\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCCN020', 'INT1313', '20241', 10.00, 9.00, 9.50, 9.40, 'GV01'),\n('B22DCCN021', 'INT1313', '20241', 5.00, 4.00, 4.00, 4.00, 'GV01'),\n('B22DCCN022', 'INT1313', '20241', 4.00, 4.00, 3.90, 3.99, 'GV01'),\n('B22DCCN020', 'INT1332', '20241', 8.50, 8.50, 8.50, 8.50, 'GV02'),\n('B22DCCN021', 'ELE1301', '20242', 8.00, 8.50, 8.50, 8.50, 'GV05');",
+          "expected_output": {
+            "columns": [
+              "MaSV",
+              "HoTen",
+              "DiemRL"
+            ],
+            "rows": [
+              [
+                "B22DCAT002",
+                "Bui Ngoc Mai",
+                "90"
+              ],
+              [
+                "B22DCCN001",
+                "Nguyen Minh Anh",
+                "92"
+              ],
+              [
+                "B22DCCN004",
+                "Pham Thu Dung",
+                "88"
+              ],
+              [
+                "B23DCCN002",
+                "Truong My Quyen",
+                "91"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 3,
+          "input_data": "INSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCCN030', 'Nguyen Minh Anh', '2004-03-03', 'Nu', 'Ha Noi', 'D22CQCN01', 92),\n('B22DCCN031', 'Pham Gia Bao', '2004-04-04', 'Nam', 'Ha Noi', 'D22CQCN02', 85),\n('B22DCAT030', 'Nguyen Quang Huy', '2004-05-05', 'Nam', 'Hai Phong', 'D22CQAT01', 88);\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCCN030', 'INT1313', '20241', 10.00, 9.00, 9.50, 9.40, 'GV01'),\n('B22DCCN031', 'INT1313', '20241', 9.00, 8.50, 8.50, 8.50, 'GV01'),\n('B22DCCN031', 'INT1332', '20241', 8.50, 8.50, 8.50, 8.50, 'GV02'),\n('B22DCAT030', 'INT1408', '20242', 9.00, 8.00, 8.50, 8.50, 'GV04'),\n('B22DCAT030', 'ELE1301', '20241', 8.00, 7.50, 8.00, 7.80, 'GV05');",
+          "expected_output": {
+            "columns": [
+              "MaSV",
+              "HoTen",
+              "DiemRL"
+            ],
+            "rows": [
+              [
+                "B22DCAT002",
+                "Bui Ngoc Mai",
+                "90"
+              ],
+              [
+                "B22DCCN001",
+                "Nguyen Minh Anh",
+                "92"
+              ],
+              [
+                "B22DCCN004",
+                "Pham Thu Dung",
+                "88"
+              ],
+              [
+                "B22DCCN030",
+                "Nguyen Minh Anh",
+                "92"
+              ],
+              [
+                "B23DCCN002",
+                "Truong My Quyen",
+                "91"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 4,
+          "input_data": "DELETE FROM KETQUA WHERE MaSV IN ('B22DCCN001', 'B22DCCN006', 'B22DCAT002');\nDELETE FROM SINHVIEN WHERE MaSV IN ('B22DCCN001', 'B22DCCN006', 'B23DCKT002');",
+          "expected_output": {
+            "columns": [
+              "MaSV",
+              "HoTen",
+              "DiemRL"
+            ],
+            "rows": [
+              [
+                "B22DCAT002",
+                "Bui Ngoc Mai",
+                "90"
+              ],
+              [
+                "B22DCCN004",
+                "Pham Thu Dung",
+                "88"
+              ],
+              [
+                "B23DCCN002",
+                "Truong My Quyen",
+                "91"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 5,
+          "input_data": "INSERT INTO KHOA (MaKhoa, TenKhoa, NamThanhLap) VALUES ('VL', 'Vat ly Ky thuat', NULL);\nINSERT INTO LOP (MaLop, TenLop, MaKhoa, KhoaHoc) VALUES ('D24CQVL01', 'Vat ly 01', 'VL', 2024);\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B24DCVL001', 'Vu Khong Que', '2004-08-08', 'Nam', NULL, 'D24CQVL01', NULL),\n('B24DCVL002', 'Do Chua Thi', '2004-09-09', 'Nu', 'Ha Noi', 'D22CQCN01', 90);\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B24DCVL001', 'INT1313', '20241', 8.00, 7.00, NULL, NULL, 'GV01');",
+          "expected_output": {
+            "columns": [
+              "MaSV",
+              "HoTen",
+              "DiemRL"
+            ],
+            "rows": [
+              [
+                "B22DCAT002",
+                "Bui Ngoc Mai",
+                "90"
+              ],
+              [
+                "B22DCCN001",
+                "Nguyen Minh Anh",
+                "92"
+              ],
+              [
+                "B22DCCN004",
+                "Pham Thu Dung",
+                "88"
+              ],
+              [
+                "B23DCCN002",
+                "Truong My Quyen",
+                "91"
+              ],
+              [
+                "B24DCVL002",
+                "Do Chua Thi",
+                "90"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 6,
+          "input_data": "INSERT INTO LOP (MaLop, TenLop, MaKhoa, KhoaHoc) VALUES ('D22CQPT01', 'Da phuong tien 01', 'TTDPT', 2022);\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCPT001', 'Nguyen Thi Lan', '2004-02-20', 'Nu', 'Ha Noi', 'D22CQPT01', 89),\n('B22DCPT002', 'Tran Van Minh', '2004-06-12', 'Nam', 'Da Nang', 'D22CQPT01', 93),\n('B22DCPT003', 'Nguyen Duc Anh', '2004-11-11', 'Nam', 'Ha Noi', 'D22CQCN01', 87),\n('B23DCKT003', 'Le Thi Mai', '2005-03-18', 'Nu', 'Hai Phong', 'D23CQKT01', 79);\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCPT001', 'MUL1301', '20241', 9.00, 8.50, 9.00, 8.90, 'GV02'),\n('B22DCPT002', 'MUL1301', '20241', 9.50, 9.00, 9.50, 9.40, 'GV02'),\n('B22DCPT003', 'MUL1301', '20241', 8.00, 8.00, 8.00, 8.00, 'GV02'),\n('B22DCPT003', 'INT1313', '20241', 9.50, 9.50, 9.80, 9.70, 'GV01'),\n('B23DCKT003', 'ECO1201', '20242', 7.00, 6.00, 5.50, 5.80, 'GV06'),\n('B23DCKT001', 'INT1313', '20241', 5.00, 4.00, 3.00, 3.50, 'GV01');",
+          "expected_output": {
+            "columns": [
+              "MaSV",
+              "HoTen",
+              "DiemRL"
+            ],
+            "rows": [
+              [
+                "B22DCAT002",
+                "Bui Ngoc Mai",
+                "90"
+              ],
+              [
+                "B22DCCN001",
+                "Nguyen Minh Anh",
+                "92"
+              ],
+              [
+                "B22DCCN004",
+                "Pham Thu Dung",
+                "88"
+              ],
+              [
+                "B22DCPT001",
+                "Nguyen Thi Lan",
+                "89"
+              ],
+              [
+                "B23DCCN002",
+                "Truong My Quyen",
+                "91"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 7,
+          "input_data": "DELETE FROM KETQUA;\nDELETE FROM SINHVIEN;\nDELETE FROM GIANGVIEN;\nDELETE FROM MONHOC;\nDELETE FROM LOP;\nDELETE FROM KHOA;\nINSERT INTO KHOA (MaKhoa, TenKhoa, NamThanhLap) VALUES\n('CNTT', 'Cong nghe Thong tin', 1997),\n('KHMT', 'Khoa hoc May tinh', 2018),\n('TOAN', 'Toan Tin', 2000);\nINSERT INTO LOP (MaLop, TenLop, MaKhoa, KhoaHoc) VALUES\n('D22CQCN01', 'CNTT 01', 'CNTT', 2022),\n('D22CQKH01', 'KHMT 01', 'KHMT', 2022);\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCCN003', 'Nguyen Van Cuong', '2004-05-10', 'Nam', 'Ha Noi', 'D22CQCN01', 86),\n('B22DCCN010', 'Tran Thi Hoa', '2004-10-15', 'Nu', 'Ha Noi', 'D22CQCN01', 94),\n('B22DCKH001', 'Nguyen Minh Duc', '2004-03-22', 'Nam', 'Da Nang', 'D22CQKH01', 80),\n('B22DCKH002', 'Le Thu Trang', '2005-01-12', 'Nu', 'Hue', 'D22CQKH01', 72),\n('B22DCKH003', 'Pham Anh Tuan', '2004-07-07', 'Nam', 'Hai Phong', 'D22CQKH01', 88);\nINSERT INTO MONHOC (MaMH, TenMH, SoTinChi, MaKhoa) VALUES\n('INT1313', 'Co so du lieu', 3, 'CNTT'),\n('KH2001', 'Hoc may', 4, 'KHMT'),\n('TO1001', 'Giai tich', 2, 'TOAN');\nINSERT INTO GIANGVIEN (MaGV, HoTen, HocVi, MaKhoa, Email) VALUES\n('GV10', 'TS. Dang Van An', 'TS', 'CNTT', 'andv@ptit.edu.vn'),\n('GV11', 'ThS. Bui Thi Binh', 'ThS', 'KHMT', 'binhbt@ptit.edu.vn');\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCCN003', 'INT1313', '20241', 9.00, 8.50, 9.00, 8.90, 'GV10'),\n('B22DCCN010', 'INT1313', '20241', 10.00, 9.50, 9.00, 9.20, 'GV10'),\n('B22DCKH001', 'INT1313', '20241', 6.00, 4.00, 3.00, 3.60, 'GV10'),\n('B22DCCN010', 'KH2001', '20242', 9.00, 8.50, 8.50, 8.60, 'GV11'),\n('B22DCKH002', 'KH2001', '20242', 7.50, 7.00, 7.00, 7.10, 'GV11');",
+          "expected_output": {
+            "columns": [
+              "MaSV",
+              "HoTen",
+              "DiemRL"
+            ],
+            "rows": []
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 8,
+          "input_data": "DELETE FROM KETQUA;\nDELETE FROM SINHVIEN;\nDELETE FROM GIANGVIEN;\nDELETE FROM MONHOC;\nDELETE FROM LOP;\nDELETE FROM KHOA;\nINSERT INTO KHOA (MaKhoa, TenKhoa, NamThanhLap) VALUES ('CNTT', 'Cong nghe Thong tin', 1997);\nINSERT INTO LOP (MaLop, TenLop, MaKhoa, KhoaHoc) VALUES ('D22CQCN01', 'CNTT 01', 'CNTT', 2022);\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCCN003', 'Le Hoang Cuong', '2004-09-10', 'Nam', 'Da Nang', 'D22CQCN01', 80),\n('B22DCCN004', 'Nguyen Thi Mai', '2003-01-01', 'Nu', 'Ha Noi', 'D22CQCN01', 90);\nINSERT INTO MONHOC (MaMH, TenMH, SoTinChi, MaKhoa) VALUES ('INT1313', 'Co so du lieu', 3, 'CNTT');\nINSERT INTO GIANGVIEN (MaGV, HoTen, HocVi, MaKhoa, Email) VALUES ('GV01', 'TS. Hung', 'TS', 'CNTT', 'h@ptit.edu.vn');\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCCN003', 'INT1313', '20241', 8.00, 8.00, 8.00, 8.00, 'GV01');",
+          "expected_output": {
+            "columns": [
+              "MaSV",
+              "HoTen",
+              "DiemRL"
+            ],
+            "rows": [
+              [
+                "B22DCCN004",
+                "Nguyen Thi Mai",
+                "90"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
           "order_sensitive": true
         }
       ],
@@ -242,24 +894,241 @@
             ],
             "rows": [
               [
-                101,
+                "101",
                 "ThinkPad X1 Pro",
-                32000000
+                "32000000"
               ],
               [
-                102,
+                "102",
                 "MacBook Air M3",
-                28000000
+                "28000000"
               ],
               [
-                103,
+                "103",
                 "ASUS Zenbook 14",
-                22000000
+                "22000000"
               ]
             ]
           },
           "is_sample": true,
           "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 2,
+          "input_data": "INSERT INTO PRODUCTS (ProductID, ProductName, CategoryID, Price, StockQty, CreatedAt) VALUES\n(113, 'Budget Mouse', 4, 1999999, 19, '2024-03-01'),\n(114, 'Edge Pad Pro', 4, 2000000, 20, '2024-03-02'),\n(115, 'Workstation 25M', 1, 25000000, 20, '2024-03-03'),\n(116, 'Workstation 25M+', 1, 25000001, 5, '2024-03-04');\nINSERT INTO CUSTOMERS (CustomerID, FullName, Email, City, Age, Tier, CreatedAt) VALUES\n(11, 'Boundary Buyer', 'bound@shop.vn', 'Ha Noi', 30, 'Gold', '2024-01-01'),\n(12, 'Exact 5M Buyer', 'five@shop.vn', 'HCM', 25, 'Silver', '2024-01-02');\nINSERT INTO ORDERS (OrderID, CustomerID, OrderDate, Status, TotalAmount) VALUES\n(1015, 11, '2024-04-30', 'Completed', 5000001),\n(1016, 12, '2024-05-01', 'Completed', 5000000),\n(1017, 11, '2024-05-01', 'Completed', 32000000);\nINSERT INTO ORDER_ITEMS (OrderItemID, OrderID, ProductID, Quantity, UnitPrice) VALUES\n(21, 1015, 114, 2, 2000000),\n(22, 1016, 114, 1, 5000000),\n(23, 1017, 101, 1, 32000000);",
+          "expected_output": {
+            "columns": [
+              "ProductID",
+              "ProductName",
+              "Price"
+            ],
+            "rows": [
+              [
+                "101",
+                "ThinkPad X1 Pro",
+                "32000000"
+              ],
+              [
+                "102",
+                "MacBook Air M3",
+                "28000000"
+              ],
+              [
+                "116",
+                "Workstation 25M+",
+                "25000001"
+              ],
+              [
+                "115",
+                "Workstation 25M",
+                "25000000"
+              ],
+              [
+                "103",
+                "ASUS Zenbook 14",
+                "22000000"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 3,
+          "input_data": "INSERT INTO PRODUCTS (ProductID, ProductName, CategoryID, Price, StockQty, CreatedAt) VALUES\n(117, 'ThinkPad Z16 Pro', 1, 32000000, 22, '2024-05-01'),\n(118, 'Pixel 9 Pro', 2, 29000000, 25, '2024-05-02'),\n(119, 'Logitech Pro Mouse', 4, 2400000, 35, '2024-05-03');\nINSERT INTO CUSTOMERS (CustomerID, FullName, Email, City, Age, Tier, CreatedAt) VALUES\n(13, 'Tie Spender HN', 'tiehn@shop.vn', 'Ha Noi', 26, 'Gold', '2024-04-01');\nINSERT INTO ORDERS (OrderID, CustomerID, OrderDate, Status, TotalAmount) VALUES\n(1018, 13, '2024-06-10', 'Completed', 34400000),\n(1019, 13, '2024-07-10', 'Completed', 51000000),\n(1020, 7, '2024-08-10', 'Completed', 34400000);\nINSERT INTO ORDER_ITEMS (OrderItemID, OrderID, ProductID, Quantity, UnitPrice) VALUES\n(24, 1018, 117, 1, 32000000),\n(25, 1018, 119, 1, 2400000),\n(26, 1019, 104, 1, 29000000),\n(27, 1019, 103, 1, 22000000),\n(28, 1020, 101, 1, 32000000),\n(29, 1020, 108, 1, 2400000);",
+          "expected_output": {
+            "columns": [
+              "ProductID",
+              "ProductName",
+              "Price"
+            ],
+            "rows": [
+              [
+                "101",
+                "ThinkPad X1 Pro",
+                "32000000"
+              ],
+              [
+                "117",
+                "ThinkPad Z16 Pro",
+                "32000000"
+              ],
+              [
+                "102",
+                "MacBook Air M3",
+                "28000000"
+              ],
+              [
+                "103",
+                "ASUS Zenbook 14",
+                "22000000"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 4,
+          "input_data": "DELETE FROM ORDER_ITEMS WHERE OrderID IN (1001, 1006, 1010, 1014);\nDELETE FROM ORDERS WHERE OrderID IN (1001, 1006, 1010, 1014);",
+          "expected_output": {
+            "columns": [
+              "ProductID",
+              "ProductName",
+              "Price"
+            ],
+            "rows": [
+              [
+                "101",
+                "ThinkPad X1 Pro",
+                "32000000"
+              ],
+              [
+                "102",
+                "MacBook Air M3",
+                "28000000"
+              ],
+              [
+                "103",
+                "ASUS Zenbook 14",
+                "22000000"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 5,
+          "input_data": "INSERT INTO CATEGORIES (CategoryID, CategoryName, Description) VALUES (6, 'Tablet', 'May tinh bang');\nINSERT INTO PRODUCTS (ProductID, ProductName, CategoryID, Price, StockQty, CreatedAt) VALUES\n(120, 'iPad Pro M4', 6, 24000000, 15, '2024-06-01'),\n(121, 'Unsold Cable', 4, 500000, 100, '2024-06-01');\nINSERT INTO CUSTOMERS (CustomerID, FullName, Email, City, Age, Tier, CreatedAt) VALUES\n(14, 'Only Cancelled User', 'cancel@shop.vn', 'Hue', 28, 'Standard', '2024-06-01'),\n(15, 'Null City User', 'nullcity@shop.vn', NULL, NULL, 'Standard', '2024-06-02');\nINSERT INTO ORDERS (OrderID, CustomerID, OrderDate, Status, TotalAmount) VALUES\n(1021, 14, '2024-07-01', 'Cancelled', 32000000),\n(1022, 15, '2024-08-01', 'Pending', 9000000);\nINSERT INTO ORDER_ITEMS (OrderItemID, OrderID, ProductID, Quantity, UnitPrice) VALUES\n(30, 1021, 101, 1, 32000000),\n(31, 1022, 106, 1, 8500000);",
+          "expected_output": {
+            "columns": [
+              "ProductID",
+              "ProductName",
+              "Price"
+            ],
+            "rows": [
+              [
+                "101",
+                "ThinkPad X1 Pro",
+                "32000000"
+              ],
+              [
+                "102",
+                "MacBook Air M3",
+                "28000000"
+              ],
+              [
+                "103",
+                "ASUS Zenbook 14",
+                "22000000"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 6,
+          "input_data": "INSERT INTO ORDERS (OrderID, CustomerID, OrderDate, Status, TotalAmount) VALUES\n(1023, 2, '2024-01-20', 'Completed', 15900000),\n(1024, 3, '2024-04-05', 'Completed', 24400000),\n(1025, 6, '2024-07-18', 'Completed', 11000000),\n(1026, 9, '2024-11-25', 'Completed', 30000000),\n(1027, 10, '2024-03-28', 'Completed', 8400000);\nINSERT INTO ORDER_ITEMS (OrderItemID, OrderID, ProductID, Quantity, UnitPrice) VALUES\n(32, 1023, 111, 1, 13500000),\n(33, 1023, 108, 1, 2400000),\n(34, 1024, 103, 1, 22000000),\n(35, 1024, 108, 1, 2400000),\n(36, 1025, 112, 1, 11000000),\n(37, 1026, 102, 1, 28000000),\n(38, 1026, 109, 1, 2000000),\n(39, 1027, 107, 1, 6000000),\n(40, 1027, 108, 1, 2400000);",
+          "expected_output": {
+            "columns": [
+              "ProductID",
+              "ProductName",
+              "Price"
+            ],
+            "rows": [
+              [
+                "101",
+                "ThinkPad X1 Pro",
+                "32000000"
+              ],
+              [
+                "102",
+                "MacBook Air M3",
+                "28000000"
+              ],
+              [
+                "103",
+                "ASUS Zenbook 14",
+                "22000000"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 7,
+          "input_data": "DELETE FROM ORDER_ITEMS;\nDELETE FROM ORDERS;\nDELETE FROM CUSTOMERS;\nDELETE FROM PRODUCTS;\nDELETE FROM CATEGORIES;\nINSERT INTO CATEGORIES (CategoryID, CategoryName, Description) VALUES\n(1, 'Laptop', 'Laptop'),\n(4, 'Accessory', 'Phu kien'),\n(5, 'Monitor', 'Man hinh');\nINSERT INTO PRODUCTS (ProductID, ProductName, CategoryID, Price, StockQty, CreatedAt) VALUES\n(201, 'ThinkPad X1 Pro', 1, 30000000, 25, '2024-01-01'),\n(202, 'Dell XPS 13', 1, 24000000, 10, '2024-02-01'),\n(203, 'Pro Dock USB', 4, 3000000, 40, '2024-02-05'),\n(204, 'USB Cable', 4, 500000, 60, '2024-02-10'),\n(205, 'BenQ 4K Pro', 5, 12000000, 22, '2024-03-01');\nINSERT INTO CUSTOMERS (CustomerID, FullName, Email, City, Age, Tier, CreatedAt) VALUES\n(21, 'Hoang Minh', 'hm@shop.vn', 'Ha Noi', 33, 'Gold', '2024-01-01'),\n(22, 'Le Lan', 'll@shop.vn', 'Da Nang', 27, 'Silver', '2024-01-15'),\n(23, 'Tran Son', 'ts@shop.vn', 'HCM', 40, 'Standard', '2024-02-01');\nINSERT INTO ORDERS (OrderID, CustomerID, OrderDate, Status, TotalAmount) VALUES\n(2001, 21, '2024-03-10', 'Completed', 33000000),\n(2002, 22, '2024-06-15', 'Completed', 24000000),\n(2003, 22, '2024-09-20', 'Completed', 3000000),\n(2004, 23, '2024-12-01', 'Completed', 12000000);\nINSERT INTO ORDER_ITEMS (OrderItemID, OrderID, ProductID, Quantity, UnitPrice) VALUES\n(101, 2001, 201, 1, 30000000),\n(102, 2001, 203, 1, 3000000),\n(103, 2002, 202, 1, 24000000),\n(104, 2003, 203, 1, 3000000),\n(105, 2004, 205, 1, 12000000);",
+          "expected_output": {
+            "columns": [
+              "ProductID",
+              "ProductName",
+              "Price"
+            ],
+            "rows": [
+              [
+                "201",
+                "ThinkPad X1 Pro",
+                "30000000"
+              ],
+              [
+                "202",
+                "Dell XPS 13",
+                "24000000"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 8,
+          "input_data": "DELETE FROM ORDER_ITEMS;\nDELETE FROM ORDERS;\nDELETE FROM CUSTOMERS;\nDELETE FROM PRODUCTS;\nDELETE FROM CATEGORIES;\nINSERT INTO CATEGORIES (CategoryID, CategoryName, Description) VALUES\n(1, 'Laptop', 'Laptop'), (4, 'Accessory', 'Accessory');\nINSERT INTO PRODUCTS (ProductID, ProductName, CategoryID, Price, StockQty, CreatedAt) VALUES\n(301, 'Basic Laptop', 1, 15000000, 10, '2024-01-01'),\n(302, 'Basic Mouse', 4, 1000000, 30, '2024-01-01');\nINSERT INTO CUSTOMERS (CustomerID, FullName, Email, City, Age, Tier, CreatedAt) VALUES\n(31, 'Quiet Shopper', 'quiet@shop.vn', 'Hue', 25, 'Standard', '2024-01-01');",
+          "expected_output": {
+            "columns": [
+              "ProductID",
+              "ProductName",
+              "Price"
+            ],
+            "rows": [
+              [
+                "301",
+                "Basic Laptop",
+                "15000000"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
           "order_sensitive": true
         }
       ],
@@ -338,6 +1207,263 @@
           "is_sample": true,
           "is_generated": false,
           "order_sensitive": true
+        },
+        {
+          "idx": 2,
+          "input_data": "INSERT INTO KHOA (MaKhoa, TenKhoa, NamThanhLap) VALUES ('AI', 'Tri tue Nhan tao', 2024);\nINSERT INTO MONHOC (MaMH, TenMH, SoTinChi, MaKhoa) VALUES\n('INT1999', 'Khai pha du lieu', 4, 'CNTT'),\n('AI1001', 'Nhap mon AI', 3, 'AI');\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCCN020', 'Nguyen Bien Nam', '2004-01-01', 'Nam', 'Ha Noi', 'D22CQCN01', 85),\n('B22DCCN021', 'Nguyen Bien Nu', '2004-12-31', 'Nu', 'Ha Noi', 'D22CQCN01', 84),\n('B22DCCN022', 'Tran Ngoai Bien', '2003-12-31', 'Nam', 'Ha Noi', 'D22CQCN02', 90),\n('B22DCCN023', 'Le Khong Diem', '2004-06-15', 'Nu', 'Hue', 'D22CQCN02', 75);\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCCN020', 'INT1313', '20241', 10.00, 9.00, 9.50, 9.40, 'GV01'),\n('B22DCCN021', 'INT1313', '20241', 5.00, 4.00, 4.00, 4.00, 'GV01'),\n('B22DCCN022', 'INT1313', '20241', 4.00, 4.00, 3.90, 3.99, 'GV01'),\n('B22DCCN020', 'INT1332', '20241', 8.50, 8.50, 8.50, 8.50, 'GV02'),\n('B22DCCN021', 'ELE1301', '20242', 8.00, 8.50, 8.50, 8.50, 'GV05');",
+          "expected_output": {
+            "columns": [
+              "QueQuan"
+            ],
+            "rows": [
+              [
+                "Bac Ninh"
+              ],
+              [
+                "Da Nang"
+              ],
+              [
+                "Ha Noi"
+              ],
+              [
+                "Hai Duong"
+              ],
+              [
+                "Hai Phong"
+              ],
+              [
+                "Hue"
+              ],
+              [
+                "Nam Dinh"
+              ],
+              [
+                "Nghe An"
+              ],
+              [
+                "Thai Binh"
+              ],
+              [
+                "Thanh Hoa"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 3,
+          "input_data": "INSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCCN030', 'Nguyen Minh Anh', '2004-03-03', 'Nu', 'Ha Noi', 'D22CQCN01', 92),\n('B22DCCN031', 'Pham Gia Bao', '2004-04-04', 'Nam', 'Ha Noi', 'D22CQCN02', 85),\n('B22DCAT030', 'Nguyen Quang Huy', '2004-05-05', 'Nam', 'Hai Phong', 'D22CQAT01', 88);\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCCN030', 'INT1313', '20241', 10.00, 9.00, 9.50, 9.40, 'GV01'),\n('B22DCCN031', 'INT1313', '20241', 9.00, 8.50, 8.50, 8.50, 'GV01'),\n('B22DCCN031', 'INT1332', '20241', 8.50, 8.50, 8.50, 8.50, 'GV02'),\n('B22DCAT030', 'INT1408', '20242', 9.00, 8.00, 8.50, 8.50, 'GV04'),\n('B22DCAT030', 'ELE1301', '20241', 8.00, 7.50, 8.00, 7.80, 'GV05');",
+          "expected_output": {
+            "columns": [
+              "QueQuan"
+            ],
+            "rows": [
+              [
+                "Bac Ninh"
+              ],
+              [
+                "Da Nang"
+              ],
+              [
+                "Ha Noi"
+              ],
+              [
+                "Hai Duong"
+              ],
+              [
+                "Hai Phong"
+              ],
+              [
+                "Nam Dinh"
+              ],
+              [
+                "Nghe An"
+              ],
+              [
+                "Thai Binh"
+              ],
+              [
+                "Thanh Hoa"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 4,
+          "input_data": "DELETE FROM KETQUA WHERE MaSV IN ('B22DCCN001', 'B22DCCN006', 'B22DCAT002');\nDELETE FROM SINHVIEN WHERE MaSV IN ('B22DCCN001', 'B22DCCN006', 'B23DCKT002');",
+          "expected_output": {
+            "columns": [
+              "QueQuan"
+            ],
+            "rows": [
+              [
+                "Bac Ninh"
+              ],
+              [
+                "Da Nang"
+              ],
+              [
+                "Ha Noi"
+              ],
+              [
+                "Hai Duong"
+              ],
+              [
+                "Hai Phong"
+              ],
+              [
+                "Nam Dinh"
+              ],
+              [
+                "Nghe An"
+              ],
+              [
+                "Thai Binh"
+              ],
+              [
+                "Thanh Hoa"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 5,
+          "input_data": "INSERT INTO KHOA (MaKhoa, TenKhoa, NamThanhLap) VALUES ('VL', 'Vat ly Ky thuat', NULL);\nINSERT INTO LOP (MaLop, TenLop, MaKhoa, KhoaHoc) VALUES ('D24CQVL01', 'Vat ly 01', 'VL', 2024);\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B24DCVL001', 'Vu Khong Que', '2004-08-08', 'Nam', NULL, 'D24CQVL01', NULL),\n('B24DCVL002', 'Do Chua Thi', '2004-09-09', 'Nu', 'Ha Noi', 'D22CQCN01', 90);\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B24DCVL001', 'INT1313', '20241', 8.00, 7.00, NULL, NULL, 'GV01');",
+          "expected_output": {
+            "columns": [
+              "QueQuan"
+            ],
+            "rows": [
+              [
+                null
+              ],
+              [
+                "Bac Ninh"
+              ],
+              [
+                "Da Nang"
+              ],
+              [
+                "Ha Noi"
+              ],
+              [
+                "Hai Duong"
+              ],
+              [
+                "Hai Phong"
+              ],
+              [
+                "Nam Dinh"
+              ],
+              [
+                "Nghe An"
+              ],
+              [
+                "Thai Binh"
+              ],
+              [
+                "Thanh Hoa"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 6,
+          "input_data": "INSERT INTO LOP (MaLop, TenLop, MaKhoa, KhoaHoc) VALUES ('D22CQPT01', 'Da phuong tien 01', 'TTDPT', 2022);\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCPT001', 'Nguyen Thi Lan', '2004-02-20', 'Nu', 'Ha Noi', 'D22CQPT01', 89),\n('B22DCPT002', 'Tran Van Minh', '2004-06-12', 'Nam', 'Da Nang', 'D22CQPT01', 93),\n('B22DCPT003', 'Nguyen Duc Anh', '2004-11-11', 'Nam', 'Ha Noi', 'D22CQCN01', 87),\n('B23DCKT003', 'Le Thi Mai', '2005-03-18', 'Nu', 'Hai Phong', 'D23CQKT01', 79);\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCPT001', 'MUL1301', '20241', 9.00, 8.50, 9.00, 8.90, 'GV02'),\n('B22DCPT002', 'MUL1301', '20241', 9.50, 9.00, 9.50, 9.40, 'GV02'),\n('B22DCPT003', 'MUL1301', '20241', 8.00, 8.00, 8.00, 8.00, 'GV02'),\n('B22DCPT003', 'INT1313', '20241', 9.50, 9.50, 9.80, 9.70, 'GV01'),\n('B23DCKT003', 'ECO1201', '20242', 7.00, 6.00, 5.50, 5.80, 'GV06'),\n('B23DCKT001', 'INT1313', '20241', 5.00, 4.00, 3.00, 3.50, 'GV01');",
+          "expected_output": {
+            "columns": [
+              "QueQuan"
+            ],
+            "rows": [
+              [
+                "Bac Ninh"
+              ],
+              [
+                "Da Nang"
+              ],
+              [
+                "Ha Noi"
+              ],
+              [
+                "Hai Duong"
+              ],
+              [
+                "Hai Phong"
+              ],
+              [
+                "Nam Dinh"
+              ],
+              [
+                "Nghe An"
+              ],
+              [
+                "Thai Binh"
+              ],
+              [
+                "Thanh Hoa"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 7,
+          "input_data": "DELETE FROM KETQUA;\nDELETE FROM SINHVIEN;\nDELETE FROM GIANGVIEN;\nDELETE FROM MONHOC;\nDELETE FROM LOP;\nDELETE FROM KHOA;\nINSERT INTO KHOA (MaKhoa, TenKhoa, NamThanhLap) VALUES\n('CNTT', 'Cong nghe Thong tin', 1997),\n('KHMT', 'Khoa hoc May tinh', 2018),\n('TOAN', 'Toan Tin', 2000);\nINSERT INTO LOP (MaLop, TenLop, MaKhoa, KhoaHoc) VALUES\n('D22CQCN01', 'CNTT 01', 'CNTT', 2022),\n('D22CQKH01', 'KHMT 01', 'KHMT', 2022);\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCCN003', 'Nguyen Van Cuong', '2004-05-10', 'Nam', 'Ha Noi', 'D22CQCN01', 86),\n('B22DCCN010', 'Tran Thi Hoa', '2004-10-15', 'Nu', 'Ha Noi', 'D22CQCN01', 94),\n('B22DCKH001', 'Nguyen Minh Duc', '2004-03-22', 'Nam', 'Da Nang', 'D22CQKH01', 80),\n('B22DCKH002', 'Le Thu Trang', '2005-01-12', 'Nu', 'Hue', 'D22CQKH01', 72),\n('B22DCKH003', 'Pham Anh Tuan', '2004-07-07', 'Nam', 'Hai Phong', 'D22CQKH01', 88);\nINSERT INTO MONHOC (MaMH, TenMH, SoTinChi, MaKhoa) VALUES\n('INT1313', 'Co so du lieu', 3, 'CNTT'),\n('KH2001', 'Hoc may', 4, 'KHMT'),\n('TO1001', 'Giai tich', 2, 'TOAN');\nINSERT INTO GIANGVIEN (MaGV, HoTen, HocVi, MaKhoa, Email) VALUES\n('GV10', 'TS. Dang Van An', 'TS', 'CNTT', 'andv@ptit.edu.vn'),\n('GV11', 'ThS. Bui Thi Binh', 'ThS', 'KHMT', 'binhbt@ptit.edu.vn');\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCCN003', 'INT1313', '20241', 9.00, 8.50, 9.00, 8.90, 'GV10'),\n('B22DCCN010', 'INT1313', '20241', 10.00, 9.50, 9.00, 9.20, 'GV10'),\n('B22DCKH001', 'INT1313', '20241', 6.00, 4.00, 3.00, 3.60, 'GV10'),\n('B22DCCN010', 'KH2001', '20242', 9.00, 8.50, 8.50, 8.60, 'GV11'),\n('B22DCKH002', 'KH2001', '20242', 7.50, 7.00, 7.00, 7.10, 'GV11');",
+          "expected_output": {
+            "columns": [
+              "QueQuan"
+            ],
+            "rows": [
+              [
+                "Da Nang"
+              ],
+              [
+                "Ha Noi"
+              ],
+              [
+                "Hai Phong"
+              ],
+              [
+                "Hue"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 8,
+          "input_data": "DELETE FROM KETQUA;\nDELETE FROM SINHVIEN;\nDELETE FROM GIANGVIEN;\nDELETE FROM MONHOC;\nDELETE FROM LOP;\nDELETE FROM KHOA;\nINSERT INTO KHOA (MaKhoa, TenKhoa, NamThanhLap) VALUES ('CNTT', 'Cong nghe Thong tin', 1997);\nINSERT INTO LOP (MaLop, TenLop, MaKhoa, KhoaHoc) VALUES ('D22CQCN01', 'CNTT 01', 'CNTT', 2022);\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCCN003', 'Le Hoang Cuong', '2004-09-10', 'Nam', 'Da Nang', 'D22CQCN01', 80),\n('B22DCCN004', 'Nguyen Thi Mai', '2003-01-01', 'Nu', 'Ha Noi', 'D22CQCN01', 90);\nINSERT INTO MONHOC (MaMH, TenMH, SoTinChi, MaKhoa) VALUES ('INT1313', 'Co so du lieu', 3, 'CNTT');\nINSERT INTO GIANGVIEN (MaGV, HoTen, HocVi, MaKhoa, Email) VALUES ('GV01', 'TS. Hung', 'TS', 'CNTT', 'h@ptit.edu.vn');\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCCN003', 'INT1313', '20241', 8.00, 8.00, 8.00, 8.00, 'GV01');",
+          "expected_output": {
+            "columns": [
+              "QueQuan"
+            ],
+            "rows": [
+              [
+                "Da Nang"
+              ],
+              [
+                "Ha Noi"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
         }
       ],
       "hints": [
@@ -388,17 +1514,177 @@
               [
                 "INT1332",
                 "Lap trinh huong doi tuong",
-                3
+                "3"
               ],
               [
                 "INT1339",
                 "Lap trinh Python",
-                3
+                "3"
               ]
             ]
           },
           "is_sample": true,
           "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 2,
+          "input_data": "INSERT INTO KHOA (MaKhoa, TenKhoa, NamThanhLap) VALUES ('AI', 'Tri tue Nhan tao', 2024);\nINSERT INTO MONHOC (MaMH, TenMH, SoTinChi, MaKhoa) VALUES\n('INT1999', 'Khai pha du lieu', 4, 'CNTT'),\n('AI1001', 'Nhap mon AI', 3, 'AI');\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCCN020', 'Nguyen Bien Nam', '2004-01-01', 'Nam', 'Ha Noi', 'D22CQCN01', 85),\n('B22DCCN021', 'Nguyen Bien Nu', '2004-12-31', 'Nu', 'Ha Noi', 'D22CQCN01', 84),\n('B22DCCN022', 'Tran Ngoai Bien', '2003-12-31', 'Nam', 'Ha Noi', 'D22CQCN02', 90),\n('B22DCCN023', 'Le Khong Diem', '2004-06-15', 'Nu', 'Hue', 'D22CQCN02', 75);\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCCN020', 'INT1313', '20241', 10.00, 9.00, 9.50, 9.40, 'GV01'),\n('B22DCCN021', 'INT1313', '20241', 5.00, 4.00, 4.00, 4.00, 'GV01'),\n('B22DCCN022', 'INT1313', '20241', 4.00, 4.00, 3.90, 3.99, 'GV01'),\n('B22DCCN020', 'INT1332', '20241', 8.50, 8.50, 8.50, 8.50, 'GV02'),\n('B22DCCN021', 'ELE1301', '20242', 8.00, 8.50, 8.50, 8.50, 'GV05');",
+          "expected_output": {
+            "columns": [
+              "MaMH",
+              "TenMH",
+              "SoTinChi"
+            ],
+            "rows": [
+              [
+                "INT1332",
+                "Lap trinh huong doi tuong",
+                "3"
+              ],
+              [
+                "INT1339",
+                "Lap trinh Python",
+                "3"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 3,
+          "input_data": "INSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCCN030', 'Nguyen Minh Anh', '2004-03-03', 'Nu', 'Ha Noi', 'D22CQCN01', 92),\n('B22DCCN031', 'Pham Gia Bao', '2004-04-04', 'Nam', 'Ha Noi', 'D22CQCN02', 85),\n('B22DCAT030', 'Nguyen Quang Huy', '2004-05-05', 'Nam', 'Hai Phong', 'D22CQAT01', 88);\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCCN030', 'INT1313', '20241', 10.00, 9.00, 9.50, 9.40, 'GV01'),\n('B22DCCN031', 'INT1313', '20241', 9.00, 8.50, 8.50, 8.50, 'GV01'),\n('B22DCCN031', 'INT1332', '20241', 8.50, 8.50, 8.50, 8.50, 'GV02'),\n('B22DCAT030', 'INT1408', '20242', 9.00, 8.00, 8.50, 8.50, 'GV04'),\n('B22DCAT030', 'ELE1301', '20241', 8.00, 7.50, 8.00, 7.80, 'GV05');",
+          "expected_output": {
+            "columns": [
+              "MaMH",
+              "TenMH",
+              "SoTinChi"
+            ],
+            "rows": [
+              [
+                "INT1332",
+                "Lap trinh huong doi tuong",
+                "3"
+              ],
+              [
+                "INT1339",
+                "Lap trinh Python",
+                "3"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 4,
+          "input_data": "DELETE FROM KETQUA WHERE MaSV IN ('B22DCCN001', 'B22DCCN006', 'B22DCAT002');\nDELETE FROM SINHVIEN WHERE MaSV IN ('B22DCCN001', 'B22DCCN006', 'B23DCKT002');",
+          "expected_output": {
+            "columns": [
+              "MaMH",
+              "TenMH",
+              "SoTinChi"
+            ],
+            "rows": [
+              [
+                "INT1332",
+                "Lap trinh huong doi tuong",
+                "3"
+              ],
+              [
+                "INT1339",
+                "Lap trinh Python",
+                "3"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 5,
+          "input_data": "INSERT INTO KHOA (MaKhoa, TenKhoa, NamThanhLap) VALUES ('VL', 'Vat ly Ky thuat', NULL);\nINSERT INTO LOP (MaLop, TenLop, MaKhoa, KhoaHoc) VALUES ('D24CQVL01', 'Vat ly 01', 'VL', 2024);\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B24DCVL001', 'Vu Khong Que', '2004-08-08', 'Nam', NULL, 'D24CQVL01', NULL),\n('B24DCVL002', 'Do Chua Thi', '2004-09-09', 'Nu', 'Ha Noi', 'D22CQCN01', 90);\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B24DCVL001', 'INT1313', '20241', 8.00, 7.00, NULL, NULL, 'GV01');",
+          "expected_output": {
+            "columns": [
+              "MaMH",
+              "TenMH",
+              "SoTinChi"
+            ],
+            "rows": [
+              [
+                "INT1332",
+                "Lap trinh huong doi tuong",
+                "3"
+              ],
+              [
+                "INT1339",
+                "Lap trinh Python",
+                "3"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 6,
+          "input_data": "INSERT INTO LOP (MaLop, TenLop, MaKhoa, KhoaHoc) VALUES ('D22CQPT01', 'Da phuong tien 01', 'TTDPT', 2022);\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCPT001', 'Nguyen Thi Lan', '2004-02-20', 'Nu', 'Ha Noi', 'D22CQPT01', 89),\n('B22DCPT002', 'Tran Van Minh', '2004-06-12', 'Nam', 'Da Nang', 'D22CQPT01', 93),\n('B22DCPT003', 'Nguyen Duc Anh', '2004-11-11', 'Nam', 'Ha Noi', 'D22CQCN01', 87),\n('B23DCKT003', 'Le Thi Mai', '2005-03-18', 'Nu', 'Hai Phong', 'D23CQKT01', 79);\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCPT001', 'MUL1301', '20241', 9.00, 8.50, 9.00, 8.90, 'GV02'),\n('B22DCPT002', 'MUL1301', '20241', 9.50, 9.00, 9.50, 9.40, 'GV02'),\n('B22DCPT003', 'MUL1301', '20241', 8.00, 8.00, 8.00, 8.00, 'GV02'),\n('B22DCPT003', 'INT1313', '20241', 9.50, 9.50, 9.80, 9.70, 'GV01'),\n('B23DCKT003', 'ECO1201', '20242', 7.00, 6.00, 5.50, 5.80, 'GV06'),\n('B23DCKT001', 'INT1313', '20241', 5.00, 4.00, 3.00, 3.50, 'GV01');",
+          "expected_output": {
+            "columns": [
+              "MaMH",
+              "TenMH",
+              "SoTinChi"
+            ],
+            "rows": [
+              [
+                "INT1332",
+                "Lap trinh huong doi tuong",
+                "3"
+              ],
+              [
+                "INT1339",
+                "Lap trinh Python",
+                "3"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 7,
+          "input_data": "DELETE FROM KETQUA;\nDELETE FROM SINHVIEN;\nDELETE FROM GIANGVIEN;\nDELETE FROM MONHOC;\nDELETE FROM LOP;\nDELETE FROM KHOA;\nINSERT INTO KHOA (MaKhoa, TenKhoa, NamThanhLap) VALUES\n('CNTT', 'Cong nghe Thong tin', 1997),\n('KHMT', 'Khoa hoc May tinh', 2018),\n('TOAN', 'Toan Tin', 2000);\nINSERT INTO LOP (MaLop, TenLop, MaKhoa, KhoaHoc) VALUES\n('D22CQCN01', 'CNTT 01', 'CNTT', 2022),\n('D22CQKH01', 'KHMT 01', 'KHMT', 2022);\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCCN003', 'Nguyen Van Cuong', '2004-05-10', 'Nam', 'Ha Noi', 'D22CQCN01', 86),\n('B22DCCN010', 'Tran Thi Hoa', '2004-10-15', 'Nu', 'Ha Noi', 'D22CQCN01', 94),\n('B22DCKH001', 'Nguyen Minh Duc', '2004-03-22', 'Nam', 'Da Nang', 'D22CQKH01', 80),\n('B22DCKH002', 'Le Thu Trang', '2005-01-12', 'Nu', 'Hue', 'D22CQKH01', 72),\n('B22DCKH003', 'Pham Anh Tuan', '2004-07-07', 'Nam', 'Hai Phong', 'D22CQKH01', 88);\nINSERT INTO MONHOC (MaMH, TenMH, SoTinChi, MaKhoa) VALUES\n('INT1313', 'Co so du lieu', 3, 'CNTT'),\n('KH2001', 'Hoc may', 4, 'KHMT'),\n('TO1001', 'Giai tich', 2, 'TOAN');\nINSERT INTO GIANGVIEN (MaGV, HoTen, HocVi, MaKhoa, Email) VALUES\n('GV10', 'TS. Dang Van An', 'TS', 'CNTT', 'andv@ptit.edu.vn'),\n('GV11', 'ThS. Bui Thi Binh', 'ThS', 'KHMT', 'binhbt@ptit.edu.vn');\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCCN003', 'INT1313', '20241', 9.00, 8.50, 9.00, 8.90, 'GV10'),\n('B22DCCN010', 'INT1313', '20241', 10.00, 9.50, 9.00, 9.20, 'GV10'),\n('B22DCKH001', 'INT1313', '20241', 6.00, 4.00, 3.00, 3.60, 'GV10'),\n('B22DCCN010', 'KH2001', '20242', 9.00, 8.50, 8.50, 8.60, 'GV11'),\n('B22DCKH002', 'KH2001', '20242', 7.50, 7.00, 7.00, 7.10, 'GV11');",
+          "expected_output": {
+            "columns": [
+              "MaMH",
+              "TenMH",
+              "SoTinChi"
+            ],
+            "rows": []
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 8,
+          "input_data": "DELETE FROM KETQUA;\nDELETE FROM SINHVIEN;\nDELETE FROM GIANGVIEN;\nDELETE FROM MONHOC;\nDELETE FROM LOP;\nDELETE FROM KHOA;\nINSERT INTO KHOA (MaKhoa, TenKhoa, NamThanhLap) VALUES ('CNTT', 'Cong nghe Thong tin', 1997);\nINSERT INTO LOP (MaLop, TenLop, MaKhoa, KhoaHoc) VALUES ('D22CQCN01', 'CNTT 01', 'CNTT', 2022);\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCCN003', 'Le Hoang Cuong', '2004-09-10', 'Nam', 'Da Nang', 'D22CQCN01', 80),\n('B22DCCN004', 'Nguyen Thi Mai', '2003-01-01', 'Nu', 'Ha Noi', 'D22CQCN01', 90);\nINSERT INTO MONHOC (MaMH, TenMH, SoTinChi, MaKhoa) VALUES ('INT1313', 'Co so du lieu', 3, 'CNTT');\nINSERT INTO GIANGVIEN (MaGV, HoTen, HocVi, MaKhoa, Email) VALUES ('GV01', 'TS. Hung', 'TS', 'CNTT', 'h@ptit.edu.vn');\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCCN003', 'INT1313', '20241', 8.00, 8.00, 8.00, 8.00, 'GV01');",
+          "expected_output": {
+            "columns": [
+              "MaMH",
+              "TenMH",
+              "SoTinChi"
+            ],
+            "rows": []
+          },
+          "is_sample": false,
+          "is_generated": true,
           "order_sensitive": true
         }
       ],
@@ -448,22 +1734,22 @@
             ],
             "rows": [
               [
-                102,
+                "102",
                 "Fraud Detection AI",
                 "2024-03-01"
               ],
               [
-                104,
+                "104",
                 "Cloud Cost Optimizer",
                 "2024-06-01"
               ],
               [
-                105,
+                "105",
                 "ERP Audit 2025",
                 "2025-01-05"
               ],
               [
-                106,
+                "106",
                 "Talent Portal",
                 "2025-02-01"
               ]
@@ -471,6 +1757,233 @@
           },
           "is_sample": true,
           "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 2,
+          "input_data": "INSERT INTO EMPLOYEES (EmpID, FullName, Gender, HireDate, Salary, DeptID, ManagerID) VALUES\n(15, 'Border Salary Low', 'Male', '2023-01-01', 29999999, 10, 1),\n(16, 'Border Salary Eq', 'Female', '2023-02-01', 30000000, 30, NULL),\n(17, 'Border Hours 119', 'Male', '2023-03-01', 21000000, 40, 4),\n(18, 'Border Hours 120', 'Female', '2023-04-01', 23000000, 40, 4),\n(19, 'Border Hours 149', 'Male', '2023-05-01', 25000000, 50, 14),\n(20, 'Border Hours 150', 'Female', '2023-06-01', 27000000, 50, 14);\nINSERT INTO ASSIGNMENTS (EmpID, ProjectID, Role, HoursWorked) VALUES\n(17, 105, 'Analyst', 119),\n(18, 105, 'Analyst', 120),\n(19, 105, 'Coordinator', 149),\n(20, 105, 'Lead', 150);",
+          "expected_output": {
+            "columns": [
+              "ProjectID",
+              "ProjectName",
+              "StartDate"
+            ],
+            "rows": [
+              [
+                "102",
+                "Fraud Detection AI",
+                "2024-03-01"
+              ],
+              [
+                "104",
+                "Cloud Cost Optimizer",
+                "2024-06-01"
+              ],
+              [
+                "105",
+                "ERP Audit 2025",
+                "2025-01-05"
+              ],
+              [
+                "106",
+                "Talent Portal",
+                "2025-02-01"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 3,
+          "input_data": "INSERT INTO EMPLOYEES (EmpID, FullName, Gender, HireDate, Salary, DeptID, ManagerID) VALUES\n(21, 'Tie Eng Top', 'Female', '2022-01-01', 55000000, 10, 1),\n(22, 'Tie Eng Second', 'Male', '2022-02-01', 32000000, 10, 1),\n(23, 'Tie Data Second', 'Male', '2022-03-01', 30000000, 20, 2),\n(24, 'Tie HR Equal', 'Male', '2024-02-01', 18000000, 50, 1);\nINSERT INTO ASSIGNMENTS (EmpID, ProjectID, Role, HoursWorked) VALUES\n(21, 104, 'Principal', 180),\n(22, 104, 'Senior Dev', 120),\n(24, 106, 'Recruiter', 150);",
+          "expected_output": {
+            "columns": [
+              "ProjectID",
+              "ProjectName",
+              "StartDate"
+            ],
+            "rows": [
+              [
+                "102",
+                "Fraud Detection AI",
+                "2024-03-01"
+              ],
+              [
+                "104",
+                "Cloud Cost Optimizer",
+                "2024-06-01"
+              ],
+              [
+                "105",
+                "ERP Audit 2025",
+                "2025-01-05"
+              ],
+              [
+                "106",
+                "Talent Portal",
+                "2025-02-01"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 4,
+          "input_data": "DELETE FROM ASSIGNMENTS WHERE ProjectID IN (103, 105);\nDELETE FROM ASSIGNMENTS WHERE EmpID = 1;\nUPDATE PROJECTS SET EndDate = '2025-06-01' WHERE ProjectID = 104;",
+          "expected_output": {
+            "columns": [
+              "ProjectID",
+              "ProjectName",
+              "StartDate"
+            ],
+            "rows": [
+              [
+                "102",
+                "Fraud Detection AI",
+                "2024-03-01"
+              ],
+              [
+                "105",
+                "ERP Audit 2025",
+                "2025-01-05"
+              ],
+              [
+                "106",
+                "Talent Portal",
+                "2025-02-01"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 5,
+          "input_data": "INSERT INTO DEPARTMENTS (DeptID, DeptName, Location, Budget) VALUES\n(60, 'Legal', 'Da Nang', 800000000),\n(70, 'Security', 'Ha Noi', 1500000000);\nINSERT INTO EMPLOYEES (EmpID, FullName, Gender, HireDate, Salary, DeptID, ManagerID) VALUES\n(25, 'Sec Male 1', 'Male', '2024-01-01', 35000000, 70, 1),\n(26, 'Sec Male 2', 'Male', '2024-02-01', 31000000, 70, 25);\nINSERT INTO PROJECTS (ProjectID, ProjectName, DeptID, StartDate, EndDate, Budget) VALUES\n(107, 'Zero Trust 2025', 70, '2025-03-01', NULL, 500000000),\n(108, 'Compliance Review', 60, '2025-04-01', '2025-12-31', 300000000);",
+          "expected_output": {
+            "columns": [
+              "ProjectID",
+              "ProjectName",
+              "StartDate"
+            ],
+            "rows": [
+              [
+                "102",
+                "Fraud Detection AI",
+                "2024-03-01"
+              ],
+              [
+                "104",
+                "Cloud Cost Optimizer",
+                "2024-06-01"
+              ],
+              [
+                "105",
+                "ERP Audit 2025",
+                "2025-01-05"
+              ],
+              [
+                "106",
+                "Talent Portal",
+                "2025-02-01"
+              ],
+              [
+                "107",
+                "Zero Trust 2025",
+                "2025-03-01"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 6,
+          "input_data": "INSERT INTO EMPLOYEES (EmpID, FullName, Gender, HireDate, Salary, DeptID, ManagerID) VALUES\n(27, 'Eng Senior F', 'Female', '2020-05-05', 45000000, 10, 1),\n(28, 'Prod Lead F', 'Female', '2021-07-07', 36000000, 30, 3),\n(29, 'Fin Analyst M', 'Male', '2022-09-09', 29000000, 40, 4),\n(30, 'HR Manager M', 'Male', '2023-11-11', 33000000, 50, 1);\nINSERT INTO ASSIGNMENTS (EmpID, ProjectID, Role, HoursWorked) VALUES\n(27, 101, 'Architect', 90),\n(27, 104, 'Architect', 90),\n(28, 103, 'PM', 130),\n(28, 106, 'Advisor', 40),\n(29, 105, 'Auditor', 160),\n(30, 106, 'Lead', 125),\n(14, 106, 'Specialist', 100);",
+          "expected_output": {
+            "columns": [
+              "ProjectID",
+              "ProjectName",
+              "StartDate"
+            ],
+            "rows": [
+              [
+                "102",
+                "Fraud Detection AI",
+                "2024-03-01"
+              ],
+              [
+                "104",
+                "Cloud Cost Optimizer",
+                "2024-06-01"
+              ],
+              [
+                "105",
+                "ERP Audit 2025",
+                "2025-01-05"
+              ],
+              [
+                "106",
+                "Talent Portal",
+                "2025-02-01"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 7,
+          "input_data": "DELETE FROM ASSIGNMENTS;\nDELETE FROM PROJECTS;\nUPDATE EMPLOYEES SET ManagerID = NULL;\nDELETE FROM EMPLOYEES;\nDELETE FROM DEPARTMENTS;\nINSERT INTO DEPARTMENTS (DeptID, DeptName, Location, Budget) VALUES\n(1, 'Platform', 'Ha Noi', 3000000000),\n(2, 'Research', 'HCM', 2500000000),\n(3, 'Operations', 'Da Nang', 1000000000);\nINSERT INTO EMPLOYEES (EmpID, FullName, Gender, HireDate, Salary, DeptID, ManagerID) VALUES\n(101, 'CEO An', 'Male', '2018-01-01', 60000000, 1, NULL),\n(102, 'Lead Binh', 'Female', '2020-01-01', 40000000, 1, 101),\n(103, 'Dev Cuong', 'Male', '2021-01-01', 30000000, 1, 102),\n(104, 'Res Dung', 'Female', '2020-06-01', 45000000, 2, 101),\n(105, 'Res Em', 'Female', '2022-01-01', 28000000, 2, 104),\n(106, 'Ops Giang', 'Male', '2023-01-01', 22000000, 3, 101);\nINSERT INTO PROJECTS (ProjectID, ProjectName, DeptID, StartDate, EndDate, Budget) VALUES\n(201, 'NextGen Core', 1, '2024-01-01', NULL, 1200000000),\n(202, 'Vision Lab', 2, '2024-05-01', '2024-11-30', 800000000),\n(203, 'Idle Project', 3, '2025-01-01', NULL, 200000000);\nINSERT INTO ASSIGNMENTS (EmpID, ProjectID, Role, HoursWorked) VALUES\n(102, 201, 'Lead', 160),\n(103, 201, 'Dev', 120),\n(104, 202, 'Scientist', 140),\n(105, 202, 'Assistant', 80);",
+          "expected_output": {
+            "columns": [
+              "ProjectID",
+              "ProjectName",
+              "StartDate"
+            ],
+            "rows": [
+              [
+                "201",
+                "NextGen Core",
+                "2024-01-01"
+              ],
+              [
+                "203",
+                "Idle Project",
+                "2025-01-01"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 8,
+          "input_data": "DELETE FROM ASSIGNMENTS;\nDELETE FROM PROJECTS;\nUPDATE EMPLOYEES SET ManagerID = NULL;\nDELETE FROM EMPLOYEES;\nDELETE FROM DEPARTMENTS;\nINSERT INTO DEPARTMENTS (DeptID, DeptName, Location, Budget) VALUES\n(1, 'Core', 'Ha Noi', 1000000000);\nINSERT INTO EMPLOYEES (EmpID, FullName, Gender, HireDate, Salary, DeptID, ManagerID) VALUES\n(1, 'Founder', 'Female', '2020-01-01', 25000000, 1, NULL),\n(2, 'Engineer', 'Male', '2022-01-01', 20000000, 1, 1);\nINSERT INTO PROJECTS (ProjectID, ProjectName, DeptID, StartDate, EndDate, Budget) VALUES\n(1, 'Bootstrap', 1, '2025-01-01', NULL, 100000000);",
+          "expected_output": {
+            "columns": [
+              "ProjectID",
+              "ProjectName",
+              "StartDate"
+            ],
+            "rows": [
+              [
+                "1",
+                "Bootstrap",
+                "2025-01-01"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
           "order_sensitive": true
         }
       ],
@@ -519,13 +2032,127 @@
             ],
             "rows": [
               [
-                4,
-                1850000
+                "4",
+                "1850000.0000"
               ]
             ]
           },
           "is_sample": true,
           "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 2,
+          "input_data": "INSERT INTO ROOMS (RoomID, RoomNumber, Floor, TypeID, Status) VALUES\n(10, '103', 1, 4, 'Available'),\n(11, '204', 2, 4, 'Available');\nINSERT INTO GUESTS (GuestID, FullName, Phone, Email, Nationality, Gender) VALUES\n(10, 'Hans Mueller', '+49123456', 'hans@de.com', 'Germany', 'Male');\nINSERT INTO BOOKINGS (BookingID, GuestID, RoomID, CheckInDate, CheckOutDate, Status, TotalPrice) VALUES\n(513, 10, 11, '2024-12-31', '2025-01-02', 'Completed', 4400000),\n(514, 10, 11, '2025-01-01', '2025-01-03', 'Completed', 4400000),\n(515, 2, 10, '2025-03-01', '2025-03-02', 'Cancelled', 2200000),\n(516, 8, 10, '2025-03-29', '2025-03-31', 'Completed', 4400000),\n(517, 6, 11, '2025-03-30', '2025-04-01', 'Completed', 4400000);\nINSERT INTO INVOICES (InvoiceID, BookingID, IssuedDate, RoomCharge, ServiceCharge, Discount, PaymentMethod, PaidStatus) VALUES\n(910, 513, '2025-02-28', 4400000, 200000, 0, 'Card', 'Paid'),\n(911, 515, '2025-03-01', 500000, 0, 0, 'Cash', 'Paid'),\n(912, 516, '2025-03-31', 4400000, 300000, 100000, 'Transfer', 'Paid'),\n(913, 517, '2025-04-01', 4400000, 500000, 0, 'Card', 'Paid');",
+          "expected_output": {
+            "columns": [
+              "so_hang_phong",
+              "gia_trung_binh"
+            ],
+            "rows": [
+              [
+                "4",
+                "1850000.0000"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 3,
+          "input_data": "INSERT INTO GUESTS (GuestID, FullName, Phone, Email, Nationality, Gender) VALUES\n(11, 'Yuki Tanaka', '+8190999999', 'yuki@jp.com', 'Japan', 'Female'),\n(12, 'Oliver Smith', '+4479222222', 'oliver@uk.com', 'UK', 'Male');\nINSERT INTO BOOKINGS (BookingID, GuestID, RoomID, CheckInDate, CheckOutDate, Status, TotalPrice) VALUES\n(518, 11, 6, '2025-03-05', '2025-03-08', 'Completed', 8400000),\n(519, 12, 7, '2025-03-05', '2025-03-08', 'Completed', 8400000);\nINSERT INTO INVOICES (InvoiceID, BookingID, IssuedDate, RoomCharge, ServiceCharge, Discount, PaymentMethod, PaidStatus) VALUES\n(914, 518, '2025-03-05', 8400000, 600000, 200000, 'Card', 'Paid'),\n(915, 519, '2025-03-12', 8400000, 400000, 0, 'Cash', 'Paid');",
+          "expected_output": {
+            "columns": [
+              "so_hang_phong",
+              "gia_trung_binh"
+            ],
+            "rows": [
+              [
+                "4",
+                "1850000.0000"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 4,
+          "input_data": "DELETE FROM INVOICES WHERE InvoiceID IN (905, 906, 907);\nDELETE FROM BOOKINGS WHERE BookingID IN (510, 511);",
+          "expected_output": {
+            "columns": [
+              "so_hang_phong",
+              "gia_trung_binh"
+            ],
+            "rows": [
+              [
+                "4",
+                "1850000.0000"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 5,
+          "input_data": "INSERT INTO ROOM_TYPES (TypeID, TypeName, Capacity, BasePrice) VALUES (5, 'Penthouse', 6, 5500000);\nINSERT INTO ROOMS (RoomID, RoomNumber, Floor, TypeID, Status) VALUES (12, '501', 5, 5, 'Available');\nINSERT INTO GUESTS (GuestID, FullName, Phone, Email, Nationality, Gender) VALUES\n(13, 'No Booking Guest', NULL, NULL, 'Canada', 'Male');\nINSERT INTO BOOKINGS (BookingID, GuestID, RoomID, CheckInDate, CheckOutDate, Status, TotalPrice) VALUES\n(520, 9, 12, '2025-03-15', '2025-03-17', 'Cancelled', 11000000);",
+          "expected_output": {
+            "columns": [
+              "so_hang_phong",
+              "gia_trung_binh"
+            ],
+            "rows": [
+              [
+                "5",
+                "2580000.0000"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 6,
+          "input_data": "INSERT INTO ROOMS (RoomID, RoomNumber, Floor, TypeID, Status) VALUES\n(13, '303', 3, 4, 'Available'),\n(14, '403', 4, 4, 'Occupied');\nINSERT INTO BOOKINGS (BookingID, GuestID, RoomID, CheckInDate, CheckOutDate, Status, TotalPrice) VALUES\n(521, 9, 13, '2025-03-10', '2025-03-14', 'Completed', 8800000),\n(522, 5, 14, '2025-03-18', '2025-03-21', 'Completed', 6600000),\n(523, 7, 8, '2025-04-02', '2025-04-05', 'Completed', 4500000),\n(524, 1, 9, '2025-05-01', '2025-05-03', 'Confirmed', 5600000);\nINSERT INTO INVOICES (InvoiceID, BookingID, IssuedDate, RoomCharge, ServiceCharge, Discount, PaymentMethod, PaidStatus) VALUES\n(916, 521, '2025-03-14', 8800000, 1000000, 300000, 'Transfer', 'Paid'),\n(917, 522, '2025-03-21', 6600000, 750000, 250000, 'Cash', 'Paid'),\n(918, 523, '2025-04-05', 4500000, 500000, 0, 'Card', 'Paid');",
+          "expected_output": {
+            "columns": [
+              "so_hang_phong",
+              "gia_trung_binh"
+            ],
+            "rows": [
+              [
+                "4",
+                "1850000.0000"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 7,
+          "input_data": "DELETE FROM INVOICES;\nDELETE FROM BOOKINGS;\nDELETE FROM GUESTS;\nDELETE FROM ROOMS;\nDELETE FROM ROOM_TYPES;\nINSERT INTO ROOM_TYPES (TypeID, TypeName, Capacity, BasePrice) VALUES (1, 'Single', 1, 600000);\nINSERT INTO ROOMS (RoomID, RoomNumber, Floor, TypeID, Status) VALUES (1, '101', 1, 1, 'Occupied');\nINSERT INTO GUESTS (GuestID, FullName, Phone, Email, Nationality, Gender) VALUES\n(1, 'Local Guest', '0900000000', 'local@vn.com', 'Vietnam', 'Male');",
+          "expected_output": {
+            "columns": [
+              "so_hang_phong",
+              "gia_trung_binh"
+            ],
+            "rows": [
+              [
+                "1",
+                "600000.0000"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
           "order_sensitive": true
         }
       ],
@@ -575,32 +2202,277 @@
             "rows": [
               [
                 "D22CQAT01",
-                2
+                "2"
               ],
               [
                 "D22CQCN01",
-                3
+                "3"
               ],
               [
                 "D22CQCN02",
-                3
+                "3"
               ],
               [
                 "D22CQVT01",
-                2
+                "2"
               ],
               [
                 "D23CQCN01",
-                2
+                "2"
               ],
               [
                 "D23CQKT01",
-                2
+                "2"
               ]
             ]
           },
           "is_sample": true,
           "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 2,
+          "input_data": "INSERT INTO KHOA (MaKhoa, TenKhoa, NamThanhLap) VALUES ('AI', 'Tri tue Nhan tao', 2024);\nINSERT INTO MONHOC (MaMH, TenMH, SoTinChi, MaKhoa) VALUES\n('INT1999', 'Khai pha du lieu', 4, 'CNTT'),\n('AI1001', 'Nhap mon AI', 3, 'AI');\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCCN020', 'Nguyen Bien Nam', '2004-01-01', 'Nam', 'Ha Noi', 'D22CQCN01', 85),\n('B22DCCN021', 'Nguyen Bien Nu', '2004-12-31', 'Nu', 'Ha Noi', 'D22CQCN01', 84),\n('B22DCCN022', 'Tran Ngoai Bien', '2003-12-31', 'Nam', 'Ha Noi', 'D22CQCN02', 90),\n('B22DCCN023', 'Le Khong Diem', '2004-06-15', 'Nu', 'Hue', 'D22CQCN02', 75);\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCCN020', 'INT1313', '20241', 10.00, 9.00, 9.50, 9.40, 'GV01'),\n('B22DCCN021', 'INT1313', '20241', 5.00, 4.00, 4.00, 4.00, 'GV01'),\n('B22DCCN022', 'INT1313', '20241', 4.00, 4.00, 3.90, 3.99, 'GV01'),\n('B22DCCN020', 'INT1332', '20241', 8.50, 8.50, 8.50, 8.50, 'GV02'),\n('B22DCCN021', 'ELE1301', '20242', 8.00, 8.50, 8.50, 8.50, 'GV05');",
+          "expected_output": {
+            "columns": [
+              "MaLop",
+              "so_sinh_vien"
+            ],
+            "rows": [
+              [
+                "D22CQAT01",
+                "2"
+              ],
+              [
+                "D22CQCN01",
+                "5"
+              ],
+              [
+                "D22CQCN02",
+                "5"
+              ],
+              [
+                "D22CQVT01",
+                "2"
+              ],
+              [
+                "D23CQCN01",
+                "2"
+              ],
+              [
+                "D23CQKT01",
+                "2"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 3,
+          "input_data": "INSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCCN030', 'Nguyen Minh Anh', '2004-03-03', 'Nu', 'Ha Noi', 'D22CQCN01', 92),\n('B22DCCN031', 'Pham Gia Bao', '2004-04-04', 'Nam', 'Ha Noi', 'D22CQCN02', 85),\n('B22DCAT030', 'Nguyen Quang Huy', '2004-05-05', 'Nam', 'Hai Phong', 'D22CQAT01', 88);\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCCN030', 'INT1313', '20241', 10.00, 9.00, 9.50, 9.40, 'GV01'),\n('B22DCCN031', 'INT1313', '20241', 9.00, 8.50, 8.50, 8.50, 'GV01'),\n('B22DCCN031', 'INT1332', '20241', 8.50, 8.50, 8.50, 8.50, 'GV02'),\n('B22DCAT030', 'INT1408', '20242', 9.00, 8.00, 8.50, 8.50, 'GV04'),\n('B22DCAT030', 'ELE1301', '20241', 8.00, 7.50, 8.00, 7.80, 'GV05');",
+          "expected_output": {
+            "columns": [
+              "MaLop",
+              "so_sinh_vien"
+            ],
+            "rows": [
+              [
+                "D22CQAT01",
+                "3"
+              ],
+              [
+                "D22CQCN01",
+                "4"
+              ],
+              [
+                "D22CQCN02",
+                "4"
+              ],
+              [
+                "D22CQVT01",
+                "2"
+              ],
+              [
+                "D23CQCN01",
+                "2"
+              ],
+              [
+                "D23CQKT01",
+                "2"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 4,
+          "input_data": "DELETE FROM KETQUA WHERE MaSV IN ('B22DCCN001', 'B22DCCN006', 'B22DCAT002');\nDELETE FROM SINHVIEN WHERE MaSV IN ('B22DCCN001', 'B22DCCN006', 'B23DCKT002');",
+          "expected_output": {
+            "columns": [
+              "MaLop",
+              "so_sinh_vien"
+            ],
+            "rows": [
+              [
+                "D22CQAT01",
+                "2"
+              ],
+              [
+                "D22CQCN01",
+                "2"
+              ],
+              [
+                "D22CQCN02",
+                "2"
+              ],
+              [
+                "D22CQVT01",
+                "2"
+              ],
+              [
+                "D23CQCN01",
+                "2"
+              ],
+              [
+                "D23CQKT01",
+                "1"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 5,
+          "input_data": "INSERT INTO KHOA (MaKhoa, TenKhoa, NamThanhLap) VALUES ('VL', 'Vat ly Ky thuat', NULL);\nINSERT INTO LOP (MaLop, TenLop, MaKhoa, KhoaHoc) VALUES ('D24CQVL01', 'Vat ly 01', 'VL', 2024);\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B24DCVL001', 'Vu Khong Que', '2004-08-08', 'Nam', NULL, 'D24CQVL01', NULL),\n('B24DCVL002', 'Do Chua Thi', '2004-09-09', 'Nu', 'Ha Noi', 'D22CQCN01', 90);\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B24DCVL001', 'INT1313', '20241', 8.00, 7.00, NULL, NULL, 'GV01');",
+          "expected_output": {
+            "columns": [
+              "MaLop",
+              "so_sinh_vien"
+            ],
+            "rows": [
+              [
+                "D22CQAT01",
+                "2"
+              ],
+              [
+                "D22CQCN01",
+                "4"
+              ],
+              [
+                "D22CQCN02",
+                "3"
+              ],
+              [
+                "D22CQVT01",
+                "2"
+              ],
+              [
+                "D23CQCN01",
+                "2"
+              ],
+              [
+                "D23CQKT01",
+                "2"
+              ],
+              [
+                "D24CQVL01",
+                "1"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 6,
+          "input_data": "INSERT INTO LOP (MaLop, TenLop, MaKhoa, KhoaHoc) VALUES ('D22CQPT01', 'Da phuong tien 01', 'TTDPT', 2022);\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCPT001', 'Nguyen Thi Lan', '2004-02-20', 'Nu', 'Ha Noi', 'D22CQPT01', 89),\n('B22DCPT002', 'Tran Van Minh', '2004-06-12', 'Nam', 'Da Nang', 'D22CQPT01', 93),\n('B22DCPT003', 'Nguyen Duc Anh', '2004-11-11', 'Nam', 'Ha Noi', 'D22CQCN01', 87),\n('B23DCKT003', 'Le Thi Mai', '2005-03-18', 'Nu', 'Hai Phong', 'D23CQKT01', 79);\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCPT001', 'MUL1301', '20241', 9.00, 8.50, 9.00, 8.90, 'GV02'),\n('B22DCPT002', 'MUL1301', '20241', 9.50, 9.00, 9.50, 9.40, 'GV02'),\n('B22DCPT003', 'MUL1301', '20241', 8.00, 8.00, 8.00, 8.00, 'GV02'),\n('B22DCPT003', 'INT1313', '20241', 9.50, 9.50, 9.80, 9.70, 'GV01'),\n('B23DCKT003', 'ECO1201', '20242', 7.00, 6.00, 5.50, 5.80, 'GV06'),\n('B23DCKT001', 'INT1313', '20241', 5.00, 4.00, 3.00, 3.50, 'GV01');",
+          "expected_output": {
+            "columns": [
+              "MaLop",
+              "so_sinh_vien"
+            ],
+            "rows": [
+              [
+                "D22CQAT01",
+                "2"
+              ],
+              [
+                "D22CQCN01",
+                "4"
+              ],
+              [
+                "D22CQCN02",
+                "3"
+              ],
+              [
+                "D22CQPT01",
+                "2"
+              ],
+              [
+                "D22CQVT01",
+                "2"
+              ],
+              [
+                "D23CQCN01",
+                "2"
+              ],
+              [
+                "D23CQKT01",
+                "3"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 7,
+          "input_data": "DELETE FROM KETQUA;\nDELETE FROM SINHVIEN;\nDELETE FROM GIANGVIEN;\nDELETE FROM MONHOC;\nDELETE FROM LOP;\nDELETE FROM KHOA;\nINSERT INTO KHOA (MaKhoa, TenKhoa, NamThanhLap) VALUES\n('CNTT', 'Cong nghe Thong tin', 1997),\n('KHMT', 'Khoa hoc May tinh', 2018),\n('TOAN', 'Toan Tin', 2000);\nINSERT INTO LOP (MaLop, TenLop, MaKhoa, KhoaHoc) VALUES\n('D22CQCN01', 'CNTT 01', 'CNTT', 2022),\n('D22CQKH01', 'KHMT 01', 'KHMT', 2022);\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCCN003', 'Nguyen Van Cuong', '2004-05-10', 'Nam', 'Ha Noi', 'D22CQCN01', 86),\n('B22DCCN010', 'Tran Thi Hoa', '2004-10-15', 'Nu', 'Ha Noi', 'D22CQCN01', 94),\n('B22DCKH001', 'Nguyen Minh Duc', '2004-03-22', 'Nam', 'Da Nang', 'D22CQKH01', 80),\n('B22DCKH002', 'Le Thu Trang', '2005-01-12', 'Nu', 'Hue', 'D22CQKH01', 72),\n('B22DCKH003', 'Pham Anh Tuan', '2004-07-07', 'Nam', 'Hai Phong', 'D22CQKH01', 88);\nINSERT INTO MONHOC (MaMH, TenMH, SoTinChi, MaKhoa) VALUES\n('INT1313', 'Co so du lieu', 3, 'CNTT'),\n('KH2001', 'Hoc may', 4, 'KHMT'),\n('TO1001', 'Giai tich', 2, 'TOAN');\nINSERT INTO GIANGVIEN (MaGV, HoTen, HocVi, MaKhoa, Email) VALUES\n('GV10', 'TS. Dang Van An', 'TS', 'CNTT', 'andv@ptit.edu.vn'),\n('GV11', 'ThS. Bui Thi Binh', 'ThS', 'KHMT', 'binhbt@ptit.edu.vn');\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCCN003', 'INT1313', '20241', 9.00, 8.50, 9.00, 8.90, 'GV10'),\n('B22DCCN010', 'INT1313', '20241', 10.00, 9.50, 9.00, 9.20, 'GV10'),\n('B22DCKH001', 'INT1313', '20241', 6.00, 4.00, 3.00, 3.60, 'GV10'),\n('B22DCCN010', 'KH2001', '20242', 9.00, 8.50, 8.50, 8.60, 'GV11'),\n('B22DCKH002', 'KH2001', '20242', 7.50, 7.00, 7.00, 7.10, 'GV11');",
+          "expected_output": {
+            "columns": [
+              "MaLop",
+              "so_sinh_vien"
+            ],
+            "rows": [
+              [
+                "D22CQCN01",
+                "2"
+              ],
+              [
+                "D22CQKH01",
+                "3"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 8,
+          "input_data": "DELETE FROM KETQUA;\nDELETE FROM SINHVIEN;\nDELETE FROM GIANGVIEN;\nDELETE FROM MONHOC;\nDELETE FROM LOP;\nDELETE FROM KHOA;\nINSERT INTO KHOA (MaKhoa, TenKhoa, NamThanhLap) VALUES ('CNTT', 'Cong nghe Thong tin', 1997);\nINSERT INTO LOP (MaLop, TenLop, MaKhoa, KhoaHoc) VALUES ('D22CQCN01', 'CNTT 01', 'CNTT', 2022);\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCCN003', 'Le Hoang Cuong', '2004-09-10', 'Nam', 'Da Nang', 'D22CQCN01', 80),\n('B22DCCN004', 'Nguyen Thi Mai', '2003-01-01', 'Nu', 'Ha Noi', 'D22CQCN01', 90);\nINSERT INTO MONHOC (MaMH, TenMH, SoTinChi, MaKhoa) VALUES ('INT1313', 'Co so du lieu', 3, 'CNTT');\nINSERT INTO GIANGVIEN (MaGV, HoTen, HocVi, MaKhoa, Email) VALUES ('GV01', 'TS. Hung', 'TS', 'CNTT', 'h@ptit.edu.vn');\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCCN003', 'INT1313', '20241', 8.00, 8.00, 8.00, 8.00, 'GV01');",
+          "expected_output": {
+            "columns": [
+              "MaLop",
+              "so_sinh_vien"
+            ],
+            "rows": [
+              [
+                "D22CQCN01",
+                "2"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
           "order_sensitive": true
         }
       ],
@@ -650,16 +2522,163 @@
             "rows": [
               [
                 "D22CQCN01",
-                3
+                "3"
               ],
               [
                 "D22CQCN02",
-                3
+                "3"
               ]
             ]
           },
           "is_sample": true,
           "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 2,
+          "input_data": "INSERT INTO KHOA (MaKhoa, TenKhoa, NamThanhLap) VALUES ('AI', 'Tri tue Nhan tao', 2024);\nINSERT INTO MONHOC (MaMH, TenMH, SoTinChi, MaKhoa) VALUES\n('INT1999', 'Khai pha du lieu', 4, 'CNTT'),\n('AI1001', 'Nhap mon AI', 3, 'AI');\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCCN020', 'Nguyen Bien Nam', '2004-01-01', 'Nam', 'Ha Noi', 'D22CQCN01', 85),\n('B22DCCN021', 'Nguyen Bien Nu', '2004-12-31', 'Nu', 'Ha Noi', 'D22CQCN01', 84),\n('B22DCCN022', 'Tran Ngoai Bien', '2003-12-31', 'Nam', 'Ha Noi', 'D22CQCN02', 90),\n('B22DCCN023', 'Le Khong Diem', '2004-06-15', 'Nu', 'Hue', 'D22CQCN02', 75);\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCCN020', 'INT1313', '20241', 10.00, 9.00, 9.50, 9.40, 'GV01'),\n('B22DCCN021', 'INT1313', '20241', 5.00, 4.00, 4.00, 4.00, 'GV01'),\n('B22DCCN022', 'INT1313', '20241', 4.00, 4.00, 3.90, 3.99, 'GV01'),\n('B22DCCN020', 'INT1332', '20241', 8.50, 8.50, 8.50, 8.50, 'GV02'),\n('B22DCCN021', 'ELE1301', '20242', 8.00, 8.50, 8.50, 8.50, 'GV05');",
+          "expected_output": {
+            "columns": [
+              "MaLop",
+              "so_sinh_vien"
+            ],
+            "rows": [
+              [
+                "D22CQCN01",
+                "5"
+              ],
+              [
+                "D22CQCN02",
+                "5"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 3,
+          "input_data": "INSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCCN030', 'Nguyen Minh Anh', '2004-03-03', 'Nu', 'Ha Noi', 'D22CQCN01', 92),\n('B22DCCN031', 'Pham Gia Bao', '2004-04-04', 'Nam', 'Ha Noi', 'D22CQCN02', 85),\n('B22DCAT030', 'Nguyen Quang Huy', '2004-05-05', 'Nam', 'Hai Phong', 'D22CQAT01', 88);\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCCN030', 'INT1313', '20241', 10.00, 9.00, 9.50, 9.40, 'GV01'),\n('B22DCCN031', 'INT1313', '20241', 9.00, 8.50, 8.50, 8.50, 'GV01'),\n('B22DCCN031', 'INT1332', '20241', 8.50, 8.50, 8.50, 8.50, 'GV02'),\n('B22DCAT030', 'INT1408', '20242', 9.00, 8.00, 8.50, 8.50, 'GV04'),\n('B22DCAT030', 'ELE1301', '20241', 8.00, 7.50, 8.00, 7.80, 'GV05');",
+          "expected_output": {
+            "columns": [
+              "MaLop",
+              "so_sinh_vien"
+            ],
+            "rows": [
+              [
+                "D22CQAT01",
+                "3"
+              ],
+              [
+                "D22CQCN01",
+                "4"
+              ],
+              [
+                "D22CQCN02",
+                "4"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 4,
+          "input_data": "DELETE FROM KETQUA WHERE MaSV IN ('B22DCCN001', 'B22DCCN006', 'B22DCAT002');\nDELETE FROM SINHVIEN WHERE MaSV IN ('B22DCCN001', 'B22DCCN006', 'B23DCKT002');",
+          "expected_output": {
+            "columns": [
+              "MaLop",
+              "so_sinh_vien"
+            ],
+            "rows": []
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 5,
+          "input_data": "INSERT INTO KHOA (MaKhoa, TenKhoa, NamThanhLap) VALUES ('VL', 'Vat ly Ky thuat', NULL);\nINSERT INTO LOP (MaLop, TenLop, MaKhoa, KhoaHoc) VALUES ('D24CQVL01', 'Vat ly 01', 'VL', 2024);\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B24DCVL001', 'Vu Khong Que', '2004-08-08', 'Nam', NULL, 'D24CQVL01', NULL),\n('B24DCVL002', 'Do Chua Thi', '2004-09-09', 'Nu', 'Ha Noi', 'D22CQCN01', 90);\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B24DCVL001', 'INT1313', '20241', 8.00, 7.00, NULL, NULL, 'GV01');",
+          "expected_output": {
+            "columns": [
+              "MaLop",
+              "so_sinh_vien"
+            ],
+            "rows": [
+              [
+                "D22CQCN01",
+                "4"
+              ],
+              [
+                "D22CQCN02",
+                "3"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 6,
+          "input_data": "INSERT INTO LOP (MaLop, TenLop, MaKhoa, KhoaHoc) VALUES ('D22CQPT01', 'Da phuong tien 01', 'TTDPT', 2022);\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCPT001', 'Nguyen Thi Lan', '2004-02-20', 'Nu', 'Ha Noi', 'D22CQPT01', 89),\n('B22DCPT002', 'Tran Van Minh', '2004-06-12', 'Nam', 'Da Nang', 'D22CQPT01', 93),\n('B22DCPT003', 'Nguyen Duc Anh', '2004-11-11', 'Nam', 'Ha Noi', 'D22CQCN01', 87),\n('B23DCKT003', 'Le Thi Mai', '2005-03-18', 'Nu', 'Hai Phong', 'D23CQKT01', 79);\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCPT001', 'MUL1301', '20241', 9.00, 8.50, 9.00, 8.90, 'GV02'),\n('B22DCPT002', 'MUL1301', '20241', 9.50, 9.00, 9.50, 9.40, 'GV02'),\n('B22DCPT003', 'MUL1301', '20241', 8.00, 8.00, 8.00, 8.00, 'GV02'),\n('B22DCPT003', 'INT1313', '20241', 9.50, 9.50, 9.80, 9.70, 'GV01'),\n('B23DCKT003', 'ECO1201', '20242', 7.00, 6.00, 5.50, 5.80, 'GV06'),\n('B23DCKT001', 'INT1313', '20241', 5.00, 4.00, 3.00, 3.50, 'GV01');",
+          "expected_output": {
+            "columns": [
+              "MaLop",
+              "so_sinh_vien"
+            ],
+            "rows": [
+              [
+                "D22CQCN01",
+                "4"
+              ],
+              [
+                "D22CQCN02",
+                "3"
+              ],
+              [
+                "D23CQKT01",
+                "3"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 7,
+          "input_data": "DELETE FROM KETQUA;\nDELETE FROM SINHVIEN;\nDELETE FROM GIANGVIEN;\nDELETE FROM MONHOC;\nDELETE FROM LOP;\nDELETE FROM KHOA;\nINSERT INTO KHOA (MaKhoa, TenKhoa, NamThanhLap) VALUES\n('CNTT', 'Cong nghe Thong tin', 1997),\n('KHMT', 'Khoa hoc May tinh', 2018),\n('TOAN', 'Toan Tin', 2000);\nINSERT INTO LOP (MaLop, TenLop, MaKhoa, KhoaHoc) VALUES\n('D22CQCN01', 'CNTT 01', 'CNTT', 2022),\n('D22CQKH01', 'KHMT 01', 'KHMT', 2022);\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCCN003', 'Nguyen Van Cuong', '2004-05-10', 'Nam', 'Ha Noi', 'D22CQCN01', 86),\n('B22DCCN010', 'Tran Thi Hoa', '2004-10-15', 'Nu', 'Ha Noi', 'D22CQCN01', 94),\n('B22DCKH001', 'Nguyen Minh Duc', '2004-03-22', 'Nam', 'Da Nang', 'D22CQKH01', 80),\n('B22DCKH002', 'Le Thu Trang', '2005-01-12', 'Nu', 'Hue', 'D22CQKH01', 72),\n('B22DCKH003', 'Pham Anh Tuan', '2004-07-07', 'Nam', 'Hai Phong', 'D22CQKH01', 88);\nINSERT INTO MONHOC (MaMH, TenMH, SoTinChi, MaKhoa) VALUES\n('INT1313', 'Co so du lieu', 3, 'CNTT'),\n('KH2001', 'Hoc may', 4, 'KHMT'),\n('TO1001', 'Giai tich', 2, 'TOAN');\nINSERT INTO GIANGVIEN (MaGV, HoTen, HocVi, MaKhoa, Email) VALUES\n('GV10', 'TS. Dang Van An', 'TS', 'CNTT', 'andv@ptit.edu.vn'),\n('GV11', 'ThS. Bui Thi Binh', 'ThS', 'KHMT', 'binhbt@ptit.edu.vn');\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCCN003', 'INT1313', '20241', 9.00, 8.50, 9.00, 8.90, 'GV10'),\n('B22DCCN010', 'INT1313', '20241', 10.00, 9.50, 9.00, 9.20, 'GV10'),\n('B22DCKH001', 'INT1313', '20241', 6.00, 4.00, 3.00, 3.60, 'GV10'),\n('B22DCCN010', 'KH2001', '20242', 9.00, 8.50, 8.50, 8.60, 'GV11'),\n('B22DCKH002', 'KH2001', '20242', 7.50, 7.00, 7.00, 7.10, 'GV11');",
+          "expected_output": {
+            "columns": [
+              "MaLop",
+              "so_sinh_vien"
+            ],
+            "rows": [
+              [
+                "D22CQKH01",
+                "3"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 8,
+          "input_data": "DELETE FROM KETQUA;\nDELETE FROM SINHVIEN;\nDELETE FROM GIANGVIEN;\nDELETE FROM MONHOC;\nDELETE FROM LOP;\nDELETE FROM KHOA;\nINSERT INTO KHOA (MaKhoa, TenKhoa, NamThanhLap) VALUES ('CNTT', 'Cong nghe Thong tin', 1997);\nINSERT INTO LOP (MaLop, TenLop, MaKhoa, KhoaHoc) VALUES ('D22CQCN01', 'CNTT 01', 'CNTT', 2022);\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCCN003', 'Le Hoang Cuong', '2004-09-10', 'Nam', 'Da Nang', 'D22CQCN01', 80),\n('B22DCCN004', 'Nguyen Thi Mai', '2003-01-01', 'Nu', 'Ha Noi', 'D22CQCN01', 90);\nINSERT INTO MONHOC (MaMH, TenMH, SoTinChi, MaKhoa) VALUES ('INT1313', 'Co so du lieu', 3, 'CNTT');\nINSERT INTO GIANGVIEN (MaGV, HoTen, HocVi, MaKhoa, Email) VALUES ('GV01', 'TS. Hung', 'TS', 'CNTT', 'h@ptit.edu.vn');\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCCN003', 'INT1313', '20241', 8.00, 8.00, 8.00, 8.00, 'GV01');",
+          "expected_output": {
+            "columns": [
+              "MaLop",
+              "so_sinh_vien"
+            ],
+            "rows": []
+          },
+          "is_sample": false,
+          "is_generated": true,
           "order_sensitive": true
         }
       ],
@@ -743,6 +2762,293 @@
           "is_sample": true,
           "is_generated": false,
           "order_sensitive": true
+        },
+        {
+          "idx": 2,
+          "input_data": "INSERT INTO KHOA (MaKhoa, TenKhoa, NamThanhLap) VALUES ('AI', 'Tri tue Nhan tao', 2024);\nINSERT INTO MONHOC (MaMH, TenMH, SoTinChi, MaKhoa) VALUES\n('INT1999', 'Khai pha du lieu', 4, 'CNTT'),\n('AI1001', 'Nhap mon AI', 3, 'AI');\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCCN020', 'Nguyen Bien Nam', '2004-01-01', 'Nam', 'Ha Noi', 'D22CQCN01', 85),\n('B22DCCN021', 'Nguyen Bien Nu', '2004-12-31', 'Nu', 'Ha Noi', 'D22CQCN01', 84),\n('B22DCCN022', 'Tran Ngoai Bien', '2003-12-31', 'Nam', 'Ha Noi', 'D22CQCN02', 90),\n('B22DCCN023', 'Le Khong Diem', '2004-06-15', 'Nu', 'Hue', 'D22CQCN02', 75);\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCCN020', 'INT1313', '20241', 10.00, 9.00, 9.50, 9.40, 'GV01'),\n('B22DCCN021', 'INT1313', '20241', 5.00, 4.00, 4.00, 4.00, 'GV01'),\n('B22DCCN022', 'INT1313', '20241', 4.00, 4.00, 3.90, 3.99, 'GV01'),\n('B22DCCN020', 'INT1332', '20241', 8.50, 8.50, 8.50, 8.50, 'GV02'),\n('B22DCCN021', 'ELE1301', '20242', 8.00, 8.50, 8.50, 8.50, 'GV05');",
+          "expected_output": {
+            "columns": [
+              "MaLop",
+              "TenLop",
+              "TenKhoa"
+            ],
+            "rows": [
+              [
+                "D22CQAT01",
+                "An toan Thong tin 01",
+                "An toan Thong tin"
+              ],
+              [
+                "D22CQCN01",
+                "CNTT Chinh quy 01",
+                "Cong nghe Thong tin"
+              ],
+              [
+                "D22CQCN02",
+                "CNTT Chinh quy 02",
+                "Cong nghe Thong tin"
+              ],
+              [
+                "D22CQVT01",
+                "Vien thong 01",
+                "Dien tu Vien thong"
+              ],
+              [
+                "D23CQCN01",
+                "CNTT Chinh quy K23 01",
+                "Cong nghe Thong tin"
+              ],
+              [
+                "D23CQKT01",
+                "Kinh te So K23 01",
+                "Kinh te So"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 3,
+          "input_data": "INSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCCN030', 'Nguyen Minh Anh', '2004-03-03', 'Nu', 'Ha Noi', 'D22CQCN01', 92),\n('B22DCCN031', 'Pham Gia Bao', '2004-04-04', 'Nam', 'Ha Noi', 'D22CQCN02', 85),\n('B22DCAT030', 'Nguyen Quang Huy', '2004-05-05', 'Nam', 'Hai Phong', 'D22CQAT01', 88);\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCCN030', 'INT1313', '20241', 10.00, 9.00, 9.50, 9.40, 'GV01'),\n('B22DCCN031', 'INT1313', '20241', 9.00, 8.50, 8.50, 8.50, 'GV01'),\n('B22DCCN031', 'INT1332', '20241', 8.50, 8.50, 8.50, 8.50, 'GV02'),\n('B22DCAT030', 'INT1408', '20242', 9.00, 8.00, 8.50, 8.50, 'GV04'),\n('B22DCAT030', 'ELE1301', '20241', 8.00, 7.50, 8.00, 7.80, 'GV05');",
+          "expected_output": {
+            "columns": [
+              "MaLop",
+              "TenLop",
+              "TenKhoa"
+            ],
+            "rows": [
+              [
+                "D22CQAT01",
+                "An toan Thong tin 01",
+                "An toan Thong tin"
+              ],
+              [
+                "D22CQCN01",
+                "CNTT Chinh quy 01",
+                "Cong nghe Thong tin"
+              ],
+              [
+                "D22CQCN02",
+                "CNTT Chinh quy 02",
+                "Cong nghe Thong tin"
+              ],
+              [
+                "D22CQVT01",
+                "Vien thong 01",
+                "Dien tu Vien thong"
+              ],
+              [
+                "D23CQCN01",
+                "CNTT Chinh quy K23 01",
+                "Cong nghe Thong tin"
+              ],
+              [
+                "D23CQKT01",
+                "Kinh te So K23 01",
+                "Kinh te So"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 4,
+          "input_data": "DELETE FROM KETQUA WHERE MaSV IN ('B22DCCN001', 'B22DCCN006', 'B22DCAT002');\nDELETE FROM SINHVIEN WHERE MaSV IN ('B22DCCN001', 'B22DCCN006', 'B23DCKT002');",
+          "expected_output": {
+            "columns": [
+              "MaLop",
+              "TenLop",
+              "TenKhoa"
+            ],
+            "rows": [
+              [
+                "D22CQAT01",
+                "An toan Thong tin 01",
+                "An toan Thong tin"
+              ],
+              [
+                "D22CQCN01",
+                "CNTT Chinh quy 01",
+                "Cong nghe Thong tin"
+              ],
+              [
+                "D22CQCN02",
+                "CNTT Chinh quy 02",
+                "Cong nghe Thong tin"
+              ],
+              [
+                "D22CQVT01",
+                "Vien thong 01",
+                "Dien tu Vien thong"
+              ],
+              [
+                "D23CQCN01",
+                "CNTT Chinh quy K23 01",
+                "Cong nghe Thong tin"
+              ],
+              [
+                "D23CQKT01",
+                "Kinh te So K23 01",
+                "Kinh te So"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 5,
+          "input_data": "INSERT INTO KHOA (MaKhoa, TenKhoa, NamThanhLap) VALUES ('VL', 'Vat ly Ky thuat', NULL);\nINSERT INTO LOP (MaLop, TenLop, MaKhoa, KhoaHoc) VALUES ('D24CQVL01', 'Vat ly 01', 'VL', 2024);\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B24DCVL001', 'Vu Khong Que', '2004-08-08', 'Nam', NULL, 'D24CQVL01', NULL),\n('B24DCVL002', 'Do Chua Thi', '2004-09-09', 'Nu', 'Ha Noi', 'D22CQCN01', 90);\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B24DCVL001', 'INT1313', '20241', 8.00, 7.00, NULL, NULL, 'GV01');",
+          "expected_output": {
+            "columns": [
+              "MaLop",
+              "TenLop",
+              "TenKhoa"
+            ],
+            "rows": [
+              [
+                "D22CQAT01",
+                "An toan Thong tin 01",
+                "An toan Thong tin"
+              ],
+              [
+                "D22CQCN01",
+                "CNTT Chinh quy 01",
+                "Cong nghe Thong tin"
+              ],
+              [
+                "D22CQCN02",
+                "CNTT Chinh quy 02",
+                "Cong nghe Thong tin"
+              ],
+              [
+                "D22CQVT01",
+                "Vien thong 01",
+                "Dien tu Vien thong"
+              ],
+              [
+                "D23CQCN01",
+                "CNTT Chinh quy K23 01",
+                "Cong nghe Thong tin"
+              ],
+              [
+                "D23CQKT01",
+                "Kinh te So K23 01",
+                "Kinh te So"
+              ],
+              [
+                "D24CQVL01",
+                "Vat ly 01",
+                "Vat ly Ky thuat"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 6,
+          "input_data": "INSERT INTO LOP (MaLop, TenLop, MaKhoa, KhoaHoc) VALUES ('D22CQPT01', 'Da phuong tien 01', 'TTDPT', 2022);\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCPT001', 'Nguyen Thi Lan', '2004-02-20', 'Nu', 'Ha Noi', 'D22CQPT01', 89),\n('B22DCPT002', 'Tran Van Minh', '2004-06-12', 'Nam', 'Da Nang', 'D22CQPT01', 93),\n('B22DCPT003', 'Nguyen Duc Anh', '2004-11-11', 'Nam', 'Ha Noi', 'D22CQCN01', 87),\n('B23DCKT003', 'Le Thi Mai', '2005-03-18', 'Nu', 'Hai Phong', 'D23CQKT01', 79);\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCPT001', 'MUL1301', '20241', 9.00, 8.50, 9.00, 8.90, 'GV02'),\n('B22DCPT002', 'MUL1301', '20241', 9.50, 9.00, 9.50, 9.40, 'GV02'),\n('B22DCPT003', 'MUL1301', '20241', 8.00, 8.00, 8.00, 8.00, 'GV02'),\n('B22DCPT003', 'INT1313', '20241', 9.50, 9.50, 9.80, 9.70, 'GV01'),\n('B23DCKT003', 'ECO1201', '20242', 7.00, 6.00, 5.50, 5.80, 'GV06'),\n('B23DCKT001', 'INT1313', '20241', 5.00, 4.00, 3.00, 3.50, 'GV01');",
+          "expected_output": {
+            "columns": [
+              "MaLop",
+              "TenLop",
+              "TenKhoa"
+            ],
+            "rows": [
+              [
+                "D22CQAT01",
+                "An toan Thong tin 01",
+                "An toan Thong tin"
+              ],
+              [
+                "D22CQCN01",
+                "CNTT Chinh quy 01",
+                "Cong nghe Thong tin"
+              ],
+              [
+                "D22CQCN02",
+                "CNTT Chinh quy 02",
+                "Cong nghe Thong tin"
+              ],
+              [
+                "D22CQPT01",
+                "Da phuong tien 01",
+                "Cong nghe Da phuong tien"
+              ],
+              [
+                "D22CQVT01",
+                "Vien thong 01",
+                "Dien tu Vien thong"
+              ],
+              [
+                "D23CQCN01",
+                "CNTT Chinh quy K23 01",
+                "Cong nghe Thong tin"
+              ],
+              [
+                "D23CQKT01",
+                "Kinh te So K23 01",
+                "Kinh te So"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 7,
+          "input_data": "DELETE FROM KETQUA;\nDELETE FROM SINHVIEN;\nDELETE FROM GIANGVIEN;\nDELETE FROM MONHOC;\nDELETE FROM LOP;\nDELETE FROM KHOA;\nINSERT INTO KHOA (MaKhoa, TenKhoa, NamThanhLap) VALUES\n('CNTT', 'Cong nghe Thong tin', 1997),\n('KHMT', 'Khoa hoc May tinh', 2018),\n('TOAN', 'Toan Tin', 2000);\nINSERT INTO LOP (MaLop, TenLop, MaKhoa, KhoaHoc) VALUES\n('D22CQCN01', 'CNTT 01', 'CNTT', 2022),\n('D22CQKH01', 'KHMT 01', 'KHMT', 2022);\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCCN003', 'Nguyen Van Cuong', '2004-05-10', 'Nam', 'Ha Noi', 'D22CQCN01', 86),\n('B22DCCN010', 'Tran Thi Hoa', '2004-10-15', 'Nu', 'Ha Noi', 'D22CQCN01', 94),\n('B22DCKH001', 'Nguyen Minh Duc', '2004-03-22', 'Nam', 'Da Nang', 'D22CQKH01', 80),\n('B22DCKH002', 'Le Thu Trang', '2005-01-12', 'Nu', 'Hue', 'D22CQKH01', 72),\n('B22DCKH003', 'Pham Anh Tuan', '2004-07-07', 'Nam', 'Hai Phong', 'D22CQKH01', 88);\nINSERT INTO MONHOC (MaMH, TenMH, SoTinChi, MaKhoa) VALUES\n('INT1313', 'Co so du lieu', 3, 'CNTT'),\n('KH2001', 'Hoc may', 4, 'KHMT'),\n('TO1001', 'Giai tich', 2, 'TOAN');\nINSERT INTO GIANGVIEN (MaGV, HoTen, HocVi, MaKhoa, Email) VALUES\n('GV10', 'TS. Dang Van An', 'TS', 'CNTT', 'andv@ptit.edu.vn'),\n('GV11', 'ThS. Bui Thi Binh', 'ThS', 'KHMT', 'binhbt@ptit.edu.vn');\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCCN003', 'INT1313', '20241', 9.00, 8.50, 9.00, 8.90, 'GV10'),\n('B22DCCN010', 'INT1313', '20241', 10.00, 9.50, 9.00, 9.20, 'GV10'),\n('B22DCKH001', 'INT1313', '20241', 6.00, 4.00, 3.00, 3.60, 'GV10'),\n('B22DCCN010', 'KH2001', '20242', 9.00, 8.50, 8.50, 8.60, 'GV11'),\n('B22DCKH002', 'KH2001', '20242', 7.50, 7.00, 7.00, 7.10, 'GV11');",
+          "expected_output": {
+            "columns": [
+              "MaLop",
+              "TenLop",
+              "TenKhoa"
+            ],
+            "rows": [
+              [
+                "D22CQCN01",
+                "CNTT 01",
+                "Cong nghe Thong tin"
+              ],
+              [
+                "D22CQKH01",
+                "KHMT 01",
+                "Khoa hoc May tinh"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 8,
+          "input_data": "DELETE FROM KETQUA;\nDELETE FROM SINHVIEN;\nDELETE FROM GIANGVIEN;\nDELETE FROM MONHOC;\nDELETE FROM LOP;\nDELETE FROM KHOA;\nINSERT INTO KHOA (MaKhoa, TenKhoa, NamThanhLap) VALUES ('CNTT', 'Cong nghe Thong tin', 1997);\nINSERT INTO LOP (MaLop, TenLop, MaKhoa, KhoaHoc) VALUES ('D22CQCN01', 'CNTT 01', 'CNTT', 2022);\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCCN003', 'Le Hoang Cuong', '2004-09-10', 'Nam', 'Da Nang', 'D22CQCN01', 80),\n('B22DCCN004', 'Nguyen Thi Mai', '2003-01-01', 'Nu', 'Ha Noi', 'D22CQCN01', 90);\nINSERT INTO MONHOC (MaMH, TenMH, SoTinChi, MaKhoa) VALUES ('INT1313', 'Co so du lieu', 3, 'CNTT');\nINSERT INTO GIANGVIEN (MaGV, HoTen, HocVi, MaKhoa, Email) VALUES ('GV01', 'TS. Hung', 'TS', 'CNTT', 'h@ptit.edu.vn');\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCCN003', 'INT1313', '20241', 8.00, 8.00, 8.00, 8.00, 'GV01');",
+          "expected_output": {
+            "columns": [
+              "MaLop",
+              "TenLop",
+              "TenKhoa"
+            ],
+            "rows": [
+              [
+                "D22CQCN01",
+                "CNTT 01",
+                "Cong nghe Thong tin"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
         }
       ],
       "hints": [
@@ -793,22 +3099,214 @@
               [
                 "B22DCCN001",
                 "Nguyen Minh Anh",
-                92
+                "92"
               ],
               [
                 "B22DCCN002",
                 "Tran Duc Binh",
-                85
+                "85"
               ],
               [
                 "B22DCCN003",
                 "Le Hoang Cuong",
-                83
+                "83"
               ]
             ]
           },
           "is_sample": true,
           "is_generated": false,
+          "order_sensitive": true
+        },
+        {
+          "idx": 2,
+          "input_data": "INSERT INTO KHOA (MaKhoa, TenKhoa, NamThanhLap) VALUES ('AI', 'Tri tue Nhan tao', 2024);\nINSERT INTO MONHOC (MaMH, TenMH, SoTinChi, MaKhoa) VALUES\n('INT1999', 'Khai pha du lieu', 4, 'CNTT'),\n('AI1001', 'Nhap mon AI', 3, 'AI');\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCCN020', 'Nguyen Bien Nam', '2004-01-01', 'Nam', 'Ha Noi', 'D22CQCN01', 85),\n('B22DCCN021', 'Nguyen Bien Nu', '2004-12-31', 'Nu', 'Ha Noi', 'D22CQCN01', 84),\n('B22DCCN022', 'Tran Ngoai Bien', '2003-12-31', 'Nam', 'Ha Noi', 'D22CQCN02', 90),\n('B22DCCN023', 'Le Khong Diem', '2004-06-15', 'Nu', 'Hue', 'D22CQCN02', 75);\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCCN020', 'INT1313', '20241', 10.00, 9.00, 9.50, 9.40, 'GV01'),\n('B22DCCN021', 'INT1313', '20241', 5.00, 4.00, 4.00, 4.00, 'GV01'),\n('B22DCCN022', 'INT1313', '20241', 4.00, 4.00, 3.90, 3.99, 'GV01'),\n('B22DCCN020', 'INT1332', '20241', 8.50, 8.50, 8.50, 8.50, 'GV02'),\n('B22DCCN021', 'ELE1301', '20242', 8.00, 8.50, 8.50, 8.50, 'GV05');",
+          "expected_output": {
+            "columns": [
+              "MaSV",
+              "HoTen",
+              "DiemRL"
+            ],
+            "rows": [
+              [
+                "B22DCCN001",
+                "Nguyen Minh Anh",
+                "92"
+              ],
+              [
+                "B22DCCN002",
+                "Tran Duc Binh",
+                "85"
+              ],
+              [
+                "B22DCCN003",
+                "Le Hoang Cuong",
+                "83"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 3,
+          "input_data": "INSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCCN030', 'Nguyen Minh Anh', '2004-03-03', 'Nu', 'Ha Noi', 'D22CQCN01', 92),\n('B22DCCN031', 'Pham Gia Bao', '2004-04-04', 'Nam', 'Ha Noi', 'D22CQCN02', 85),\n('B22DCAT030', 'Nguyen Quang Huy', '2004-05-05', 'Nam', 'Hai Phong', 'D22CQAT01', 88);\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCCN030', 'INT1313', '20241', 10.00, 9.00, 9.50, 9.40, 'GV01'),\n('B22DCCN031', 'INT1313', '20241', 9.00, 8.50, 8.50, 8.50, 'GV01'),\n('B22DCCN031', 'INT1332', '20241', 8.50, 8.50, 8.50, 8.50, 'GV02'),\n('B22DCAT030', 'INT1408', '20242', 9.00, 8.00, 8.50, 8.50, 'GV04'),\n('B22DCAT030', 'ELE1301', '20241', 8.00, 7.50, 8.00, 7.80, 'GV05');",
+          "expected_output": {
+            "columns": [
+              "MaSV",
+              "HoTen",
+              "DiemRL"
+            ],
+            "rows": [
+              [
+                "B22DCCN001",
+                "Nguyen Minh Anh",
+                "92"
+              ],
+              [
+                "B22DCCN002",
+                "Tran Duc Binh",
+                "85"
+              ],
+              [
+                "B22DCCN003",
+                "Le Hoang Cuong",
+                "83"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 4,
+          "input_data": "DELETE FROM KETQUA WHERE MaSV IN ('B22DCCN001', 'B22DCCN006', 'B22DCAT002');\nDELETE FROM SINHVIEN WHERE MaSV IN ('B22DCCN001', 'B22DCCN006', 'B23DCKT002');",
+          "expected_output": {
+            "columns": [
+              "MaSV",
+              "HoTen",
+              "DiemRL"
+            ],
+            "rows": [
+              [
+                "B22DCCN002",
+                "Tran Duc Binh",
+                "85"
+              ],
+              [
+                "B22DCCN003",
+                "Le Hoang Cuong",
+                "83"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 5,
+          "input_data": "INSERT INTO KHOA (MaKhoa, TenKhoa, NamThanhLap) VALUES ('VL', 'Vat ly Ky thuat', NULL);\nINSERT INTO LOP (MaLop, TenLop, MaKhoa, KhoaHoc) VALUES ('D24CQVL01', 'Vat ly 01', 'VL', 2024);\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B24DCVL001', 'Vu Khong Que', '2004-08-08', 'Nam', NULL, 'D24CQVL01', NULL),\n('B24DCVL002', 'Do Chua Thi', '2004-09-09', 'Nu', 'Ha Noi', 'D22CQCN01', 90);\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B24DCVL001', 'INT1313', '20241', 8.00, 7.00, NULL, NULL, 'GV01');",
+          "expected_output": {
+            "columns": [
+              "MaSV",
+              "HoTen",
+              "DiemRL"
+            ],
+            "rows": [
+              [
+                "B22DCCN001",
+                "Nguyen Minh Anh",
+                "92"
+              ],
+              [
+                "B22DCCN002",
+                "Tran Duc Binh",
+                "85"
+              ],
+              [
+                "B22DCCN003",
+                "Le Hoang Cuong",
+                "83"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 6,
+          "input_data": "INSERT INTO LOP (MaLop, TenLop, MaKhoa, KhoaHoc) VALUES ('D22CQPT01', 'Da phuong tien 01', 'TTDPT', 2022);\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCPT001', 'Nguyen Thi Lan', '2004-02-20', 'Nu', 'Ha Noi', 'D22CQPT01', 89),\n('B22DCPT002', 'Tran Van Minh', '2004-06-12', 'Nam', 'Da Nang', 'D22CQPT01', 93),\n('B22DCPT003', 'Nguyen Duc Anh', '2004-11-11', 'Nam', 'Ha Noi', 'D22CQCN01', 87),\n('B23DCKT003', 'Le Thi Mai', '2005-03-18', 'Nu', 'Hai Phong', 'D23CQKT01', 79);\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCPT001', 'MUL1301', '20241', 9.00, 8.50, 9.00, 8.90, 'GV02'),\n('B22DCPT002', 'MUL1301', '20241', 9.50, 9.00, 9.50, 9.40, 'GV02'),\n('B22DCPT003', 'MUL1301', '20241', 8.00, 8.00, 8.00, 8.00, 'GV02'),\n('B22DCPT003', 'INT1313', '20241', 9.50, 9.50, 9.80, 9.70, 'GV01'),\n('B23DCKT003', 'ECO1201', '20242', 7.00, 6.00, 5.50, 5.80, 'GV06'),\n('B23DCKT001', 'INT1313', '20241', 5.00, 4.00, 3.00, 3.50, 'GV01');",
+          "expected_output": {
+            "columns": [
+              "MaSV",
+              "HoTen",
+              "DiemRL"
+            ],
+            "rows": [
+              [
+                "B22DCCN001",
+                "Nguyen Minh Anh",
+                "92"
+              ],
+              [
+                "B22DCCN002",
+                "Tran Duc Binh",
+                "85"
+              ],
+              [
+                "B22DCCN003",
+                "Le Hoang Cuong",
+                "83"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 7,
+          "input_data": "DELETE FROM KETQUA;\nDELETE FROM SINHVIEN;\nDELETE FROM GIANGVIEN;\nDELETE FROM MONHOC;\nDELETE FROM LOP;\nDELETE FROM KHOA;\nINSERT INTO KHOA (MaKhoa, TenKhoa, NamThanhLap) VALUES\n('CNTT', 'Cong nghe Thong tin', 1997),\n('KHMT', 'Khoa hoc May tinh', 2018),\n('TOAN', 'Toan Tin', 2000);\nINSERT INTO LOP (MaLop, TenLop, MaKhoa, KhoaHoc) VALUES\n('D22CQCN01', 'CNTT 01', 'CNTT', 2022),\n('D22CQKH01', 'KHMT 01', 'KHMT', 2022);\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCCN003', 'Nguyen Van Cuong', '2004-05-10', 'Nam', 'Ha Noi', 'D22CQCN01', 86),\n('B22DCCN010', 'Tran Thi Hoa', '2004-10-15', 'Nu', 'Ha Noi', 'D22CQCN01', 94),\n('B22DCKH001', 'Nguyen Minh Duc', '2004-03-22', 'Nam', 'Da Nang', 'D22CQKH01', 80),\n('B22DCKH002', 'Le Thu Trang', '2005-01-12', 'Nu', 'Hue', 'D22CQKH01', 72),\n('B22DCKH003', 'Pham Anh Tuan', '2004-07-07', 'Nam', 'Hai Phong', 'D22CQKH01', 88);\nINSERT INTO MONHOC (MaMH, TenMH, SoTinChi, MaKhoa) VALUES\n('INT1313', 'Co so du lieu', 3, 'CNTT'),\n('KH2001', 'Hoc may', 4, 'KHMT'),\n('TO1001', 'Giai tich', 2, 'TOAN');\nINSERT INTO GIANGVIEN (MaGV, HoTen, HocVi, MaKhoa, Email) VALUES\n('GV10', 'TS. Dang Van An', 'TS', 'CNTT', 'andv@ptit.edu.vn'),\n('GV11', 'ThS. Bui Thi Binh', 'ThS', 'KHMT', 'binhbt@ptit.edu.vn');\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCCN003', 'INT1313', '20241', 9.00, 8.50, 9.00, 8.90, 'GV10'),\n('B22DCCN010', 'INT1313', '20241', 10.00, 9.50, 9.00, 9.20, 'GV10'),\n('B22DCKH001', 'INT1313', '20241', 6.00, 4.00, 3.00, 3.60, 'GV10'),\n('B22DCCN010', 'KH2001', '20242', 9.00, 8.50, 8.50, 8.60, 'GV11'),\n('B22DCKH002', 'KH2001', '20242', 7.50, 7.00, 7.00, 7.10, 'GV11');",
+          "expected_output": {
+            "columns": [
+              "MaSV",
+              "HoTen",
+              "DiemRL"
+            ],
+            "rows": [
+              [
+                "B22DCCN003",
+                "Nguyen Van Cuong",
+                "91"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
+          "order_sensitive": true
+        },
+        {
+          "idx": 8,
+          "input_data": "DELETE FROM KETQUA;\nDELETE FROM SINHVIEN;\nDELETE FROM GIANGVIEN;\nDELETE FROM MONHOC;\nDELETE FROM LOP;\nDELETE FROM KHOA;\nINSERT INTO KHOA (MaKhoa, TenKhoa, NamThanhLap) VALUES ('CNTT', 'Cong nghe Thong tin', 1997);\nINSERT INTO LOP (MaLop, TenLop, MaKhoa, KhoaHoc) VALUES ('D22CQCN01', 'CNTT 01', 'CNTT', 2022);\nINSERT INTO SINHVIEN (MaSV, HoTen, NgaySinh, GioiTinh, QueQuan, MaLop, DiemRL) VALUES\n('B22DCCN003', 'Le Hoang Cuong', '2004-09-10', 'Nam', 'Da Nang', 'D22CQCN01', 80),\n('B22DCCN004', 'Nguyen Thi Mai', '2003-01-01', 'Nu', 'Ha Noi', 'D22CQCN01', 90);\nINSERT INTO MONHOC (MaMH, TenMH, SoTinChi, MaKhoa) VALUES ('INT1313', 'Co so du lieu', 3, 'CNTT');\nINSERT INTO GIANGVIEN (MaGV, HoTen, HocVi, MaKhoa, Email) VALUES ('GV01', 'TS. Hung', 'TS', 'CNTT', 'h@ptit.edu.vn');\nINSERT INTO KETQUA (MaSV, MaMH, HocKy, DiemCC, DiemKT, DiemThi, DiemTK, MaGV) VALUES\n('B22DCCN003', 'INT1313', '20241', 8.00, 8.00, 8.00, 8.00, 'GV01');",
+          "expected_output": {
+            "columns": [
+              "MaSV",
+              "HoTen",
+              "DiemRL"
+            ],
+            "rows": [
+              [
+                "B22DCCN003",
+                "Le Hoang Cuong",
+                "85"
+              ]
+            ]
+          },
+          "is_sample": false,
+          "is_generated": true,
           "order_sensitive": true
         }
       ],

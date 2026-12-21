@@ -50,7 +50,7 @@ import { ProblemStatementView, ReferenceSolutionView } from '../components/Probl
 import {
   formatLanguageLabel,
   formatMemoryKb,
-  formatRuntimeSec,
+  formatRuntimeForLanguage,
   formatSubmissionTimestamp,
 } from '../lib/codeExplanation';
 
@@ -354,7 +354,7 @@ export function ProblemWorkspacePage() {
       );
       if (res.verdict === 'AC') {
         const memLabel = formatMemoryKb(res.memory_kb);
-        const timeLabel = formatRuntimeSec(res.runtime_ms);
+        const timeLabel = formatRuntimeForLanguage(res.runtime_ms, language);
         pushToast({
           kind: 'success',
           title: `Accepted (${res.passed_count}/${res.total_count} test)`,
@@ -364,7 +364,7 @@ export function ProblemWorkspacePage() {
         });
       } else {
         const memLabel = formatMemoryKb(res.memory_kb);
-        const timeLabel = formatRuntimeSec(res.runtime_ms);
+        const timeLabel = formatRuntimeForLanguage(res.runtime_ms, language);
         pushToast({
           kind: 'error',
           title: `Kết quả: ${res.verdict} (${res.passed_count}/${res.total_count} test)`,
@@ -853,7 +853,7 @@ export function ProblemWorkspacePage() {
                           </div>
                           <div className="flex items-center gap-2.5 text-xs tabular-nums-mono text-slate-500 dark:text-slate-400 shrink-0">
                             <span className="text-slate-700 dark:text-slate-300">
-                              {formatRuntimeSec(sub.runtime_ms)}
+                              {formatRuntimeForLanguage(sub.runtime_ms, sub.language)}
                             </span>
                             {formatMemoryKb(sub.memory_kb) && (
                               <span>{formatMemoryKb(sub.memory_kb)}</span>

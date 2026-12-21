@@ -23,7 +23,7 @@ import { HighlightedCode } from '../components/HighlightedCode';
 import {
   formatLanguageLabel,
   formatMemoryKb,
-  formatRuntimeSec,
+  formatRuntimeForLanguage,
   formatSubmissionTimestamp,
 } from '../lib/codeExplanation';
 
@@ -491,7 +491,7 @@ export function DashboardPage() {
                             <VerdictBadge verdict={sub.verdict} size="xs" />
                           </td>
                           <td className="py-2.5 px-3 text-right tabular-nums-mono text-xs text-slate-700 dark:text-slate-300 whitespace-nowrap">
-                            {formatRuntimeSec(sub.runtime_ms)}
+                            {formatRuntimeForLanguage(sub.runtime_ms, sub.language)}
                           </td>
                           <td className="py-2.5 px-3 text-right tabular-nums-mono text-xs text-slate-600 dark:text-slate-400 whitespace-nowrap">
                             {memLabel ?? '—'}
@@ -603,7 +603,7 @@ export function DashboardPage() {
                   <span>
                     {viewedSub.passed_count}/{viewedSub.total_count} test
                   </span>
-                  <span>{formatRuntimeSec(viewedSub.runtime_ms)}</span>
+                  <span>{formatRuntimeForLanguage(viewedSub.runtime_ms, viewedSub.language)}</span>
                   {formatMemoryKb(viewedSub.memory_kb) && (
                     <span>{formatMemoryKb(viewedSub.memory_kb)}</span>
                   )}

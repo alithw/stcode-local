@@ -13,6 +13,43 @@ use crate::judge::{
 use crate::models::{JudgeRunResponse, SqlExecuteResponse, TestCaseRunResult};
 
 const RESULT_MARKER: &str = "__STCODE_BEGIN_RESULT__";
+const TIMING_MARKER_PREFIX: &str = "__STCODE_EXEC_US__:";
+const MYSQL_TIMING_COL: &str = "__stcode_exec_us";
+
+fn micros_to_ms(us: i64) -> i64 {
+    if us <= 0 {
+        1
+    } else {
+        ((us + 500) / 1000).max(1)
+    }
+}
+
+fn append_mysql_stmt(script: &mut String, sql: &str) {
+    script.push_str(sql);
+    let last_code_line = sql
+        .lines()
+        .rev()
+        .map(str::trim)
+        .find(|l| !l.is_empty() && !l.starts_with("--") && !l.starts_with('#'));
+    let needs_semi = !last_code_line.is_some_and(|l| l.ends_with(';'));
+    script.push('\n');
+    if needs_semi {
+        script.push_str(";\n");
+    }
+}
+
+fn extract_tsql_exec_ms(stdout: &str) -> Option<i64> {
+    let mut last_us: Option<i64> = None;
+    for line in stdout.lines() {
+        let trimmed = line.trim();
+        if let Some(rest) = trimmed.strip_prefix(TIMING_MARKER_PREFIX) {
+            if let Ok(us) = rest.trim().parse::<i64>() {
+                last_us = Some(us);
+            }
+        }
+    }
+    last_us.map(micros_to_ms)
+}
 
 #[derive(Debug, Clone)]
 pub struct ParsedSqlTable {
@@ -125,7 +162,8 @@ fn parse_tsql_output(stdout: &str) -> ParsedSqlTable {
             continue;
         }
         let trimmed = line.trim();
-        if trimmed.starts_with("Msg ")
+        if trimmed.starts_with(TIMING_MARKER_PREFIX)
+            || trimmed.starts_with("Msg ")
             || (trimmed.starts_with('(') && trimmed.ends_with("affected)"))
         {
             break;
@@ -261,7 +299,7 @@ fn parse_mariadb_xml_fragment(xml: &str) -> ParsedSqlTable {
     ParsedSqlTable { columns, rows }
 }
 
-fn parse_mariadb_xml_output(stdout: &str) -> ParsedSqlTable {
+fn parse_mariadb_xml_output(stdout: &str) -> (ParsedSqlTable, Option<i64>) {
     let fragments: Vec<&str> = stdout
         .split("<?xml version=\"1.0\"?>")
         .map(str::trim)
@@ -269,20 +307,32 @@ fn parse_mariadb_xml_output(stdout: &str) -> ParsedSqlTable {
         .collect();
 
     let mut marker_idx: Option<usize> = None;
+    let mut exec_ms: Option<i64> = None;
     let mut parsed_list = Vec::with_capacity(fragments.len());
-    for (idx, frag) in fragments.iter().enumerate() {
+    for frag in fragments.iter() {
         let tbl = parse_mariadb_xml_fragment(frag);
+        let is_timing = tbl.columns.len() == 1
+            && tbl.columns[0] == MYSQL_TIMING_COL
+            && tbl.rows.len() == 1;
+        if is_timing {
+            if let Some(us_str) = tbl.rows[0].first().and_then(|v| v.as_str()) {
+                if let Ok(us) = us_str.trim().parse::<i64>() {
+                    exec_ms = Some(micros_to_ms(us));
+                }
+            }
+            continue;
+        }
         let is_marker = tbl.columns.len() == 1
             && tbl.columns[0] == "__stcode_marker"
             && tbl.rows.len() == 1
             && tbl.rows[0].first().and_then(|v| v.as_str()) == Some(RESULT_MARKER);
         if is_marker {
-            marker_idx = Some(idx);
+            marker_idx = Some(parsed_list.len());
         }
         parsed_list.push(tbl);
     }
 
-    match marker_idx {
+    let table = match marker_idx {
         Some(m_idx) => {
             if m_idx + 1 < parsed_list.len() {
                 parsed_list.pop().unwrap()
@@ -297,7 +347,8 @@ fn parse_mariadb_xml_output(stdout: &str) -> ParsedSqlTable {
             columns: vec![],
             rows: vec![],
         }),
-    }
+    };
+    (table, exec_ms)
 }
 
 pub async fn execute_tsql(
@@ -354,19 +405,40 @@ pub async fn execute_tsql(
     }
 
     if let Some(vsql) = verify_sql.filter(|s| !s.trim().is_empty()) {
-        script.push_str("SET NOCOUNT ON;\n");
+        script.push_str(
+            "SET NOCOUNT ON;\n\
+             DECLARE @__stcode_t0 DATETIME2(7) = SYSDATETIME();\n\
+             EXEC sys.sp_set_session_context @key = N'__stcode_t0', @value = @__stcode_t0;\n\
+             GO\n\
+             SET NOCOUNT ON;\n",
+        );
         script.push_str(user_sql);
-        script.push_str("\nGO\nSET NOCOUNT ON;\nPRINT '");
-        script.push_str(RESULT_MARKER);
-        script.push_str("';\nGO\nSET NOCOUNT ON;\n");
+        script.push_str(&format!(
+            "\nGO\n\
+             SET NOCOUNT ON;\n\
+             PRINT '{TIMING_MARKER_PREFIX}' + CAST(DATEDIFF_BIG(MICROSECOND, CAST(SESSION_CONTEXT(N'__stcode_t0') AS DATETIME2(7)), SYSDATETIME()) AS VARCHAR(30));\n\
+             PRINT '{RESULT_MARKER}';\n\
+             GO\n\
+             SET NOCOUNT ON;\n"
+        ));
         script.push_str(vsql);
         script.push_str("\nGO\n");
     } else {
-        script.push_str("SET NOCOUNT ON;\nPRINT '");
-        script.push_str(RESULT_MARKER);
-        script.push_str("';\nGO\nSET NOCOUNT ON;\n");
+        script.push_str(&format!(
+            "SET NOCOUNT ON;\n\
+             PRINT '{RESULT_MARKER}';\n\
+             DECLARE @__stcode_t0 DATETIME2(7) = SYSDATETIME();\n\
+             EXEC sys.sp_set_session_context @key = N'__stcode_t0', @value = @__stcode_t0;\n\
+             GO\n\
+             SET NOCOUNT ON;\n"
+        ));
         script.push_str(user_sql);
-        script.push_str("\nGO\n");
+        script.push_str(&format!(
+            "\nGO\n\
+             SET NOCOUNT ON;\n\
+             PRINT '{TIMING_MARKER_PREFIX}' + CAST(DATEDIFF_BIG(MICROSECOND, CAST(SESSION_CONTEXT(N'__stcode_t0') AS DATETIME2(7)), SYSDATETIME()) AS VARCHAR(30));\n\
+             GO\n"
+        ));
     }
 
     let run_file = sandbox.path.join("run.sql");
@@ -465,13 +537,14 @@ pub async fn execute_tsql(
                 }
             } else {
                 let tbl = parse_tsql_output(&out.stdout);
+                let query_ms = extract_tsql_exec_ms(&out.stdout).unwrap_or(runtime_ms.max(1));
                 let row_count = tbl.rows.len();
                 SqlExecuteResponse {
                     ok: true,
                     columns: tbl.columns,
                     rows: tbl.rows,
                     row_count,
-                    runtime_ms,
+                    runtime_ms: query_ms,
                     error: None,
                 }
             }
@@ -505,44 +578,30 @@ pub async fn execute_mysql(
     );
 
     if !setup_sql.trim().is_empty() {
-        script.push_str(setup_sql);
-        if !setup_sql.trim_end().ends_with(';') {
-            script.push(';');
-        }
-        script.push('\n');
+        append_mysql_stmt(&mut script, setup_sql);
     }
     if !extra_setup_sql.trim().is_empty() {
-        script.push_str(extra_setup_sql);
-        if !extra_setup_sql.trim_end().ends_with(';') {
-            script.push(';');
-        }
-        script.push('\n');
+        append_mysql_stmt(&mut script, extra_setup_sql);
     }
 
     if let Some(vsql) = verify_sql.filter(|s| !s.trim().is_empty()) {
-        script.push_str(user_sql);
-        if !user_sql.trim_end().ends_with(';') {
-            script.push(';');
-        }
+        script.push_str("SET @__stcode_t0 = NOW(6);\n");
+        append_mysql_stmt(&mut script, user_sql);
+        script.push_str("SET @__stcode_us = TIMESTAMPDIFF(MICROSECOND, @__stcode_t0, NOW(6));\n");
         script.push_str(&format!(
-            "\nSELECT '{}' AS __stcode_marker;\n",
-            RESULT_MARKER
+            "SELECT '{RESULT_MARKER}' AS __stcode_marker;\n"
         ));
-        script.push_str(vsql);
-        if !vsql.trim_end().ends_with(';') {
-            script.push(';');
-        }
-        script.push('\n');
+        append_mysql_stmt(&mut script, vsql);
+        script.push_str(&format!("SELECT @__stcode_us AS {MYSQL_TIMING_COL};\n"));
     } else {
         script.push_str(&format!(
-            "SELECT '{}' AS __stcode_marker;\n",
-            RESULT_MARKER
+            "SELECT '{RESULT_MARKER}' AS __stcode_marker;\n"
         ));
-        script.push_str(user_sql);
-        if !user_sql.trim_end().ends_with(';') {
-            script.push(';');
-        }
-        script.push('\n');
+        script.push_str("SET @__stcode_t0 = NOW(6);\n");
+        append_mysql_stmt(&mut script, user_sql);
+        script.push_str(&format!(
+            "SELECT TIMESTAMPDIFF(MICROSECOND, @__stcode_t0, NOW(6)) AS {MYSQL_TIMING_COL};\n"
+        ));
     }
 
     let exe = config.mariadb_client_exe();
@@ -609,14 +668,14 @@ pub async fn execute_mysql(
                     error: Some(err),
                 }
             } else {
-                let tbl = parse_mariadb_xml_output(&out.stdout);
+                let (tbl, exec_ms) = parse_mariadb_xml_output(&out.stdout);
                 let row_count = tbl.rows.len();
                 SqlExecuteResponse {
                     ok: true,
                     columns: tbl.columns,
                     rows: tbl.rows,
                     row_count,
-                    runtime_ms,
+                    runtime_ms: exec_ms.unwrap_or(runtime_ms.max(1)),
                     error: None,
                 }
             }
@@ -660,9 +719,15 @@ pub async fn judge_sql(
     };
 
     let exec_responses: Vec<SqlExecuteResponse> =
-        if (dialect_norm == "mysql" || dialect_norm == "mariadb") && test_slice.len() > 2 {
-            // Run ephemeral MariaDB test DBs with bounded concurrency (4) while preserving test order
-            let sem = std::sync::Arc::new(tokio::sync::Semaphore::new(4));
+        if test_slice.len() > 1
+            && matches!(
+                dialect_norm.as_str(),
+                "mysql" | "mariadb" | "tsql" | "mssql" | "sqlserver"
+            )
+        {
+            let is_mysql = matches!(dialect_norm.as_str(), "mysql" | "mariadb");
+            let concurrency = if is_mysql { 6 } else { 4 };
+            let sem = std::sync::Arc::new(tokio::sync::Semaphore::new(concurrency));
             let mut join_set = tokio::task::JoinSet::new();
             for (pos, tc) in test_slice.iter().enumerate() {
                 let permit_sem = sem.clone();
@@ -673,15 +738,27 @@ pub async fn judge_sql(
                 let vsql = verify_sql.map(str::to_string);
                 join_set.spawn(async move {
                     let _permit = permit_sem.acquire_owned().await.ok();
-                    let res = execute_mysql(
-                        &cfg,
-                        &setup,
-                        &extra,
-                        &usql,
-                        vsql.as_deref(),
-                        effective_timeout,
-                    )
-                    .await;
+                    let res = if is_mysql {
+                        execute_mysql(
+                            &cfg,
+                            &setup,
+                            &extra,
+                            &usql,
+                            vsql.as_deref(),
+                            effective_timeout,
+                        )
+                        .await
+                    } else {
+                        execute_tsql(
+                            &cfg,
+                            &setup,
+                            &extra,
+                            &usql,
+                            vsql.as_deref(),
+                            effective_timeout,
+                        )
+                        .await
+                    };
                     (pos, res)
                 });
             }
@@ -761,21 +838,20 @@ pub async fn judge_sql(
             let rt = if is_timeout {
                 effective_timeout as i64
             } else {
-                exec_res.runtime_ms.max(10)
+                exec_res.runtime_ms.max(1)
             };
             (st.to_string(), Some(err_str), rt)
         } else if exec_res.runtime_ms > effective_timeout as i64 {
             (
                 "TLE".to_string(),
                 Some(format!(
-                    "Time Limit Exceeded ({:.2}s > {:.2}s)",
-                    exec_res.runtime_ms as f64 / 1000.0,
-                    effective_timeout as f64 / 1000.0
+                    "Time Limit Exceeded ({} ms > {} ms)",
+                    exec_res.runtime_ms, effective_timeout
                 )),
                 effective_timeout as i64,
             )
         } else if !check_expected {
-            ("OK".to_string(), None, exec_res.runtime_ms.max(10))
+            ("OK".to_string(), None, exec_res.runtime_ms.max(1))
         } else {
             let expected_tbl = parse_expected_sql_table(&tc.expected_output);
             // Special case: MariaDB --xml omits column headers when 0 rows returned
@@ -794,9 +870,9 @@ pub async fn judge_sql(
                 )
             };
             if matched {
-                ("AC".to_string(), None, exec_res.runtime_ms.max(10))
+                ("AC".to_string(), None, exec_res.runtime_ms.max(1))
             } else {
-                ("WA".to_string(), None, exec_res.runtime_ms.max(10))
+                ("WA".to_string(), None, exec_res.runtime_ms.max(1))
             }
         };
 

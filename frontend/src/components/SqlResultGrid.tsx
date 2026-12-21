@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpDown, Rows3, Timer } from 'lucide-react';
-import { formatRuntimeSec } from '../lib/codeExplanation';
+import { formatRuntimeMs } from '../lib/codeExplanation';
 
 interface SqlResultGridProps {
   columns: string[];
@@ -67,7 +67,7 @@ export function SqlResultGrid({
           {runtimeMs !== undefined && (
             <span className="inline-flex items-center gap-1 tabular-nums-mono">
               <Timer className="w-3.5 h-3.5 text-slate-400" />
-              {formatRuntimeSec(runtimeMs)}
+              {formatRuntimeMs(runtimeMs)}
             </span>
           )}
         </div>

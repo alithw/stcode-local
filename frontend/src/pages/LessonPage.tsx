@@ -34,7 +34,7 @@ import type {
   LessonQuizState,
   ProblemDetail,
 } from '../types/api';
-import { formatMemoryKb, formatRuntimeSec } from '../lib/codeExplanation';
+import { formatMemoryKb, formatRuntimeForLanguage } from '../lib/codeExplanation';
 import { useToast } from '../contexts/ToastContext';
 import { MarkdownView } from '../components/MarkdownView';
 import { ErrorBanner, SkeletonCard } from '../components/EmptyState';
@@ -625,7 +625,7 @@ export function LessonPage() {
         setDetail((prev) => (prev ? { ...prev, problems: nextProblems } : prev));
 
         const memLabel = formatMemoryKb(res.memory_kb);
-        const timeLabel = formatRuntimeSec(res.runtime_ms);
+        const timeLabel = formatRuntimeForLanguage(res.runtime_ms, language);
         const perfSummary = memLabel
           ? `Thời gian: ${timeLabel} · Bộ nhớ: ${memLabel}`
           : `Thời gian chạy: ${timeLabel}`;
@@ -656,7 +656,7 @@ export function LessonPage() {
         }
       } else {
         const memLabel = formatMemoryKb(res.memory_kb);
-        const timeLabel = formatRuntimeSec(res.runtime_ms);
+        const timeLabel = formatRuntimeForLanguage(res.runtime_ms, language);
         setDetail((prev) =>
           prev
             ? {
