@@ -8,6 +8,7 @@ import {
   BookOpen,
   Check,
   CheckCircle2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -194,6 +195,8 @@ export function QuizPage() {
   const [bookmarkBusyId, setBookmarkBusyId] = useState<number | null>(null);
   const [mapOpen, setMapOpen] = useState(false);
   const mapPopoverRef = useRef<HTMLDivElement>(null);
+  const [chapterMenuOpen, setChapterMenuOpen] = useState(false);
+  const chapterMenuRef = useRef<HTMLDivElement>(null);
 
   // Stage 3: Exam state
   const [examCount, setExamCount] = useState(20);
@@ -307,19 +310,24 @@ export function QuizPage() {
   useEffect(() => {
     setConfirmResetKey(null);
     setMapOpen(false);
+    setChapterMenuOpen(false);
   }, [urlSubject, inSession, sessionMode, urlChapter]);
 
-  // Close Question Map popover on outside click
+  // Close Question Map and Chapter Selector popovers on outside click
   useEffect(() => {
-    if (!mapOpen) return;
+    if (!mapOpen && !chapterMenuOpen) return;
     const onMouseDown = (e: MouseEvent) => {
-      if (mapPopoverRef.current && !mapPopoverRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (mapOpen && mapPopoverRef.current && !mapPopoverRef.current.contains(target)) {
         setMapOpen(false);
+      }
+      if (chapterMenuOpen && chapterMenuRef.current && !chapterMenuRef.current.contains(target)) {
+        setChapterMenuOpen(false);
       }
     };
     document.addEventListener('mousedown', onMouseDown);
     return () => document.removeEventListener('mousedown', onMouseDown);
-  }, [mapOpen]);
+  }, [mapOpen, chapterMenuOpen]);
 
   // Load Focus Session questions for study / mistakes / bookmarks
   useEffect(() => {
@@ -601,6 +609,23 @@ export function QuizPage() {
     [setSearchParams]
   );
 
+  const scrollToBottomOnMobile = useCallback(() => {
+    if (typeof window === 'undefined') return;
+    if (!window.matchMedia('(max-width: 1023px)').matches) return;
+    const behavior: ScrollBehavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? 'instant'
+      : 'smooth';
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        const targetTop = Math.max(
+          document.documentElement.scrollHeight,
+          document.body.scrollHeight
+        );
+        window.scrollTo({ top: targetTop, behavior });
+      });
+    });
+  }, []);
+
   // Actions: Check answer, Retry question, Bookmark, Master mistake, Reset progress, Start Exam
   const submitSingleAnswer = useCallback(
     async (question: QuizQuestion, selected: number[]) => {
@@ -612,6 +637,7 @@ export function QuizPage() {
           selected,
         });
         setSessionChecks((prev) => ({ ...prev, [question.id]: res }));
+        scrollToBottomOnMobile();
         if (urlSubject) loadMeta(urlSubject);
         loadSubjects(false);
       } catch (e) {
@@ -624,7 +650,7 @@ export function QuizPage() {
         setSessionChecking(false);
       }
     },
-    [sessionChecking, urlSubject, loadMeta, loadSubjects, pushToast]
+    [sessionChecking, scrollToBottomOnMobile, urlSubject, loadMeta, loadSubjects, pushToast]
   );
 
   const handleOptionSelect = useCallback(
@@ -641,6 +667,9 @@ export function QuizPage() {
             : [oIdx];
           return { ...prev, [question.id]: next };
         });
+        if (!multi) {
+          scrollToBottomOnMobile();
+        }
         return;
       }
 
@@ -659,7 +688,7 @@ export function QuizPage() {
         });
       }
     },
-    [sessionMode, examResult, sessionChecks, sessionChecking, submitSingleAnswer]
+    [sessionMode, examResult, sessionChecks, sessionChecking, submitSingleAnswer, scrollToBottomOnMobile]
   );
 
   const handleRetrySingleQuestion = useCallback((questionId: number) => {
@@ -815,12 +844,19 @@ export function QuizPage() {
     enterFocusSession,
   ]);
 
+  const scrollToTopOnMobile = useCallback(() => {
+    if (typeof window === 'undefined') return;
+    if (!window.matchMedia('(max-width: 1023px)').matches) return;
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, []);
+
   const goToSessionIndex = useCallback(
     async (nextIdx: number) => {
       if (sessionMode === 'exam') {
         if (!activeExam) return;
         const clamped = Math.max(0, Math.min(activeExam.questions.length - 1, nextIdx));
         setExamQIdx(clamped);
+        scrollToTopOnMobile();
         return;
       }
       if (nextIdx < 0) return;
@@ -828,8 +864,9 @@ export function QuizPage() {
         await loadMoreSessionQuestions();
       }
       setSessionIdx(nextIdx);
+      scrollToTopOnMobile();
     },
-    [sessionMode, activeExam, sessionQuestions.length, sessionTotal, loadMoreSessionQuestions]
+    [sessionMode, activeExam, sessionQuestions.length, sessionTotal, loadMoreSessionQuestions, scrollToTopOnMobile]
   );
 
   const goToNextUnanswered = useCallback(async () => {
@@ -854,6 +891,7 @@ export function QuizPage() {
       );
       if (nextUnansweredRel >= 0) {
         setSessionIdx(prevLen + nextUnansweredRel);
+        scrollToTopOnMobile();
         return;
       }
     }
@@ -880,6 +918,7 @@ export function QuizPage() {
     sessionIdx,
     goToSessionIndex,
     loadMoreSessionQuestions,
+    scrollToTopOnMobile,
     pushToast,
   ]);
 
@@ -909,7 +948,9 @@ export function QuizPage() {
   >(() => {});
   shortcutHandlerRef.current = (action, { isInteractiveTarget }) => {
     if (action.type === 'escape') {
-      if (mapOpen) {
+      if (chapterMenuOpen) {
+        setChapterMenuOpen(false);
+      } else if (mapOpen) {
         setMapOpen(false);
       } else if (confirmResetKey) {
         setConfirmResetKey(null);
@@ -917,7 +958,10 @@ export function QuizPage() {
       return;
     }
 
+    if (chapterMenuOpen) return;
+
     if (action.type === 'map') {
+      setChapterMenuOpen(false);
       setMapOpen((prev) => !prev);
       return;
     }
@@ -1013,16 +1057,19 @@ export function QuizPage() {
   if (urlSubject && inSession) {
     const isAnsweredSplit = sessionMode !== 'exam' && Boolean(currentCheck);
     const containerWidthClass = isAnsweredSplit ? 'max-w-6xl' : 'max-w-3xl';
-    const sessionTitle =
-      sessionMode === 'exam'
-        ? `Thi thử · ${subjectDisplayName}`
-        : sessionMode === 'mistakes'
-          ? `Sổ tay câu hay sai · ${subjectDisplayName}`
-          : sessionMode === 'bookmarks'
-            ? `Câu đã đánh dấu · ${subjectDisplayName}`
-            : urlChapter === 'all'
-              ? `Ôn tất cả · ${subjectDisplayName}`
-              : urlChapter;
+    const activeChapterLabel =
+      currentQ?.chapter ||
+      (sessionMode === 'study' && urlChapter !== 'all' ? urlChapter : subjectDisplayName);
+    const totalSubjectQuestions = meta?.total ?? activeSubjectInfo?.question_count ?? 0;
+    const isMultiChapterView = sessionMode !== 'study' || urlChapter === 'all';
+    const handleSelectChapterScope = (targetChapter: string) => {
+      setChapterMenuOpen(false);
+      if (document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur();
+      }
+      if (sessionMode === 'study' && urlChapter === targetChapter) return;
+      enterFocusSession(urlSubject, 'study', targetChapter);
+    };
 
     const splitExp = currentCheck ? splitExplanationAndTip(currentCheck.explanation_md) : null;
     const correctLetters = currentCheck
@@ -1039,17 +1086,19 @@ export function QuizPage() {
         <div
           role="toolbar"
           aria-label="Thanh điều khiển phiên trắc nghiệm"
-          className="sticky top-0 z-30 h-12 shrink-0 px-3 sm:px-5 border-b border-slate-200/80 dark:border-[#1E2638] bg-white/95 dark:bg-[#0D121F]/95 backdrop-blur flex items-center justify-between gap-2"
+          className="sticky top-0 z-30 h-12 shrink-0 px-2.5 sm:px-5 border-b border-slate-200/80 dark:border-[#1E2638] bg-white/95 dark:bg-[#0D121F]/95 backdrop-blur flex items-center justify-between gap-1.5 md:grid md:grid-cols-[1fr_auto_1fr] md:gap-2"
         >
-          {/* Left: Back to Subject Menu + Home */}
-          <div role="group" aria-label="Điều hướng thoát phiên" className="flex items-center gap-1.5 min-w-0">
+          {/* Left: Back to Subject Menu + Home + Live Chapter Selector */}
+          <div role="group" aria-label="Điều hướng thoát phiên và chọn chương" className="flex items-center gap-1 sm:gap-1.5 min-w-0">
             <button
               type="button"
               onClick={() => goStage2(urlSubject)}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors shrink-0"
+              aria-label="Menu phần"
+              title="Quay lại menu phần"
+              className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-md text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors shrink-0"
             >
               <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Menu phần</span>
+              <span className="hidden lg:inline">Menu phần</span>
             </button>
             <Link
               to="/"
@@ -1062,22 +1111,174 @@ export function QuizPage() {
             <div
               role="separator"
               aria-orientation="vertical"
-              className="hidden sm:block h-4 w-px bg-slate-200 dark:bg-[#1E2638] mx-1"
+              className="hidden sm:block h-4 w-px bg-slate-200 dark:bg-[#1E2638] mx-0.5 shrink-0"
             />
-            <span className="hidden sm:inline text-xs font-medium text-slate-500 dark:text-slate-400 truncate max-w-[260px] md:max-w-[360px]">
-              {sessionTitle}
-            </span>
+
+            {sessionMode === 'exam' ? (
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-indigo-500/12 text-indigo-600 dark:text-indigo-400 shrink-0">
+                  Thi thử
+                </span>
+                <span
+                  title={examResult ? `Kết quả thi thử · ${subjectDisplayName}` : activeChapterLabel}
+                  className="text-xs font-medium text-slate-600 dark:text-slate-300 truncate"
+                >
+                  {examResult ? subjectDisplayName : activeChapterLabel}
+                </span>
+              </div>
+            ) : (
+              <div ref={chapterMenuRef} className="relative min-w-0 max-w-full">
+                <button
+                  type="button"
+                  aria-haspopup="listbox"
+                  aria-expanded={chapterMenuOpen}
+                  aria-label={`Chọn chương hoặc tất cả (${activeChapterLabel})`}
+                  title={`${activeChapterLabel} — Bấm để chọn chương hoặc Tất cả`}
+                  onClick={() => {
+                    setChapterMenuOpen((prev) => !prev);
+                    setMapOpen(false);
+                  }}
+                  className={`inline-flex items-center gap-1.5 max-w-full min-w-0 px-2 py-1 rounded-md text-xs font-medium border transition-colors ${
+                    chapterMenuOpen
+                      ? 'bg-blue-500/10 border-blue-500/40 text-blue-700 dark:text-blue-300'
+                      : 'bg-transparent border-transparent hover:bg-slate-100 dark:hover:bg-white/[0.06] hover:border-slate-200/80 dark:hover:border-[#242E44] text-slate-700 dark:text-slate-200'
+                  }`}
+                >
+                  {sessionMode === 'mistakes' ? (
+                    <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-rose-500/12 text-rose-600 dark:text-rose-400 shrink-0">
+                      Câu sai
+                    </span>
+                  ) : sessionMode === 'bookmarks' ? (
+                    <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/12 text-amber-700 dark:text-amber-300 shrink-0">
+                      Đánh dấu
+                    </span>
+                  ) : urlChapter === 'all' ? (
+                    <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-blue-500/12 text-blue-600 dark:text-blue-400 shrink-0">
+                      Tất cả
+                    </span>
+                  ) : null}
+                  <span className="truncate">{activeChapterLabel}</span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform ${
+                      chapterMenuOpen ? 'rotate-180' : ''
+                    }`}
+                    aria-hidden="true"
+                  />
+                </button>
+
+                {chapterMenuOpen && (
+                  <div
+                    role="listbox"
+                    aria-label="Chọn chương hoặc tất cả"
+                    className="fixed left-3 right-3 top-14 sm:absolute sm:left-0 sm:right-auto sm:top-full sm:mt-1.5 sm:w-[390px] max-h-[68vh] overflow-y-auto rounded-xl border border-slate-200 dark:border-[#242E44] bg-white dark:bg-[#111726] shadow-xl p-1.5 z-50"
+                  >
+                    <div className="px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                      Chọn chương · {subjectDisplayName}
+                    </div>
+
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={sessionMode === 'study' && urlChapter === 'all'}
+                      onClick={() => handleSelectChapterScope('all')}
+                      className={`w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-lg text-left text-xs transition-colors ${
+                        sessionMode === 'study' && urlChapter === 'all'
+                          ? 'bg-blue-500/12 text-blue-700 dark:text-blue-300 font-semibold'
+                          : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/[0.05]'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2 min-w-0">
+                        <Layers className="w-3.5 h-3.5 shrink-0 opacity-80" aria-hidden="true" />
+                        <span className="truncate">Tất cả các chương</span>
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 shrink-0 font-mono text-[11px] tabular-nums opacity-80">
+                        <span>
+                          {meta?.answered_count ?? 0}/{totalSubjectQuestions}
+                        </span>
+                        {sessionMode === 'study' && urlChapter === 'all' && (
+                          <Check className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+                        )}
+                      </span>
+                    </button>
+
+                    <div className="my-1.5 border-t border-slate-100 dark:border-[#1E2638]" />
+
+                    {!meta ? (
+                      <div className="px-2.5 py-3 text-xs text-slate-400">
+                        Đang tải danh sách chương...
+                      </div>
+                    ) : meta.chapters.length === 0 ? (
+                      <div className="px-2.5 py-3 text-xs text-slate-400">
+                        Chưa có chương nào.
+                      </div>
+                    ) : (
+                      <div className="space-y-0.5">
+                        {meta.chapters.map((ch) => {
+                          const isSelected = sessionMode === 'study' && urlChapter === ch.name;
+                          const isCurrentViewing = !isSelected && currentQ?.chapter === ch.name;
+                          const chAns = ch.answered_count ?? 0;
+                          const isChDone = ch.count > 0 && chAns >= ch.count;
+
+                          return (
+                            <button
+                              key={ch.name}
+                              type="button"
+                              role="option"
+                              aria-selected={isSelected}
+                              onClick={() => handleSelectChapterScope(ch.name)}
+                              className={`w-full flex items-start justify-between gap-2.5 px-2.5 py-2 rounded-lg text-left text-xs transition-colors ${
+                                isSelected
+                                  ? 'bg-blue-500/12 text-blue-700 dark:text-blue-300 font-semibold'
+                                  : isCurrentViewing
+                                    ? 'bg-slate-100/90 dark:bg-white/[0.06] text-slate-900 dark:text-white font-medium'
+                                    : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.05]'
+                              }`}
+                            >
+                              <span className="min-w-0 leading-snug">
+                                <span>{ch.name}</span>
+                                {isCurrentViewing && (
+                                  <span className="ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-blue-500/15 text-blue-600 dark:text-blue-400 align-middle">
+                                    Đang xem
+                                  </span>
+                                )}
+                              </span>
+                              <span className="inline-flex items-center gap-1.5 shrink-0 font-mono text-[11px] tabular-nums pt-0.5">
+                                <span
+                                  className={
+                                    isChDone
+                                      ? 'text-emerald-600 dark:text-emerald-400 font-semibold'
+                                      : 'opacity-75'
+                                  }
+                                >
+                                  {chAns}/{ch.count}
+                                </span>
+                                {isSelected && (
+                                  <Check className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+                                )}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Center: Question Counter + Question Map Popover */}
-          {!(sessionMode === 'exam' && examResult) && currentTotal > 0 && (
-            <div ref={mapPopoverRef} className="relative">
+          {!(sessionMode === 'exam' && examResult) && currentTotal > 0 ? (
+            <div ref={mapPopoverRef} className="relative md:justify-self-center shrink-0">
               <button
                 type="button"
                 aria-pressed={mapOpen}
                 aria-label="Mở bản đồ câu hỏi"
-                onClick={() => setMapOpen((prev) => !prev)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold tabular-nums border transition-colors ${
+                onClick={() => {
+                  setMapOpen((prev) => !prev);
+                  setChapterMenuOpen(false);
+                }}
+                className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-md text-xs font-semibold tabular-nums border transition-colors ${
                   mapOpen
                     ? 'bg-blue-500/15 border-blue-500/40 text-blue-600 dark:text-blue-400'
                     : 'bg-slate-100/80 dark:bg-[#151C2C] border-slate-200 dark:border-[#242E44] text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-600'
@@ -1085,12 +1286,13 @@ export function QuizPage() {
               >
                 <Grid className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>
-                  Câu {currentIdx + 1} / {currentTotal}
+                  <span className="hidden sm:inline">Câu </span>
+                  {currentIdx + 1} / {currentTotal}
                 </span>
               </button>
 
               {mapOpen && (
-                <div className="absolute left-1/2 -translate-x-1/2 mt-2 w-[310px] sm:w-[370px] max-h-[65vh] overflow-y-auto rounded-xl border border-slate-200 dark:border-[#242E44] bg-white dark:bg-[#111726] shadow-xl p-3.5 z-50">
+                <div className="fixed left-3 right-3 top-14 sm:absolute sm:left-1/2 sm:right-auto sm:top-full sm:-translate-x-1/2 sm:mt-2 sm:w-[370px] max-h-[65vh] overflow-y-auto rounded-xl border border-slate-200 dark:border-[#242E44] bg-white dark:bg-[#111726] shadow-xl p-3.5 z-50">
                   <div className="flex items-center justify-between mb-2.5">
                     <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
                       Bản đồ câu hỏi ({currentQuestionsList.length}
@@ -1132,7 +1334,7 @@ export function QuizPage() {
                         <button
                           key={q.id}
                           type="button"
-                          title={`Câu ${i + 1}: ${statusLabel}${isFlagged ? ' · Đã đánh dấu' : ''}`}
+                          title={`Câu ${i + 1}${isMultiChapterView && q.chapter ? ` · ${q.chapter}` : ''}: ${statusLabel}${isFlagged ? ' · Đã đánh dấu' : ''}`}
                           aria-label={`Chuyển đến câu ${i + 1} (${statusLabel})`}
                           onClick={() => {
                             goToSessionIndex(i);
@@ -1186,10 +1388,12 @@ export function QuizPage() {
                 </div>
               )}
             </div>
+          ) : (
+            <div className="hidden md:block" />
           )}
 
           {/* Right: Session actions (Reset / Exam timer+submit) + Quick Search + Theme */}
-          <div role="group" aria-label="Công cụ phiên làm bài" className="flex items-center gap-1.5 shrink-0">
+          <div role="group" aria-label="Công cụ phiên làm bài" className="flex items-center gap-1 sm:gap-1.5 shrink-0 md:justify-self-end">
             {sessionMode === 'study' && (
               confirmResetKey === 'session' ? (
                 <div className="flex items-center gap-1 bg-rose-500/10 border border-rose-500/30 rounded-md px-2 py-0.5">
@@ -1496,18 +1700,19 @@ export function QuizPage() {
                       isAnsweredSplit ? 'lg:col-span-6' : 'w-full'
                     } rounded-xl border border-slate-200/90 dark:border-[#1E2638] bg-white dark:bg-[#111726] p-5 sm:p-7 shadow-sm`}
                   >
-                    {/* Card Header: Câu X + Chapter/Code pill + Bookmark toggle */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
-                      <div className="flex flex-wrap items-center gap-2 min-w-0">
-                        <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+                    {/* Card Header: Câu X + compact question code + Bookmark toggle */}
+                    <div className="flex items-center justify-between gap-2 mb-5">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/20 shrink-0">
                           Câu {currentIdx + 1}
                         </span>
-                        <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 dark:bg-[#1A2234] text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-[#283146] truncate max-w-[300px]">
-                          {currentQ.chapter}
-                          {currentQ.question_code ? ` (${currentQ.question_code})` : ''}
-                        </span>
+                        {currentQ.question_code && (
+                          <span className="inline-flex items-center px-2 py-1 rounded-md font-mono text-[11px] font-medium bg-slate-100 dark:bg-[#1A2234] text-slate-500 dark:text-slate-400 border border-slate-200/80 dark:border-[#283146] truncate">
+                            {currentQ.question_code}
+                          </span>
+                        )}
                         {sessionMode === 'mistakes' && currentQ.wrong_count ? (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-rose-500/15 text-rose-600 dark:text-rose-400">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-rose-500/15 text-rose-600 dark:text-rose-400 shrink-0">
                             Sai {currentQ.wrong_count} lần
                           </span>
                         ) : null}
@@ -1519,7 +1724,7 @@ export function QuizPage() {
                         disabled={bookmarkBusyId === currentQ.id}
                         title="Đánh dấu xem lại (phím F)"
                         onClick={() => handleToggleBookmark(currentQ.id)}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium border transition-colors ${
+                        className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-md text-xs font-medium border transition-colors shrink-0 whitespace-nowrap ${
                           isCurrentBookmarked
                             ? 'bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-300'
                             : 'bg-transparent border-slate-200 dark:border-[#263046] text-slate-600 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-500'
@@ -1533,7 +1738,15 @@ export function QuizPage() {
                             aria-hidden="true"
                           />
                         )}
-                        <span>{isCurrentBookmarked ? 'Đã đánh dấu' : 'Đánh dấu xem lại'}</span>
+                        <span>
+                          {isCurrentBookmarked ? (
+                            'Đã đánh dấu'
+                          ) : (
+                            <>
+                              Đánh dấu<span className="hidden sm:inline"> xem lại</span>
+                            </>
+                          )}
+                        </span>
                       </button>
                     </div>
 
@@ -1741,58 +1954,58 @@ export function QuizPage() {
                 </div>
               </div>
 
-              {/* Clean Bottom Navigation Bar */}
-              <div className={`w-full ${containerWidthClass} mx-auto mt-6 pt-4 border-t border-slate-200/70 dark:border-[#1A2132] flex items-center justify-between gap-3`}>
+              {/* Compact Fixed-Width Bottom Navigation Bar */}
+              <div className="w-full max-w-3xl mx-auto mt-4 pt-3 border-t border-slate-200/70 dark:border-[#1A2132] flex items-center justify-between gap-2.5">
                 <button
                   type="button"
                   disabled={currentIdx <= 0}
                   title="Câu trước (Q hoặc ←)"
                   onClick={() => goToSessionIndex(currentIdx - 1)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-200 dark:border-[#242E44] bg-white dark:bg-[#111726] text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#192236] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-[#242E44] bg-white dark:bg-[#111726] text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#192236] disabled:opacity-40 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0"
                 >
-                  <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+                  <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Câu trước</span>
                 </button>
 
-                <div className="hidden md:flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-slate-400 dark:text-slate-500">
+                <div className="hidden md:flex items-center justify-center gap-x-2 lg:gap-x-2.5 text-[11px] text-slate-400 dark:text-slate-500 whitespace-nowrap">
                   <span>
-                    <kbd className="px-1.5 py-0.5 rounded border border-slate-200 dark:border-[#242E44] font-mono text-[10px]">
+                    <kbd className="px-1 py-0.5 rounded border border-slate-200 dark:border-[#242E44] font-mono text-[10px]">
                       1–5
-                    </kbd>{' '}
-                    /{' '}
-                    <kbd className="px-1.5 py-0.5 rounded border border-slate-200 dark:border-[#242E44] font-mono text-[10px]">
+                    </kbd>
+                    /
+                    <kbd className="px-1 py-0.5 rounded border border-slate-200 dark:border-[#242E44] font-mono text-[10px]">
                       A–D
                     </kbd>{' '}
                     Chọn
                   </span>
                   <span>
-                    <kbd className="px-1.5 py-0.5 rounded border border-slate-200 dark:border-[#242E44] font-mono text-[10px]">
+                    <kbd className="px-1 py-0.5 rounded border border-slate-200 dark:border-[#242E44] font-mono text-[10px]">
                       Q/E
                     </kbd>{' '}
                     Chuyển
                   </span>
                   <span>
-                    <kbd className="px-1.5 py-0.5 rounded border border-slate-200 dark:border-[#242E44] font-mono text-[10px]">
+                    <kbd className="px-1 py-0.5 rounded border border-slate-200 dark:border-[#242E44] font-mono text-[10px]">
                       F
                     </kbd>{' '}
                     Đánh dấu
                   </span>
                   {sessionMode !== 'exam' && (
                     <span>
-                      <kbd className="px-1.5 py-0.5 rounded border border-slate-200 dark:border-[#242E44] font-mono text-[10px]">
+                      <kbd className="px-1 py-0.5 rounded border border-slate-200 dark:border-[#242E44] font-mono text-[10px]">
                         R
                       </kbd>{' '}
                       Làm lại
                     </span>
                   )}
                   <span>
-                    <kbd className="px-1.5 py-0.5 rounded border border-slate-200 dark:border-[#242E44] font-mono text-[10px]">
+                    <kbd className="px-1 py-0.5 rounded border border-slate-200 dark:border-[#242E44] font-mono text-[10px]">
                       T
                     </kbd>{' '}
                     Chưa làm
                   </span>
                   <span>
-                    <kbd className="px-1.5 py-0.5 rounded border border-slate-200 dark:border-[#242E44] font-mono text-[10px]">
+                    <kbd className="px-1 py-0.5 rounded border border-slate-200 dark:border-[#242E44] font-mono text-[10px]">
                       M
                     </kbd>{' '}
                     Bản đồ
@@ -1804,9 +2017,9 @@ export function QuizPage() {
                     type="button"
                     disabled={examSubmitting}
                     onClick={() => handleSubmitExam(false)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-sm font-semibold transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
                   >
-                    <Send className="w-4 h-4" aria-hidden="true" />
+                    <Send className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>{examSubmitting ? 'Đang nộp...' : 'Nộp bài thi'}</span>
                   </button>
                 ) : (
@@ -1815,10 +2028,10 @@ export function QuizPage() {
                     disabled={currentIdx + 1 >= currentTotal || sessionLoadingMore}
                     title="Câu tiếp theo (E hoặc →)"
                     onClick={() => goToSessionIndex(currentIdx + 1)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-200 dark:border-[#242E44] bg-white dark:bg-[#111726] text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#192236] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-[#242E44] bg-white dark:bg-[#111726] text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#192236] disabled:opacity-40 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0"
                   >
                     <span>{sessionLoadingMore ? 'Đang tải...' : 'Câu tiếp theo'}</span>
-                    <ChevronRight className="w-4 h-4" aria-hidden="true" />
+                    <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
                 )}
               </div>
