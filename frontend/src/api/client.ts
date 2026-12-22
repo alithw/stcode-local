@@ -247,6 +247,8 @@ export const api = {
   createRandomExam: (payload: {
     subject: string;
     chapters?: string[];
+    chapter_counts?: Array<{ chapter: string; count: number }>;
+    shuffle_questions?: boolean;
     count: number;
     duration_sec: number;
     mistakes_only?: boolean;

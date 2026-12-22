@@ -815,7 +815,8 @@ export function LessonPage() {
                     </span>
                     <MarkdownView
                       content={opt}
-                      className="flex-1 min-w-0 [&>p]:my-0 [&>*:first-child]:mt-0 [&>*:last-child]:mb-0 text-sm text-inherit leading-relaxed"
+                      inline
+                      className="flex-1 min-w-0 text-sm leading-relaxed"
                     />
                     {isChecked && isRight && isCorrectOpt && (
                       <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />

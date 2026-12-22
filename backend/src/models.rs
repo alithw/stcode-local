@@ -573,9 +573,17 @@ pub struct QuizCheckSingleResponse {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct QuizChapterAllocation {
+    pub chapter: String,
+    pub count: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct QuizRandomExamRequest {
     pub subject: Option<String>,
     pub chapters: Option<Vec<String>>,
+    pub chapter_counts: Option<Vec<QuizChapterAllocation>>,
+    pub shuffle_questions: Option<bool>,
     pub count: Option<i64>,
     pub duration_sec: Option<i64>,
     pub mistakes_only: Option<bool>,

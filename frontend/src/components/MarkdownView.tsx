@@ -67,20 +67,59 @@ function CodeBlock({
   );
 }
 
+const REMARK_PLUGINS = [remarkGfm, remarkMath];
+const REHYPE_PLUGINS = [rehypeKatex];
+
+function preserveInlineLineBreaks(content: string): string {
+  if (!content.includes('\n')) return content;
+  return content
+    .split(/(\$\$[\s\S]*?\$\$)/g)
+    .map((part) => (part.startsWith('$$') ? part : part.replace(/(?<! {2})\n(?!\n)/g, '  \n')))
+    .join('');
+}
+
 export function MarkdownView({
   content,
   className = '',
+  inline = false,
 }: {
   content: string;
   className?: string;
+  inline?: boolean;
 }) {
   if (!content) return null;
+
+  if (inline) {
+    const normalized = preserveInlineLineBreaks(content);
+    return (
+      <span className={`markdown-inline ${className}`}>
+        <ReactMarkdown
+          remarkPlugins={REMARK_PLUGINS}
+          rehypePlugins={REHYPE_PLUGINS}
+          components={{
+            p({ children }) {
+              return <span className="block [&+&]:mt-1.5">{children}</span>;
+            },
+            pre({ children }) {
+              return (
+                <span className="block font-mono text-[12.5px] p-2 my-1 rounded bg-slate-100 dark:bg-[#1A2234] overflow-x-auto whitespace-pre">
+                  {children}
+                </span>
+              );
+            },
+          }}
+        >
+          {normalized}
+        </ReactMarkdown>
+      </span>
+    );
+  }
 
   return (
     <div className={`markdown-editorial ${className}`}>
       <ReactMarkdown
-        remarkPlugins={[remarkGfm, remarkMath]}
-        rehypePlugins={[rehypeKatex]}
+        remarkPlugins={REMARK_PLUGINS}
+        rehypePlugins={REHYPE_PLUGINS}
         components={{
           pre({ children }) {
             const child = React.Children.toArray(children)[0];

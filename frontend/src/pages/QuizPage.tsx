@@ -19,12 +19,15 @@ import {
   Info,
   Layers,
   Lightbulb,
+  Minus,
   Moon,
   Play,
+  Plus,
   RotateCcw,
   Search,
   Send,
   Shuffle,
+  SlidersHorizontal,
   Sparkles,
   Sun,
   X,
@@ -55,6 +58,58 @@ type QuizSessionMode = 'study' | 'mistakes' | 'bookmarks' | 'exam';
 
 const STUDY_PAGE_SIZE = 200;
 const LAST_IDX_PREFIX = 'stcode:quiz:lastIdx:';
+const EXAM_CUSTOM_PREFIX = 'stcode:quiz:examCustom:';
+const MAX_EXAM_QUESTIONS = 200;
+
+function examCustomKey(subject: string): string {
+  return `${EXAM_CUSTOM_PREFIX}${subject.toLowerCase()}`;
+}
+
+function loadSavedExamCustom(subject: string): {
+  chapterCounts: Record<string, number>;
+  shuffleQuestions: boolean;
+} {
+  try {
+    const raw = window.localStorage.getItem(examCustomKey(subject));
+    if (!raw) return { chapterCounts: {}, shuffleQuestions: true };
+    const parsed = JSON.parse(raw) as {
+      chapterCounts?: Record<string, unknown>;
+      shuffleQuestions?: unknown;
+    };
+    const chapterCounts: Record<string, number> = {};
+    if (parsed.chapterCounts && typeof parsed.chapterCounts === 'object') {
+      for (const [k, v] of Object.entries(parsed.chapterCounts)) {
+        const n = Number(v);
+        if (Number.isFinite(n) && n > 0) {
+          chapterCounts[k] = Math.floor(n);
+        }
+      }
+    }
+    return {
+      chapterCounts,
+      shuffleQuestions:
+        typeof parsed.shuffleQuestions === 'boolean' ? parsed.shuffleQuestions : true,
+    };
+  } catch {
+    return { chapterCounts: {}, shuffleQuestions: true };
+  }
+}
+
+function saveExamCustom(
+  subject: string,
+  chapterCounts: Record<string, number>,
+  shuffleQuestions: boolean
+): void {
+  if (!subject) return;
+  try {
+    window.localStorage.setItem(
+      examCustomKey(subject),
+      JSON.stringify({ chapterCounts, shuffleQuestions })
+    );
+  } catch {
+    // ignore storage errors
+  }
+}
 
 function lastIdxKey(subject: string, chapter: string): string {
   return `${LAST_IDX_PREFIX}${subject.toLowerCase()}:${chapter}`;
@@ -202,6 +257,9 @@ export function QuizPage() {
   const [examCount, setExamCount] = useState(20);
   const [examMinutes, setExamMinutes] = useState(30);
   const [examChapters, setExamChapters] = useState<string[]>([]);
+  const [examAdvanced, setExamAdvanced] = useState(false);
+  const [examChapterCounts, setExamChapterCounts] = useState<Record<string, number>>({});
+  const [examShuffleQuestions, setExamShuffleQuestions] = useState(true);
   const [examMistakesOnly, setExamMistakesOnly] = useState(false);
   const [examStarting, setExamStarting] = useState(false);
   const [activeExam, setActiveExam] = useState<RandomExamResponse | null>(null);
@@ -300,8 +358,15 @@ export function QuizPage() {
     if (!urlSubject) {
       setMeta(null);
       setAttempts([]);
+      setExamAdvanced(false);
+      setExamChapterCounts({});
+      setExamShuffleQuestions(true);
       return;
     }
+    const saved = loadSavedExamCustom(urlSubject);
+    setExamAdvanced(false);
+    setExamChapterCounts(saved.chapterCounts);
+    setExamShuffleQuestions(saved.shuffleQuestions);
     loadMeta(urlSubject);
     loadAttempts(urlSubject);
   }, [urlSubject, loadMeta, loadAttempts]);
@@ -795,18 +860,115 @@ export function QuizPage() {
     [inSession, sessionMode, loadMeta, pushToast]
   );
 
+  const examCustomAllocations = useMemo(() => {
+    if (!meta) return [] as Array<{ chapter: string; count: number }>;
+    return meta.chapters
+      .map((ch) => ({
+        chapter: ch.name,
+        count: Math.max(0, Math.min(ch.count, Math.floor(examChapterCounts[ch.name] ?? 0))),
+      }))
+      .filter((item) => item.count > 0);
+  }, [meta, examChapterCounts]);
+
+  const examCustomTotal = useMemo(
+    () => examCustomAllocations.reduce((sum, item) => sum + item.count, 0),
+    [examCustomAllocations]
+  );
+
+  const updateChapterExamCount = useCallback(
+    (chapterName: string, maxChapterCount: number, rawNext: number) => {
+      const clampedChapter = Math.max(
+        0,
+        Math.min(maxChapterCount, Number.isFinite(rawNext) ? Math.floor(rawNext) : 0)
+      );
+      setExamChapterCounts((prev) => {
+        const currentVal = prev[chapterName] ?? 0;
+        const otherTotal = (meta?.chapters ?? []).reduce((sum, ch) => {
+          if (ch.name === chapterName) return sum;
+          return sum + Math.max(0, Math.min(ch.count, Math.floor(prev[ch.name] ?? 0)));
+        }, 0);
+        const remainingGlobal = Math.max(0, MAX_EXAM_QUESTIONS - otherTotal);
+        const finalVal = Math.min(clampedChapter, remainingGlobal);
+        if (finalVal === currentVal) return prev;
+        const next = { ...prev };
+        if (finalVal <= 0) {
+          delete next[chapterName];
+        } else {
+          next[chapterName] = finalVal;
+        }
+        saveExamCustom(urlSubject, next, examShuffleQuestions);
+        return next;
+      });
+    },
+    [meta, urlSubject, examShuffleQuestions]
+  );
+
+  const distributeExamCountsEvenly = useCallback(() => {
+    if (!meta || meta.chapters.length === 0) return;
+    const target = Math.min(
+      examCount,
+      MAX_EXAM_QUESTIONS,
+      meta.chapters.reduce((sum, ch) => sum + ch.count, 0)
+    );
+    const next: Record<string, number> = {};
+    let remaining = target;
+    let progress = true;
+    while (remaining > 0 && progress) {
+      progress = false;
+      for (const ch of meta.chapters) {
+        if (remaining <= 0) break;
+        const cur = next[ch.name] ?? 0;
+        if (cur < ch.count) {
+          next[ch.name] = cur + 1;
+          remaining -= 1;
+          progress = true;
+        }
+      }
+    }
+    setExamChapterCounts(next);
+    saveExamCustom(urlSubject, next, examShuffleQuestions);
+  }, [meta, examCount, urlSubject, examShuffleQuestions]);
+
   const handleStartExam = useCallback(async () => {
     if (!urlSubject) return;
+    if (examAdvanced) {
+      if (examCustomTotal <= 0) {
+        pushToast({
+          kind: 'info',
+          title: 'Chưa chọn số câu hỏi',
+          description: 'Hãy nhập số câu (> 0) cho ít nhất 1 phần kiến thức.',
+        });
+        return;
+      }
+      if (examCustomTotal > MAX_EXAM_QUESTIONS) {
+        pushToast({
+          kind: 'error',
+          title: `Tổng số câu vượt quá giới hạn ${MAX_EXAM_QUESTIONS}`,
+        });
+        return;
+      }
+    }
     setExamStarting(true);
     setExamResult(null);
     try {
-      const res = await api.createRandomExam({
-        subject: urlSubject,
-        ...(examChapters.length > 0 ? { chapters: examChapters } : {}),
-        count: examCount,
-        duration_sec: examMinutes * 60,
-        mistakes_only: examMistakesOnly,
-      });
+      const res = await api.createRandomExam(
+        examAdvanced
+          ? {
+              subject: urlSubject,
+              chapter_counts: examCustomAllocations,
+              shuffle_questions: examShuffleQuestions,
+              count: examCustomTotal,
+              duration_sec: examMinutes * 60,
+              mistakes_only: examMistakesOnly,
+            }
+          : {
+              subject: urlSubject,
+              ...(examChapters.length > 0 ? { chapters: examChapters } : {}),
+              count: examCount,
+              duration_sec: examMinutes * 60,
+              mistakes_only: examMistakesOnly,
+            }
+      );
       if (!res.questions || res.questions.length === 0) {
         pushToast({
           kind: 'info',
@@ -814,6 +976,13 @@ export function QuizPage() {
           description: 'Thử bỏ lọc "Chỉ lấy câu hay sai" hoặc chọn thêm phần.',
         });
         return;
+      }
+      if (examAdvanced && res.questions.length < examCustomTotal) {
+        pushToast({
+          kind: 'info',
+          title: `Đã tạo đề gồm ${res.questions.length}/${examCustomTotal} câu`,
+          description: 'Một số phần không đủ câu hỏi khớp bộ lọc hiện tại.',
+        });
       }
       setActiveExam({
         ...res,
@@ -836,6 +1005,10 @@ export function QuizPage() {
     }
   }, [
     urlSubject,
+    examAdvanced,
+    examCustomAllocations,
+    examCustomTotal,
+    examShuffleQuestions,
     examChapters,
     examCount,
     examMinutes,
@@ -1606,7 +1779,11 @@ export function QuizPage() {
                                 >
                                   {optionLetter(oIdx)}
                                 </span>
-                                <span className="flex-1">{opt}</span>
+                                <MarkdownView
+                                  content={opt}
+                                  inline
+                                  className="flex-1 min-w-0 leading-snug"
+                                />
                                 {isCor && <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
                                 {!isCor && isSel && <X className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
                               </div>
@@ -1823,7 +2000,11 @@ export function QuizPage() {
                               >
                                 {optionLetter(oIdx)}
                               </span>
-                              <span className="flex-1 leading-snug">{opt}</span>
+                              <MarkdownView
+                                content={opt}
+                                inline
+                                className="flex-1 min-w-0 leading-snug"
+                              />
                               {currentCheck && isCorrectOpt && (
                                 <CheckCircle2
                                   className="w-4 h-4 text-emerald-500 shrink-0"
@@ -2356,28 +2537,53 @@ export function QuizPage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">
-                Số câu hỏi
-              </label>
-              <div className="flex flex-wrap gap-2">
-                {[10, 20, 40, 60].map((n) => (
-                  <button
-                    key={n}
-                    type="button"
-                    aria-pressed={examCount === n}
-                    onClick={() => setExamCount(n)}
-                    className={`px-3.5 py-1.5 rounded-lg text-xs font-mono font-semibold border transition-colors ${
-                      examCount === n
-                        ? 'bg-blue-600 text-white border-blue-600'
-                        : 'border-slate-200 dark:border-[#30363D] text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/[0.04]'
+            {examAdvanced ? (
+              <div>
+                <span className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">
+                  Tổng số câu (Tùy chỉnh)
+                </span>
+                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-blue-500/35 bg-blue-500/[0.07] text-xs">
+                  <SlidersHorizontal className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+                  <span
+                    className={`font-mono font-bold tabular-nums ${
+                      examCustomTotal === 0
+                        ? 'text-amber-600 dark:text-amber-400'
+                        : examCustomTotal > MAX_EXAM_QUESTIONS
+                          ? 'text-rose-600 dark:text-rose-400'
+                          : 'text-blue-600 dark:text-blue-400'
                     }`}
                   >
-                    {n} câu
-                  </button>
-                ))}
+                    {examCustomTotal} câu
+                  </span>
+                  <span className="text-slate-500 dark:text-slate-400">
+                    ({examCustomAllocations.length} phần · tối đa {MAX_EXAM_QUESTIONS})
+                  </span>
+                </div>
               </div>
-            </div>
+            ) : (
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">
+                  Số câu hỏi
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  {[10, 20, 30, 40, 60].map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      aria-pressed={examCount === n}
+                      onClick={() => setExamCount(n)}
+                      className={`px-3.5 py-1.5 rounded-lg text-xs font-mono font-semibold border transition-colors ${
+                        examCount === n
+                          ? 'bg-blue-600 text-white border-blue-600'
+                          : 'border-slate-200 dark:border-[#30363D] text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/[0.04]'
+                      }`}
+                    >
+                      {n} câu
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <div>
               <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">
@@ -2404,69 +2610,201 @@ export function QuizPage() {
           </div>
 
           {meta && meta.chapters.length > 0 && (
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-                  Giới hạn phần kiến thức (bỏ trống = trộn tất cả)
-                </span>
-                {examChapters.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setExamChapters([])}
-                    className="text-xs text-blue-600 dark:text-blue-400 hover:underline"
-                  >
-                    Bỏ chọn ({examChapters.length})
-                  </button>
-                )}
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {meta.chapters.map((ch) => {
-                  const checked = examChapters.includes(ch.name);
-                  return (
+            examAdvanced ? (
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                    Phân bổ số câu cho từng phần (nhập 0 để bỏ qua phần đó)
+                  </span>
+                  <div className="flex items-center gap-3 text-xs">
                     <button
-                      key={ch.name}
                       type="button"
-                      aria-pressed={checked}
-                      onClick={() =>
-                        setExamChapters((prev) =>
-                          prev.includes(ch.name)
-                            ? prev.filter((x) => x !== ch.name)
-                            : [...prev, ch.name]
-                        )
-                      }
-                      className={`px-3 py-1 rounded-md text-xs border transition-colors ${
-                        checked
-                          ? 'bg-blue-500/15 border-blue-500/50 text-blue-700 dark:text-blue-300 font-medium'
-                          : 'border-slate-200 dark:border-[#30363D] text-slate-600 dark:text-slate-400 hover:border-slate-300'
-                      }`}
+                      onClick={distributeExamCountsEvenly}
+                      className="text-blue-600 dark:text-blue-400 hover:underline font-medium"
                     >
-                      {ch.name} ({ch.count})
+                      Chia đều {examCount} câu
                     </button>
-                  );
-                })}
+                    {examCustomTotal > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setExamChapterCounts({});
+                          saveExamCustom(urlSubject, {}, examShuffleQuestions);
+                        }}
+                        className="text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 hover:underline"
+                      >
+                        Đặt lại 0
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                  {meta.chapters.map((ch) => {
+                    const val = Math.max(
+                      0,
+                      Math.min(ch.count, Math.floor(examChapterCounts[ch.name] ?? 0))
+                    );
+                    const isActive = val > 0;
+                    return (
+                      <div
+                        key={ch.name}
+                        className={`flex items-center justify-between gap-3 px-3 py-2 rounded-lg border transition-colors ${
+                          isActive
+                            ? 'border-blue-500/45 bg-blue-500/[0.06]'
+                            : 'border-slate-200 dark:border-[#30363D] bg-slate-50/50 dark:bg-white/[0.02]'
+                        }`}
+                      >
+                        <div className="min-w-0 flex-1">
+                          <div className="text-xs font-medium text-slate-800 dark:text-slate-200 leading-snug truncate" title={ch.name}>
+                            {ch.name}
+                          </div>
+                          <div className="text-[11px] font-mono text-slate-400 dark:text-slate-500">
+                            Tối đa {ch.count} câu
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            disabled={val <= 0}
+                            aria-label={`Giảm số câu cho ${ch.name}`}
+                            onClick={() => updateChapterExamCount(ch.name, ch.count, val - 1)}
+                            className="w-7 h-7 rounded-md border border-slate-200 dark:border-[#30363D] bg-white dark:bg-[#111726] flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.06] disabled:opacity-35 disabled:cursor-not-allowed transition-colors"
+                          >
+                            <Minus className="w-3 h-3" aria-hidden="true" />
+                          </button>
+                          <input
+                            type="number"
+                            inputMode="numeric"
+                            min={0}
+                            max={ch.count}
+                            aria-label={`Số câu cho ${ch.name}`}
+                            value={val}
+                            onFocus={(e) => e.currentTarget.select()}
+                            onChange={(e) => {
+                              const parsed = e.target.value === '' ? 0 : Number.parseInt(e.target.value, 10);
+                              updateChapterExamCount(ch.name, ch.count, Number.isNaN(parsed) ? 0 : parsed);
+                            }}
+                            className="w-12 h-7 rounded-md border border-slate-200 dark:border-[#30363D] bg-white dark:bg-[#0D1117] text-center font-mono text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-blue-500 tabular-nums [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                          />
+                          <button
+                            type="button"
+                            disabled={val >= ch.count || examCustomTotal >= MAX_EXAM_QUESTIONS}
+                            aria-label={`Tăng số câu cho ${ch.name}`}
+                            onClick={() => updateChapterExamCount(ch.name, ch.count, val + 1)}
+                            className="w-7 h-7 rounded-md border border-slate-200 dark:border-[#30363D] bg-white dark:bg-[#111726] flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.06] disabled:opacity-35 disabled:cursor-not-allowed transition-colors"
+                          >
+                            <Plus className="w-3 h-3" aria-hidden="true" />
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <label className="inline-flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={examShuffleQuestions}
+                    onChange={(e) => {
+                      const nextShuffle = e.target.checked;
+                      setExamShuffleQuestions(nextShuffle);
+                      saveExamCustom(urlSubject, examChapterCounts, nextShuffle);
+                    }}
+                    className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                  />
+                  <span>Trộn ngẫu nhiên thứ tự câu giữa các phần (bỏ tích để xếp theo từng phần)</span>
+                </label>
               </div>
-            </div>
+            ) : (
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                    Giới hạn phần kiến thức (bỏ trống = trộn tất cả)
+                  </span>
+                  {examChapters.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setExamChapters([])}
+                      className="text-xs text-blue-600 dark:text-blue-400 hover:underline"
+                    >
+                      Bỏ chọn ({examChapters.length})
+                    </button>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {meta.chapters.map((ch) => {
+                    const checked = examChapters.includes(ch.name);
+                    return (
+                      <button
+                        key={ch.name}
+                        type="button"
+                        aria-pressed={checked}
+                        onClick={() =>
+                          setExamChapters((prev) =>
+                            prev.includes(ch.name)
+                              ? prev.filter((x) => x !== ch.name)
+                              : [...prev, ch.name]
+                          )
+                        }
+                        className={`px-3 py-1 rounded-md text-xs border transition-colors ${
+                          checked
+                            ? 'bg-blue-500/15 border-blue-500/50 text-blue-700 dark:text-blue-300 font-medium'
+                            : 'border-slate-200 dark:border-[#30363D] text-slate-600 dark:text-slate-400 hover:border-slate-300'
+                        }`}
+                      >
+                        {ch.name} ({ch.count})
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-[#21262D]">
-            <label className="inline-flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer select-none">
-              <input
-                type="checkbox"
-                checked={examMistakesOnly}
-                onChange={(e) => setExamMistakesOnly(e.target.checked)}
-                className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-              />
-              <span>Chỉ lấy các câu hay làm sai ({mistakeTotal} câu)</span>
-            </label>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <label className="inline-flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={examMistakesOnly}
+                  onChange={(e) => setExamMistakesOnly(e.target.checked)}
+                  className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                />
+                <span>Chỉ lấy các câu hay làm sai ({mistakeTotal} câu)</span>
+              </label>
+
+              {meta && meta.chapters.length > 0 && (
+                <label className="inline-flex items-center gap-2 text-xs font-medium text-blue-600 dark:text-blue-400 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={examAdvanced}
+                    onChange={(e) => setExamAdvanced(e.target.checked)}
+                    className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                  />
+                  <span>Nâng cao: tùy chỉnh số câu từng phần</span>
+                </label>
+              )}
+            </div>
 
             <button
               type="button"
-              disabled={examStarting}
+              disabled={
+                examStarting ||
+                (examAdvanced && (examCustomTotal <= 0 || examCustomTotal > MAX_EXAM_QUESTIONS))
+              }
               onClick={handleStartExam}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-sm font-semibold transition-colors"
             >
               <Play className="w-4 h-4" aria-hidden="true" />
-              <span>{examStarting ? 'Đang tạo đề...' : 'Bắt đầu làm bài thi'}</span>
+              <span>
+                {examStarting
+                  ? 'Đang tạo đề...'
+                  : examAdvanced
+                    ? `Bắt đầu làm bài thi (${examCustomTotal} câu)`
+                    : 'Bắt đầu làm bài thi'}
+              </span>
             </button>
           </div>
         </div>

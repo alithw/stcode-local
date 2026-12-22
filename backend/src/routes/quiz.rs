@@ -11,9 +11,9 @@ use sqlx::{QueryBuilder, Row, Sqlite};
 
 use crate::error::{AppError, AppResult};
 use crate::models::{
-    QuizAttemptSummary, QuizBookmarkRequest, QuizBookmarkResponse, QuizChapterCount,
-    QuizCheckSingleRequest, QuizCheckSingleResponse, QuizMetaResponse, QuizQuestionDto,
-    QuizQuestionsResponse, QuizRandomExamRequest, QuizRandomExamResponse,
+    QuizAttemptSummary, QuizBookmarkRequest, QuizBookmarkResponse, QuizChapterAllocation,
+    QuizChapterCount, QuizCheckSingleRequest, QuizCheckSingleResponse, QuizMetaResponse,
+    QuizQuestionDto, QuizQuestionsResponse, QuizRandomExamRequest, QuizRandomExamResponse,
     QuizResetProgressRequest, QuizReviewItem, QuizSubjectSummary, QuizSubmitAttemptRequest,
     QuizSubmitAttemptResponse,
 };
@@ -410,6 +410,32 @@ pub async fn check_single_quiz(
     }))
 }
 
+fn normalize_chapter_allocations(
+    raw: Vec<QuizChapterAllocation>,
+) -> Vec<(String, usize)> {
+    let mut order: Vec<String> = Vec::new();
+    let mut counts: HashMap<String, usize> = HashMap::new();
+
+    for item in raw {
+        let name = item.chapter.trim().to_string();
+        if name.is_empty() || item.count <= 0 {
+            continue;
+        }
+        let add = item.count as usize;
+        if let Some(existing) = counts.get_mut(&name) {
+            *existing = existing.saturating_add(add);
+        } else {
+            order.push(name.clone());
+            counts.insert(name, add);
+        }
+    }
+
+    order
+        .into_iter()
+        .filter_map(|name| counts.remove(&name).map(|cnt| (name, cnt)))
+        .collect()
+}
+
 pub async fn create_random_exam(
     State(state): State<AppState>,
     Json(req): Json<QuizRandomExamRequest>,
@@ -421,10 +447,32 @@ pub async fn create_random_exam(
         .filter(|s| !s.is_empty())
         .unwrap_or("sql")
         .to_lowercase();
-    let count = req.count.unwrap_or(20).clamp(1, 200) as usize;
     let duration_sec = req.duration_sec.unwrap_or(1800).max(60);
     let mistakes_only = req.mistakes_only.unwrap_or(false);
-    let chapters = req.chapters.unwrap_or_default();
+    let shuffle_questions = req.shuffle_questions.unwrap_or(true);
+
+    let custom_allocations = req
+        .chapter_counts
+        .map(normalize_chapter_allocations);
+
+    let (chapters_filter, effective_count): (Vec<String>, usize) =
+        if let Some(ref allocs) = custom_allocations {
+            if allocs.is_empty() {
+                return Err(AppError::BadRequest(
+                    "Please select at least 1 question across chapters".into(),
+                ));
+            }
+            let total_req: usize = allocs.iter().map(|(_, c)| *c).sum();
+            if total_req > 200 {
+                return Err(AppError::BadRequest(
+                    "Total custom question count cannot exceed 200".into(),
+                ));
+            }
+            (allocs.iter().map(|(ch, _)| ch.clone()).collect(), total_req)
+        } else {
+            let count = req.count.unwrap_or(20).clamp(1, 200) as usize;
+            (req.chapters.unwrap_or_default(), count)
+        };
 
     let mut qb: QueryBuilder<Sqlite> = QueryBuilder::new(
         r#"
@@ -438,10 +486,10 @@ pub async fn create_random_exam(
     }
     qb.push("WHERE LOWER(q.subject) = ").push_bind(&subject);
 
-    if !chapters.is_empty() {
+    if !chapters_filter.is_empty() {
         qb.push(" AND q.chapter IN (");
         let mut sep = qb.separated(", ");
-        for ch in &chapters {
+        for ch in &chapters_filter {
             sep.push_bind(ch);
         }
         qb.push(")");
@@ -480,17 +528,48 @@ pub async fn create_random_exam(
         ));
     }
 
-    {
-        let mut rng = rand::thread_rng();
-        pool_questions.shuffle(&mut rng);
-    }
-    pool_questions.truncate(count);
+    let selected_questions: Vec<QuizQuestionDto> = if let Some(ref allocs) = custom_allocations {
+        let mut grouped: HashMap<String, Vec<QuizQuestionDto>> = HashMap::new();
+        for q in pool_questions {
+            grouped.entry(q.chapter.clone()).or_default().push(q);
+        }
 
-    let question_ids: Vec<i64> = pool_questions.iter().map(|q| q.id).collect();
+        let mut picked: Vec<QuizQuestionDto> = Vec::with_capacity(effective_count);
+        let mut rng = rand::thread_rng();
+        for (chapter_name, want_count) in allocs {
+            if let Some(mut bucket) = grouped.remove(chapter_name) {
+                bucket.shuffle(&mut rng);
+                bucket.truncate(*want_count);
+                picked.extend(bucket);
+            }
+        }
+        if picked.is_empty() {
+            return Err(AppError::BadRequest(
+                "No matching quiz questions found for the selected criteria".into(),
+            ));
+        }
+        if shuffle_questions {
+            picked.shuffle(&mut rng);
+        }
+        picked
+    } else {
+        {
+            let mut rng = rand::thread_rng();
+            pool_questions.shuffle(&mut rng);
+        }
+        pool_questions.truncate(effective_count);
+        pool_questions
+    };
+
+    let question_ids: Vec<i64> = selected_questions.iter().map(|q| q.id).collect();
     let config_json = serde_json::to_string(&json!({
         "subject": subject,
-        "chapters": chapters,
-        "count": count,
+        "chapters": chapters_filter,
+        "chapter_counts": custom_allocations.as_ref().map(|allocs| {
+            allocs.iter().map(|(ch, c)| json!({ "chapter": ch, "count": c })).collect::<Vec<_>>()
+        }),
+        "shuffle_questions": shuffle_questions,
+        "count": effective_count,
         "duration_sec": duration_sec,
         "mistakes_only": mistakes_only,
     }))
@@ -509,7 +588,7 @@ pub async fn create_random_exam(
     .bind(&subject)
     .bind(&config_json)
     .bind(&qids_json)
-    .bind(pool_questions.len() as i64)
+    .bind(selected_questions.len() as i64)
     .bind(duration_sec)
     .execute(&state.pool)
     .await?;
@@ -519,7 +598,7 @@ pub async fn create_random_exam(
     Ok(Json(QuizRandomExamResponse {
         attempt_id,
         duration_sec,
-        questions: pool_questions,
+        questions: selected_questions,
     }))
 }
 
@@ -876,4 +955,38 @@ pub async fn reset_quiz_progress(
     };
 
     Ok(Json(json!({ "ok": true, "deleted_count": deleted })))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn normalize_chapter_allocations_merges_and_preserves_order() {
+        let input = vec![
+            QuizChapterAllocation { chapter: "  Chương 2: ER  ".into(), count: 5 },
+            QuizChapterAllocation { chapter: "Chương 4: Đại số".into(), count: 0 },
+            QuizChapterAllocation { chapter: "Chương 5: Chuẩn hóa".into(), count: 10 },
+            QuizChapterAllocation { chapter: "   ".into(), count: 3 },
+            QuizChapterAllocation { chapter: "Chương 2: ER".into(), count: 2 },
+            QuizChapterAllocation { chapter: "Chương 3: Quan hệ".into(), count: -4 },
+        ];
+        let out = normalize_chapter_allocations(input);
+        assert_eq!(
+            out,
+            vec![
+                ("Chương 2: ER".to_string(), 7),
+                ("Chương 5: Chuẩn hóa".to_string(), 10),
+            ]
+        );
+    }
+
+    #[test]
+    fn normalize_chapter_allocations_empty_when_all_zero() {
+        let input = vec![
+            QuizChapterAllocation { chapter: "Chương 1".into(), count: 0 },
+            QuizChapterAllocation { chapter: "Chương 2".into(), count: -1 },
+        ];
+        assert!(normalize_chapter_allocations(input).is_empty());
+    }
 }
