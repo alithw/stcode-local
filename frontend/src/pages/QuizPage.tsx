@@ -45,6 +45,10 @@ import type {
 import { MarkdownView } from '../components/MarkdownView';
 import { HighlightedCode } from '../components/HighlightedCode';
 import { EmptyState, ErrorBanner, SkeletonCard } from '../components/EmptyState';
+import {
+  createQuizShortcutController,
+  type QuizShortcutAction,
+} from '../lib/quizShortcuts';
 
 type QuizSessionMode = 'study' | 'mistakes' | 'bookmarks' | 'exam';
 
@@ -435,7 +439,7 @@ export function QuizPage() {
     }
   }, [inSession, sessionMode, urlSubject, urlChapter, sessionIdx, sessionQuestions.length]);
 
-  const loadMoreSessionQuestions = useCallback(async () => {
+  const loadMoreSessionQuestions = useCallback(async (): Promise<QuizQuestion[]> => {
     if (
       !urlSubject ||
       sessionMode === 'mistakes' ||
@@ -443,7 +447,7 @@ export function QuizPage() {
       sessionLoadingMore ||
       sessionQuestions.length >= sessionTotal
     ) {
-      return;
+      return [];
     }
     setSessionLoadingMore(true);
     try {
@@ -487,8 +491,10 @@ export function QuizPage() {
         }
         return next;
       });
+      return more;
     } catch {
       // ignore transient pagination error
+      return [];
     } finally {
       setSessionLoadingMore(false);
     }
@@ -826,6 +832,57 @@ export function QuizPage() {
     [sessionMode, activeExam, sessionQuestions.length, sessionTotal, loadMoreSessionQuestions]
   );
 
+  const goToNextUnanswered = useCallback(async () => {
+    const list = sessionMode === 'exam' ? activeExam?.questions ?? [] : sessionQuestions;
+    const isAnswered = (q: QuizQuestion) =>
+      sessionMode === 'exam' ? (examAnswers[q.id]?.length ?? 0) > 0 : Boolean(sessionChecks[q.id]);
+
+    const idxNow = sessionMode === 'exam' ? examQIdx : sessionIdx;
+    for (let i = idxNow + 1; i < list.length; i++) {
+      if (!isAnswered(list[i])) {
+        goToSessionIndex(i);
+        return;
+      }
+    }
+    if (sessionMode !== 'exam' && sessionQuestions.length < sessionTotal) {
+      const prevLen = sessionQuestions.length;
+      const more = await loadMoreSessionQuestions();
+      const nextUnansweredRel = more.findIndex(
+        (q) =>
+          !sessionChecks[q.id] &&
+          !(q.study_selected && q.study_selected.length > 0 && q.correct_answers)
+      );
+      if (nextUnansweredRel >= 0) {
+        setSessionIdx(prevLen + nextUnansweredRel);
+        return;
+      }
+    }
+    for (let i = 0; i < idxNow; i++) {
+      if (!isAnswered(list[i])) {
+        goToSessionIndex(i);
+        return;
+      }
+    }
+    if (list.length > 0) {
+      pushToast({
+        kind: 'info',
+        title: 'Đã hoàn thành tất cả câu hỏi trong phiên này',
+      });
+    }
+  }, [
+    sessionMode,
+    activeExam,
+    sessionQuestions,
+    sessionTotal,
+    examAnswers,
+    sessionChecks,
+    examQIdx,
+    sessionIdx,
+    goToSessionIndex,
+    loadMoreSessionQuestions,
+    pushToast,
+  ]);
+
   // Active question references for Stage 3
   const currentQuestionsList =
     sessionMode === 'exam' ? activeExam?.questions ?? [] : sessionQuestions;
@@ -846,115 +903,102 @@ export function QuizPage() {
       : Boolean(bookmarksMap[currentQ.id])
     : false;
 
-  // Stage 3 Keyboard shortcuts
+  // Stage 3 Keyboard shortcuts (IME-safe for both Telex & VNI)
+  const shortcutHandlerRef = useRef<
+    (action: QuizShortcutAction, meta: { isInteractiveTarget: boolean; repeat: boolean }) => void
+  >(() => {});
+  shortcutHandlerRef.current = (action, { isInteractiveTarget }) => {
+    if (action.type === 'escape') {
+      if (mapOpen) {
+        setMapOpen(false);
+      } else if (confirmResetKey) {
+        setConfirmResetKey(null);
+      }
+      return;
+    }
+
+    if (action.type === 'map') {
+      setMapOpen((prev) => !prev);
+      return;
+    }
+
+    if (action.type === 'unanswered') {
+      void goToNextUnanswered();
+      return;
+    }
+
+    if (!currentQ) return;
+
+    if (action.type === 'flag') {
+      handleToggleBookmark(currentQ.id);
+      return;
+    }
+
+    if (action.type === 'retry') {
+      if (sessionMode !== 'exam' && (currentCheck || currentPicked.length > 0)) {
+        handleRetrySingleQuestion(currentQ.id);
+      }
+      return;
+    }
+
+    if (action.type === 'prev') {
+      if (currentIdx > 0) {
+        goToSessionIndex(currentIdx - 1);
+      }
+      return;
+    }
+
+    if (action.type === 'next') {
+      if (currentIdx + 1 < currentTotal) {
+        goToSessionIndex(currentIdx + 1);
+      }
+      return;
+    }
+
+    if (action.type === 'opt') {
+      if (action.index >= 0 && action.index < currentQ.options.length) {
+        handleOptionSelect(currentQ, action.index);
+      }
+      return;
+    }
+
+    if (action.type === 'submitOrNext' && !isInteractiveTarget && sessionMode !== 'exam') {
+      if (!currentCheck && isQuestionMulti(currentQ) && currentPicked.length > 0 && action.key === 'Enter') {
+        submitSingleAnswer(currentQ, currentPicked);
+      } else if (currentCheck && currentIdx + 1 < currentTotal) {
+        goToSessionIndex(currentIdx + 1);
+      }
+    }
+  };
+
   useEffect(() => {
     if (!inSession || paletteOpen) return;
     if (sessionMode === 'exam' && examResult) return;
 
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
-      const target = e.target as HTMLElement | null;
-      if (
-        target &&
-        (target.tagName === 'INPUT' ||
-          target.tagName === 'TEXTAREA' ||
-          target.tagName === 'SELECT' ||
-          target.isContentEditable)
-      ) {
-        return;
-      }
+    const controller = createQuizShortcutController({
+      onAction: (action, meta) => shortcutHandlerRef.current(action, meta),
+      isEnabled: () => true,
+    });
 
-      if (e.key === 'Escape') {
-        if (mapOpen) {
-          e.preventDefault();
-          setMapOpen(false);
-        } else if (confirmResetKey) {
-          e.preventDefault();
-          setConfirmResetKey(null);
-        }
-        return;
-      }
-
-      const key = e.key.toLowerCase();
-
-      if (key === 'm' || key === 'g') {
-        e.preventDefault();
-        setMapOpen((prev) => !prev);
-        return;
-      }
-
-      if (!currentQ) return;
-
-      if (key === 'b' || key === 'f') {
-        e.preventDefault();
-        handleToggleBookmark(currentQ.id);
-        return;
-      }
-
-      if (e.key === 'ArrowLeft') {
-        if (currentIdx > 0) {
-          e.preventDefault();
-          goToSessionIndex(currentIdx - 1);
-        }
-        return;
-      }
-
-      if (e.key === 'ArrowRight') {
-        if (currentIdx + 1 < currentTotal) {
-          e.preventDefault();
-          goToSessionIndex(currentIdx + 1);
-        }
-        return;
-      }
-
-      // Option shortcuts 1-9 or A-I
-      let optionIdx = -1;
-      if (key >= '1' && key <= '9') {
-        optionIdx = Number(key) - 1;
-      } else if (key >= 'a' && key <= 'i') {
-        optionIdx = key.charCodeAt(0) - 97;
-      }
-      if (optionIdx >= 0 && optionIdx < currentQ.options.length) {
-        e.preventDefault();
-        handleOptionSelect(currentQ, optionIdx);
-        return;
-      }
-
-      // Enter / Space: submit multi-select or advance when checked (skip if focus is on button/link)
-      const isInteractiveEl =
-        target instanceof HTMLButtonElement || target instanceof HTMLAnchorElement;
-      if (!isInteractiveEl && (e.key === 'Enter' || e.key === ' ')) {
-        if (sessionMode !== 'exam') {
-          if (!currentCheck && isQuestionMulti(currentQ) && currentPicked.length > 0 && e.key === 'Enter') {
-            e.preventDefault();
-            submitSingleAnswer(currentQ, currentPicked);
-          } else if (currentCheck && currentIdx + 1 < currentTotal) {
-            e.preventDefault();
-            goToSessionIndex(currentIdx + 1);
-          }
-        }
-      }
+    const onKeyDown = (e: KeyboardEvent) => controller.handleKeyDown(e);
+    const onKeyUp = (e: KeyboardEvent) => controller.handleKeyUp(e);
+    const onReset = () => controller.reset();
+    const onVisibility = () => {
+      if (document.hidden) controller.reset();
     };
 
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [
-    inSession,
-    paletteOpen,
-    sessionMode,
-    examResult,
-    mapOpen,
-    confirmResetKey,
-    currentQ,
-    currentIdx,
-    currentTotal,
-    currentCheck,
-    currentPicked,
-    handleToggleBookmark,
-    goToSessionIndex,
-    handleOptionSelect,
-    submitSingleAnswer,
-  ]);
+    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', onReset);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      controller.reset();
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', onReset);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [inSession, paletteOpen, sessionMode, examResult]);
 
   const activeSubjectInfo = useMemo(
     () => subjects.find((s) => s.subject.toLowerCase() === urlSubject) ?? null,
@@ -1422,7 +1466,7 @@ export function QuizPage() {
                   sessionMode === 'mistakes'
                     ? 'Tuyệt vời! Bạn đã nắm vững toàn bộ câu hỏi đã từng làm sai.'
                     : sessionMode === 'bookmarks'
-                      ? 'Bấm "Đánh dấu xem lại" hoặc phím B khi làm bài để lưu câu khó vào đây.'
+                      ? 'Bấm "Đánh dấu xem lại" hoặc phím F khi làm bài để lưu câu khó vào đây.'
                       : 'Quay lại menu phần để chọn một chương khác.'
                 }
                 action={
@@ -1473,6 +1517,7 @@ export function QuizPage() {
                         type="button"
                         aria-pressed={isCurrentBookmarked}
                         disabled={bookmarkBusyId === currentQ.id}
+                        title="Đánh dấu xem lại (phím F)"
                         onClick={() => handleToggleBookmark(currentQ.id)}
                         className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium border transition-colors ${
                           isCurrentBookmarked
@@ -1623,6 +1668,7 @@ export function QuizPage() {
                           <div className="flex items-center gap-2">
                             <button
                               type="button"
+                              title="Làm lại câu này (phím R)"
                               onClick={() => handleRetrySingleQuestion(currentQ.id)}
                               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-white/80 dark:bg-white/[0.08] border border-current/20 hover:bg-white dark:hover:bg-white/[0.14] transition-colors"
                             >
@@ -1700,6 +1746,7 @@ export function QuizPage() {
                 <button
                   type="button"
                   disabled={currentIdx <= 0}
+                  title="Câu trước (Q hoặc ←)"
                   onClick={() => goToSessionIndex(currentIdx - 1)}
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-200 dark:border-[#242E44] bg-white dark:bg-[#111726] text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#192236] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 >
@@ -1707,24 +1754,42 @@ export function QuizPage() {
                   <span>Câu trước</span>
                 </button>
 
-                <div className="hidden md:flex items-center gap-3 text-[11px] text-slate-400 dark:text-slate-500">
+                <div className="hidden md:flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-slate-400 dark:text-slate-500">
                   <span>
                     <kbd className="px-1.5 py-0.5 rounded border border-slate-200 dark:border-[#242E44] font-mono text-[10px]">
-                      A–E
+                      1–5
+                    </kbd>{' '}
+                    /{' '}
+                    <kbd className="px-1.5 py-0.5 rounded border border-slate-200 dark:border-[#242E44] font-mono text-[10px]">
+                      A–D
                     </kbd>{' '}
                     Chọn
                   </span>
                   <span>
                     <kbd className="px-1.5 py-0.5 rounded border border-slate-200 dark:border-[#242E44] font-mono text-[10px]">
-                      ←/→
+                      Q/E
                     </kbd>{' '}
-                    Chuyển câu
+                    Chuyển
                   </span>
                   <span>
                     <kbd className="px-1.5 py-0.5 rounded border border-slate-200 dark:border-[#242E44] font-mono text-[10px]">
-                      B
+                      F
                     </kbd>{' '}
                     Đánh dấu
+                  </span>
+                  {sessionMode !== 'exam' && (
+                    <span>
+                      <kbd className="px-1.5 py-0.5 rounded border border-slate-200 dark:border-[#242E44] font-mono text-[10px]">
+                        R
+                      </kbd>{' '}
+                      Làm lại
+                    </span>
+                  )}
+                  <span>
+                    <kbd className="px-1.5 py-0.5 rounded border border-slate-200 dark:border-[#242E44] font-mono text-[10px]">
+                      T
+                    </kbd>{' '}
+                    Chưa làm
                   </span>
                   <span>
                     <kbd className="px-1.5 py-0.5 rounded border border-slate-200 dark:border-[#242E44] font-mono text-[10px]">
@@ -1748,6 +1813,7 @@ export function QuizPage() {
                   <button
                     type="button"
                     disabled={currentIdx + 1 >= currentTotal || sessionLoadingMore}
+                    title="Câu tiếp theo (E hoặc →)"
                     onClick={() => goToSessionIndex(currentIdx + 1)}
                     className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-200 dark:border-[#242E44] bg-white dark:bg-[#111726] text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#192236] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                   >
