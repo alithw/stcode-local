@@ -1,10 +1,19 @@
-export type Subject = 'python' | 'java' | 'sql';
+export type Subject = 'python' | 'java' | 'sql' | 'dsa';
 export type Difficulty = 'warmup' | 'easy' | 'medium' | 'hard';
 export type LessonType = 'reading' | 'guided' | 'practice';
 export type ProblemStatus = 'ac' | 'attempted' | 'todo';
 export type InputMode = 'stdin' | 'file' | 'multi_file' | 'sql';
 export type SqlDialect = 'tsql' | 'mysql';
-export type JudgeLanguage = 'python' | 'java' | 'tsql' | 'mysql';
+export type JudgeLanguage =
+  | 'c'
+  | 'cpp'
+  | 'python'
+  | 'java'
+  | 'javascript'
+  | 'go'
+  | 'rust'
+  | 'tsql'
+  | 'mysql';
 export type Verdict = 'AC' | 'WA' | 'TLE' | 'MLE' | 'RE' | 'CE' | 'PENDING' | 'ERR';
 
 export interface EngineStatus {
@@ -19,6 +28,11 @@ export interface HealthResponse {
   mariadb: EngineStatus;
   python_version: string | null;
   java_version: string | null;
+  c_version?: string | null;
+  cpp_version?: string | null;
+  node_version?: string | null;
+  go_version?: string | null;
+  rust_version?: string | null;
 }
 
 export interface CourseSummary {
@@ -209,6 +223,7 @@ export interface ProblemDetail {
   sql_dataset_slug?: string | null;
   supported_dialects?: SqlDialect[];
   supported_dialects_json?: string | null;
+  allowed_languages?: JudgeLanguage[];
   starter_code?: string | null;
   fixed_main_code?: string | null;
   fixed_main_mode?: string;

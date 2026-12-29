@@ -4,6 +4,7 @@ import { parseDatasetSchema } from '../api/client';
 import { useToast } from '../contexts/ToastContext';
 import { formatMemoryKb, formatRuntimeMs, formatRuntimeSec } from '../lib/codeExplanation';
 import { CodeEditor } from './CodeEditor';
+import type { MonacoEditorLanguage } from '../lib/monacoSetup';
 import type {
   JudgeLanguage,
   JudgeRunResponse,
@@ -18,6 +19,124 @@ import { VerdictBadge } from './VerdictBadge';
 import { VerticalEditorSplit } from './ResizableSplitPane';
 
 export type ConsoleTab = 'samples' | 'custom' | 'verdict';
+
+export interface LanguageMeta {
+  id: JudgeLanguage;
+  label: string;
+  shortLabel: string;
+  monaco: MonacoEditorLanguage;
+  fileAccept: string;
+}
+
+export const LANGUAGE_META: Record<JudgeLanguage, LanguageMeta> = {
+  cpp: {
+    id: 'cpp',
+    label: 'C++17 (G++)',
+    shortLabel: 'C++17',
+    monaco: 'cpp',
+    fileAccept: '.cpp,.cc,.cxx,.hpp,.hh,.h,.txt,text/x-c++src,text/plain',
+  },
+  c: {
+    id: 'c',
+    label: 'C11 (GCC)',
+    shortLabel: 'C11',
+    monaco: 'c',
+    fileAccept: '.c,.h,.txt,text/x-csrc,text/plain',
+  },
+  python: {
+    id: 'python',
+    label: 'Python 3',
+    shortLabel: 'Python 3',
+    monaco: 'python',
+    fileAccept: '.py,.txt,text/x-python,text/plain',
+  },
+  java: {
+    id: 'java',
+    label: 'Java 17',
+    shortLabel: 'Java',
+    monaco: 'java',
+    fileAccept: '.java,.txt,text/x-java-source,text/plain',
+  },
+  javascript: {
+    id: 'javascript',
+    label: 'JavaScript (Node)',
+    shortLabel: 'JavaScript',
+    monaco: 'javascript',
+    fileAccept: '.js,.mjs,.cjs,.txt,text/javascript,text/plain',
+  },
+  go: {
+    id: 'go',
+    label: 'Go',
+    shortLabel: 'Go',
+    monaco: 'go',
+    fileAccept: '.go,.txt,text/plain',
+  },
+  rust: {
+    id: 'rust',
+    label: 'Rust',
+    shortLabel: 'Rust',
+    monaco: 'rust',
+    fileAccept: '.rs,.txt,text/plain',
+  },
+  tsql: {
+    id: 'tsql',
+    label: 'T-SQL (SQL Server)',
+    shortLabel: 'T-SQL',
+    monaco: 'sql',
+    fileAccept: '.sql,.txt,application/sql,text/plain',
+  },
+  mysql: {
+    id: 'mysql',
+    label: 'MySQL (MariaDB)',
+    shortLabel: 'MySQL',
+    monaco: 'sql',
+    fileAccept: '.sql,.txt,application/sql,text/plain',
+  },
+};
+
+export const DEFAULT_DSA_LANGUAGES: JudgeLanguage[] = [
+  'cpp',
+  'c',
+  'python',
+  'java',
+  'javascript',
+  'go',
+  'rust',
+];
+
+export function normalizeJudgeLanguage(raw?: string | null): JudgeLanguage | null {
+  if (!raw) return null;
+  const norm = raw.trim().toLowerCase();
+  if (norm === 'c') return 'c';
+  if (norm === 'cpp' || norm === 'c++' || norm === 'cxx' || norm === 'cc') return 'cpp';
+  if (norm === 'python' || norm === 'python3' || norm === 'py') return 'python';
+  if (norm === 'java') return 'java';
+  if (norm === 'javascript' || norm === 'js' || norm === 'node' || norm === 'nodejs') {
+    return 'javascript';
+  }
+  if (norm === 'go' || norm === 'golang') return 'go';
+  if (norm === 'rust' || norm === 'rs') return 'rust';
+  if (norm === 'tsql' || norm === 't-sql') return 'tsql';
+  if (norm === 'mysql' || norm === 'mariadb') return 'mysql';
+  return null;
+}
+
+export function getAllowedLanguages(problem: ProblemDetail): JudgeLanguage[] {
+  if (Array.isArray(problem.allowed_languages) && problem.allowed_languages.length > 0) {
+    const unique: JudgeLanguage[] = [];
+    for (const raw of problem.allowed_languages) {
+      const normalized = normalizeJudgeLanguage(raw);
+      if (normalized && !unique.includes(normalized)) {
+        unique.push(normalized);
+      }
+    }
+    if (unique.length > 0) return unique;
+  }
+  if (problem.subject === 'dsa') return [...DEFAULT_DSA_LANGUAGES];
+  if (problem.subject === 'java') return ['java'];
+  if (problem.subject === 'sql') return parseSupportedDialects(problem);
+  return ['python'];
+}
 
 export function codeStorageKey(code: string, lang: JudgeLanguage): string {
   return `stcode:code:${code}:${lang}`;
@@ -313,13 +432,15 @@ export function CodeRunnerPanel({
   const [draggingFile, setDraggingFile] = useState(false);
 
   const supportedDialects = parseSupportedDialects(problem);
-  const monacoLanguage = language === 'python' ? 'python' : language === 'java' ? 'java' : 'sql';
-  const fileAccept =
-    language === 'python'
-      ? '.py,.txt,text/x-python,text/plain'
-      : language === 'java'
-      ? '.java,.txt,text/x-java-source,text/plain'
-      : '.sql,.txt,application/sql,text/plain';
+  const allowedLanguages = getAllowedLanguages(problem);
+  const langMeta = LANGUAGE_META[language] ?? LANGUAGE_META.cpp;
+  const monacoLanguage = langMeta.monaco;
+  const fileAccept = langMeta.fileAccept;
+  const starterCodeForCurrentLang =
+    problem.subject !== 'dsa' ||
+    language === (normalizeJudgeLanguage(problem.reference_lang) ?? 'cpp')
+      ? getOptionalStarterCode(problem)
+      : null;
 
   const loadCodeFromFile = async (file: File) => {
     const MAX_CODE_BYTES = 2 * 1024 * 1024;
@@ -337,7 +458,7 @@ export function CodeRunnerPanel({
         pushToast({
           kind: 'error',
           title: 'Định dạng file không hợp lệ',
-          description: 'Vui lòng chọn file mã nguồn văn bản (.py, .java, .sql, .txt).',
+          description: 'Vui lòng chọn file mã nguồn văn bản (.cpp, .c, .py, .java, .js, .go, .rs, .sql, .txt).',
         });
         return;
       }
@@ -462,9 +583,26 @@ export function CodeRunnerPanel({
                 );
               })}
             </div>
+          ) : allowedLanguages.length > 1 ? (
+            <select
+              aria-label="Chọn ngôn ngữ lập trình"
+              value={language}
+              onChange={(e) => onLanguageChange(e.target.value as JudgeLanguage)}
+              className="branded-select px-2.5 py-1 rounded text-xs font-mono font-semibold bg-surface-light dark:bg-canvas-dark border border-slate-200 dark:border-[#30363D] text-slate-800 dark:text-slate-100 focus:outline-none focus:border-accent cursor-pointer shrink-0"
+            >
+              {allowedLanguages.map((lang) => (
+                <option key={lang} value={lang}>
+                  {LANGUAGE_META[lang]?.label ?? lang}
+                </option>
+              ))}
+            </select>
           ) : (
             <span className="px-2.5 py-1 rounded text-xs font-mono font-semibold bg-surface-light dark:bg-canvas-dark border border-slate-200 dark:border-[#30363D] text-slate-700 dark:text-slate-200 shrink-0">
-              {language === 'python' ? 'Python 3.13' : 'Java 17 (OOP)'}
+              {problem.subject === 'python'
+                ? 'Python 3.13'
+                : problem.subject === 'java'
+                  ? 'Java 17 (OOP)'
+                  : langMeta.label}
             </span>
           )}
           <span className="text-[11px] text-slate-400 hidden xl:inline truncate">
@@ -473,10 +611,10 @@ export function CodeRunnerPanel({
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
-          {getOptionalStarterCode(problem) && !sourceCode.trim() && (
+          {starterCodeForCurrentLang && !sourceCode.trim() && (
             <button
               type="button"
-              onClick={() => onSourceCodeChange(getOptionalStarterCode(problem) ?? '')}
+              onClick={() => onSourceCodeChange(starterCodeForCurrentLang)}
               className="btn-ghost text-xs py-1 px-2 text-accent dark:text-blue-400"
               title="Tùy chọn: chèn khung gợi ý cho người mới"
             >
@@ -545,15 +683,7 @@ export function CodeRunnerPanel({
         top={
           <CodeEditor
             language={monacoLanguage}
-            languageLabel={
-              language === 'python'
-                ? 'Python 3.13'
-                : language === 'java'
-                  ? 'Java 17 (OOP)'
-                  : language === 'mysql'
-                    ? 'MySQL (MariaDB)'
-                    : 'T-SQL (SQL Server)'
-            }
+            languageLabel={langMeta.label}
             value={sourceCode}
             onChange={onSourceCodeChange}
             sqlDialect={language === 'mysql' ? 'mysql' : 'tsql'}

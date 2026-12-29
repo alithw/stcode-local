@@ -8,33 +8,29 @@ use crate::judge::{run_command_with_limits, MAX_OUTPUT_BYTES};
 use crate::models::{CourseSummary, EngineStatus, HealthResponse, StatsResponse};
 use crate::AppState;
 
-async fn check_python() -> String {
-    let mut cmd = Command::new("python");
-    cmd.arg("--version");
+async fn check_tool_version(program: &str, args: &[&str], fallback: &str) -> String {
+    let mut cmd = Command::new(program);
+    cmd.args(args);
     match run_command_with_limits(cmd, None, 3000, 4096).await {
-        Ok(out) if out.exit_code == Some(0) => {
-            let s = format!("{} {}", out.stdout.trim(), out.stderr.trim());
-            s.trim().to_string()
-        }
-        _ => "unavailable".to_string(),
-    }
-}
-
-async fn check_java() -> String {
-    let mut cmd = Command::new("java");
-    cmd.arg("-version");
-    match run_command_with_limits(cmd, None, 3000, 4096).await {
-        Ok(out) if out.exit_code == Some(0) => {
+        Ok(out) if !out.timed_out && out.exit_code == Some(0) => {
             let combined = format!("{}\n{}", out.stdout, out.stderr);
             combined
                 .lines()
                 .find(|l| !l.trim().is_empty())
-                .unwrap_or("java available")
+                .unwrap_or(fallback)
                 .trim()
                 .to_string()
         }
         _ => "unavailable".to_string(),
     }
+}
+
+async fn check_python() -> String {
+    check_tool_version("python", &["--version"], "python available").await
+}
+
+async fn check_java() -> String {
+    check_tool_version("java", &["-version"], "java available").await
 }
 
 async fn check_mssql(server: &str, db: &str) -> EngineStatus {
@@ -114,11 +110,26 @@ pub async fn get_health(State(state): State<AppState>) -> AppResult<Json<HealthR
         .is_ok();
 
     let mariadb_exe = state.config.mariadb_client_exe();
-    let (mssql, mariadb, python_version, java_version) = tokio::join!(
+    let (
+        mssql,
+        mariadb,
+        python_version,
+        java_version,
+        c_version,
+        cpp_version,
+        node_version,
+        go_version,
+        rust_version,
+    ) = tokio::join!(
         check_mssql(&state.config.mssql_server, &state.config.mssql_db),
         check_mariadb(&mariadb_exe, &state.config.mariadb_host, state.config.mariadb_port),
         check_python(),
         check_java(),
+        check_tool_version("gcc", &["--version"], "gcc available"),
+        check_tool_version("g++", &["--version"], "g++ available"),
+        check_tool_version("node", &["--version"], "node available"),
+        check_tool_version("go", &["version"], "go available"),
+        check_tool_version("rustc", &["--version"], "rustc available"),
     );
 
     let status = if sqlite_ok { "ok" } else { "degraded" }.to_string();
@@ -130,6 +141,11 @@ pub async fn get_health(State(state): State<AppState>) -> AppResult<Json<HealthR
         mariadb,
         python_version,
         java_version,
+        c_version,
+        cpp_version,
+        node_version,
+        go_version,
+        rust_version,
     }))
 }
 

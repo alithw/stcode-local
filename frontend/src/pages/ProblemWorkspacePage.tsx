@@ -42,8 +42,9 @@ import { HorizontalSplitPane } from '../components/ResizableSplitPane';
 import {
   CodeRunnerPanel,
   codeStorageKey,
+  getAllowedLanguages,
   getStarterTemplate,
-  parseSupportedDialects,
+  normalizeJudgeLanguage,
   type ConsoleTab,
 } from '../components/CodeRunnerPanel';
 import { ProblemStatementView, ReferenceSolutionView } from '../components/ProblemStatementView';
@@ -61,14 +62,9 @@ function isValidLangForProblem(
   candidate?: string | null
 ): candidate is JudgeLanguage {
   if (!candidate) return false;
-  const norm = candidate.toLowerCase();
-  if (problem.subject === 'python') return norm === 'python';
-  if (problem.subject === 'java') return norm === 'java';
-  if (problem.subject === 'sql') {
-    const dialects = parseSupportedDialects(problem);
-    return (norm === 'tsql' || norm === 'mysql') && dialects.includes(norm);
-  }
-  return false;
+  const norm = normalizeJudgeLanguage(candidate);
+  if (!norm || norm !== candidate.trim().toLowerCase()) return false;
+  return getAllowedLanguages(problem).includes(norm);
 }
 
 export function ProblemWorkspacePage() {
@@ -145,15 +141,18 @@ export function ProblemWorkspacePage() {
       });
       setProblem(data);
 
-      let defaultLang: JudgeLanguage = 'python';
-      if (data.subject === 'java') defaultLang = 'java';
-      else if (data.subject === 'sql') {
-        const dialects = parseSupportedDialects(data);
-        defaultLang = dialects.includes('tsql') ? 'tsql' : (dialects[0] ?? 'tsql');
+      const allowed = getAllowedLanguages(data);
+      let defaultLang: JudgeLanguage = allowed[0] ?? 'python';
+      if (data.subject === 'dsa') {
+        defaultLang = allowed.includes('cpp') ? 'cpp' : (allowed[0] ?? 'cpp');
+      } else if (data.subject === 'java') {
+        defaultLang = 'java';
+      } else if (data.subject === 'sql') {
+        defaultLang = allowed.includes('tsql') ? 'tsql' : (allowed[0] ?? 'tsql');
       }
 
-      const subLang = data.latest_submission_lang?.toLowerCase();
-      if (isValidLangForProblem(data, subLang)) {
+      const subLang = normalizeJudgeLanguage(data.latest_submission_lang);
+      if (subLang && isValidLangForProblem(data, subLang)) {
         const draftForDefault = localStorage.getItem(codeStorageKey(data.code, defaultLang));
         if (draftForDefault === null) {
           defaultLang = subLang;
@@ -164,7 +163,11 @@ export function ProblemWorkspacePage() {
       const saved = localStorage.getItem(codeStorageKey(data.code, defaultLang));
       if (saved !== null) {
         setSourceCode(saved);
-      } else if (data.latest_submission_code && data.latest_submission_code.trim().length > 0) {
+      } else if (
+        data.latest_submission_code &&
+        data.latest_submission_code.trim().length > 0 &&
+        (!subLang || subLang === defaultLang)
+      ) {
         setSourceCode(data.latest_submission_code);
       } else {
         setSourceCode(getStarterTemplate(data, defaultLang));
@@ -279,21 +282,29 @@ export function ProblemWorkspacePage() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [problem, paletteOpen, navigateToProblem]);
 
+  const flushCodeDraft = useCallback(
+    (targetProblemCode: string, targetLang: JudgeLanguage, codeText: string) => {
+      try {
+        localStorage.setItem(codeStorageKey(targetProblemCode, targetLang), codeText);
+      } catch {
+        // ignore quota errors
+      }
+    },
+    []
+  );
+
   // Auto-save source code to localStorage
   useEffect(() => {
     if (!problem) return;
     const id = window.setTimeout(() => {
-      try {
-        localStorage.setItem(codeStorageKey(problem.code, language), sourceCode);
-      } catch {
-        // ignore quota errors
-      }
+      flushCodeDraft(problem.code, language, sourceCode);
     }, 250);
     return () => window.clearTimeout(id);
-  }, [problem, language, sourceCode]);
+  }, [problem, language, sourceCode, flushCodeDraft]);
 
   const handleLanguageChange = (nextLang: JudgeLanguage) => {
     if (!problem) return;
+    flushCodeDraft(problem.code, language, sourceCode);
     setLanguage(nextLang);
     const saved = localStorage.getItem(codeStorageKey(problem.code, nextLang));
     setSourceCode(saved !== null ? saved : getStarterTemplate(problem, nextLang));
@@ -391,16 +402,15 @@ export function ProblemWorkspacePage() {
     try {
       const full = await api.getSubmission(sub.id);
       setSelectedSub(full);
+      const subLang = normalizeJudgeLanguage(full.language);
+      if (problem && subLang && isValidLangForProblem(problem, subLang)) {
+        if (subLang !== language) {
+          flushCodeDraft(problem.code, language, sourceCode);
+        }
+        setLanguage(subLang);
+      }
       if (full.code) {
         setSourceCode(full.code);
-      }
-      if (
-        full.language === 'python' ||
-        full.language === 'java' ||
-        full.language === 'tsql' ||
-        full.language === 'mysql'
-      ) {
-        setLanguage(full.language);
       }
       if (full.results?.length) {
         setSubmitResult({
@@ -783,6 +793,13 @@ export function ProblemWorkspacePage() {
                     }
                   }}
                   onLoadSolution={(sol) => {
+                    if (problem.subject === 'dsa') {
+                      const refLang = normalizeJudgeLanguage(problem.reference_lang) ?? 'cpp';
+                      if (isValidLangForProblem(problem, refLang) && refLang !== language) {
+                        flushCodeDraft(problem.code, language, sourceCode);
+                        setLanguage(refLang);
+                      }
+                    }
                     setSourceCode(sol);
                     pushToast({
                       kind: 'info',
@@ -805,6 +822,13 @@ export function ProblemWorkspacePage() {
                       problem={problem}
                       activeLanguage={language}
                       onLoadSolution={(sol) => {
+                        if (problem.subject === 'dsa') {
+                          const refLang = normalizeJudgeLanguage(problem.reference_lang) ?? 'cpp';
+                          if (isValidLangForProblem(problem, refLang) && refLang !== language) {
+                            flushCodeDraft(problem.code, language, sourceCode);
+                            setLanguage(refLang);
+                          }
+                        }
                         setSourceCode(sol);
                         pushToast({
                           kind: 'info',

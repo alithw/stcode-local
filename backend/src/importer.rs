@@ -6,7 +6,8 @@ use serde_json::{json, Value};
 use sqlx::{Row, SqlitePool};
 
 use crate::models::{
-    normalize_fixed_main_mode, parse_preset_files_json, parse_preset_files_value,
+    default_allowed_languages, normalize_allowed_languages, normalize_fixed_main_mode,
+    parse_allowed_languages_json, parse_preset_files_json, parse_preset_files_value,
     parse_problem_hints_json, parse_problem_hints_value, ImportSummary,
 };
 
@@ -111,6 +112,8 @@ pub struct ImportProblem {
     pub sql_verify_sql: Option<String>,
     #[serde(default)]
     pub supported_dialects: Option<Vec<String>>,
+    #[serde(default)]
+    pub allowed_languages: Option<Vec<String>>,
     #[serde(default)]
     pub starter_code: Option<String>,
     #[serde(default)]
@@ -268,6 +271,20 @@ pub async fn import_bundle(pool: &SqlitePool, bundle: ImportBundle) -> anyhow::R
             }
         });
         let dialects_json = serde_json::to_string(&dialects)?;
+        let default_allowed = default_allowed_languages(&subject_norm, &dialects);
+        let default_allowed_json = serde_json::to_string(&default_allowed)?;
+        let explicit_allowed_json: Option<String> = match prob.allowed_languages.as_ref() {
+            Some(langs) => {
+                let normalized = normalize_allowed_languages(langs);
+                let final_langs = if normalized.is_empty() {
+                    default_allowed.clone()
+                } else {
+                    normalized
+                };
+                Some(serde_json::to_string(&final_langs)?)
+            }
+            None => None,
+        };
         let source = prob.source.unwrap_or_else(|| "seed".to_string());
         let hints_json_opt: Option<String> = match prob.hints.as_ref() {
             Some(val) => {
@@ -312,11 +329,13 @@ pub async fn import_bundle(pool: &SqlitePool, bundle: ImportBundle) -> anyhow::R
                 code, subject, title, topic, subtopic, difficulty, statement_md,
                 time_limit_ms, memory_limit_mb, input_mode, input_filename,
                 sql_type, sql_dataset_id, sql_verify_sql, supported_dialects_json,
+                allowed_languages_json,
                 reference_solution, reference_lang, source, hints_json, starter_code,
                 fixed_main_code, fixed_main_mode, preset_files_json
             )
             VALUES (
                 ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15,
+                COALESCE(?25, ?26),
                 ?16, ?17, ?18, COALESCE(?19, '[]'), ?20,
                 ?21, COALESCE(?22, 'none'), COALESCE(?23, '[]')
             )
@@ -335,6 +354,11 @@ pub async fn import_bundle(pool: &SqlitePool, bundle: ImportBundle) -> anyhow::R
                 sql_dataset_id = COALESCE(excluded.sql_dataset_id, problems.sql_dataset_id),
                 sql_verify_sql = excluded.sql_verify_sql,
                 supported_dialects_json = excluded.supported_dialects_json,
+                allowed_languages_json = CASE
+                    WHEN ?25 IS NOT NULL THEN excluded.allowed_languages_json
+                    WHEN problems.allowed_languages_json = '[]' OR LOWER(problems.subject) != LOWER(excluded.subject) THEN ?26
+                    ELSE problems.allowed_languages_json
+                END,
                 reference_solution = excluded.reference_solution,
                 reference_lang = excluded.reference_lang,
                 source = excluded.source,
@@ -369,6 +393,8 @@ pub async fn import_bundle(pool: &SqlitePool, bundle: ImportBundle) -> anyhow::R
         .bind(&fixed_main_mode_opt)
         .bind(&preset_files_json_opt)
         .bind(if has_fixed_main_code_field { 1i64 } else { 0i64 })
+        .bind(&explicit_allowed_json)
+        .bind(&default_allowed_json)
         .execute(&mut *tx)
         .await?;
 
@@ -835,6 +861,7 @@ pub async fn export_bundle(pool: &SqlitePool) -> anyhow::Result<Value> {
         SELECT id, code, subject, title, topic, subtopic, difficulty, statement_md,
                time_limit_ms, memory_limit_mb, input_mode, input_filename,
                sql_type, sql_dataset_id, sql_verify_sql, supported_dialects_json,
+               allowed_languages_json,
                starter_code, fixed_main_code, fixed_main_mode, preset_files_json,
                reference_solution, reference_lang, source, hints_json
         FROM problems ORDER BY subject, code
@@ -869,8 +896,12 @@ pub async fn export_bundle(pool: &SqlitePool) -> anyhow::Result<Value> {
 
         let ds_id: Option<i64> = pr.get("sql_dataset_id");
         let ds_slug = ds_id.and_then(|id| ds_slug_by_id.get(&id).cloned());
+        let subject_str: String = pr.get("subject");
         let dialects_str: String = pr.get("supported_dialects_json");
         let dialects: Vec<String> = serde_json::from_str(&dialects_str).unwrap_or_default();
+        let allowed_langs_str: String = pr.get("allowed_languages_json");
+        let allowed_languages =
+            parse_allowed_languages_json(&allowed_langs_str, &subject_str, &dialects);
         let hints_str: String = pr.get("hints_json");
         let hints = parse_problem_hints_json(&hints_str);
         let preset_files_str: String = pr.get("preset_files_json");
@@ -878,7 +909,7 @@ pub async fn export_bundle(pool: &SqlitePool) -> anyhow::Result<Value> {
 
         problems.push(json!({
             "code": pr.get::<String, _>("code"),
-            "subject": pr.get::<String, _>("subject"),
+            "subject": subject_str,
             "title": pr.get::<String, _>("title"),
             "topic": pr.get::<String, _>("topic"),
             "subtopic": pr.get::<String, _>("subtopic"),
@@ -892,6 +923,7 @@ pub async fn export_bundle(pool: &SqlitePool) -> anyhow::Result<Value> {
             "sql_dataset_slug": ds_slug,
             "sql_verify_sql": pr.get::<Option<String>, _>("sql_verify_sql"),
             "supported_dialects": dialects,
+            "allowed_languages": allowed_languages,
             "starter_code": pr.get::<Option<String>, _>("starter_code"),
             "fixed_main_code": pr.get::<Option<String>, _>("fixed_main_code"),
             "fixed_main_mode": pr.get::<String, _>("fixed_main_mode"),

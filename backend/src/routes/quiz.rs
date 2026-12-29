@@ -89,6 +89,11 @@ fn format_subject_metadata(subject: &str) -> (String, String) {
             "Ngân hàng câu hỏi Java & Hướng đối tượng (INT1332), Collections, File I/O & Swing."
                 .to_string(),
         ),
+        "dsa" => (
+            "Cấu trúc dữ liệu & Giải thuật".to_string(),
+            "Ngân hàng câu hỏi CTDL & GT (PTIT): Độ phức tạp, Đệ quy, Ngăn xếp, Hàng đợi, Cây, Đồ thị & Quy hoạch động."
+                .to_string(),
+        ),
         other => {
             let label = title_case_subject(other);
             let desc = format!("Ngân hàng câu hỏi trắc nghiệm môn {}.", label);
@@ -102,7 +107,8 @@ fn subject_sort_rank(subject: &str) -> u8 {
         "sql" => 0,
         "python" => 1,
         "java" => 2,
-        _ => 3,
+        "dsa" => 3,
+        _ => 4,
     }
 }
 

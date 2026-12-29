@@ -43,8 +43,9 @@ import { HorizontalSplitPane } from '../components/ResizableSplitPane';
 import {
   CodeRunnerPanel,
   codeStorageKey,
+  getAllowedLanguages,
   getStarterTemplate,
-  parseSupportedDialects,
+  normalizeJudgeLanguage,
   type ConsoleTab,
 } from '../components/CodeRunnerPanel';
 import { ProblemStatementView } from '../components/ProblemStatementView';
@@ -123,12 +124,15 @@ function saveLocalQuizState(slug: string, state: LessonQuizState) {
 }
 
 function defaultLanguageForProblem(problem: ProblemDetail): JudgeLanguage {
+  const allowed = getAllowedLanguages(problem);
+  if (problem.subject === 'dsa') {
+    return allowed.includes('cpp') ? 'cpp' : (allowed[0] ?? 'cpp');
+  }
   if (problem.subject === 'java') return 'java';
   if (problem.subject === 'sql') {
-    const dialects = parseSupportedDialects(problem);
-    return dialects.includes('tsql') ? 'tsql' : (dialects[0] ?? 'tsql');
+    return allowed.includes('tsql') ? 'tsql' : (allowed[0] ?? 'tsql');
   }
-  return 'python';
+  return allowed[0] ?? 'python';
 }
 
 export function LessonPage() {
@@ -289,31 +293,42 @@ export function LessonPage() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [tocOpen]);
 
+  const flushCodeDraft = useCallback(
+    (targetProblemCode: string, targetLang: JudgeLanguage, codeText: string) => {
+      try {
+        localStorage.setItem(codeStorageKey(targetProblemCode, targetLang), codeText);
+      } catch {
+        // ignore quota errors
+      }
+    },
+    []
+  );
+
   // Auto-save active problem code to localStorage
   useEffect(() => {
     if (!activeProblem) return;
     const id = window.setTimeout(() => {
-      try {
-        localStorage.setItem(codeStorageKey(activeProblem.code, language), sourceCode);
-      } catch {
-        // ignore quota errors
-      }
+      flushCodeDraft(activeProblem.code, language, sourceCode);
     }, 250);
     return () => window.clearTimeout(id);
-  }, [activeProblem, language, sourceCode]);
+  }, [activeProblem, language, sourceCode, flushCodeDraft]);
 
   const handleSelectLinkedProblem = useCallback(
     (problemCode: string) => {
       setNextProblemSuggestion(null);
       if (problemCode === activeProblemCode) return;
+      if (activeProblem) {
+        flushCodeDraft(activeProblem.code, language, sourceCode);
+      }
       setActiveProblemCode(problemCode);
       loadProblemDetail(problemCode);
     },
-    [activeProblemCode, loadProblemDetail]
+    [activeProblemCode, activeProblem, language, sourceCode, flushCodeDraft, loadProblemDetail]
   );
 
   const handleLanguageChange = (nextLang: JudgeLanguage) => {
     if (!activeProblem) return;
+    flushCodeDraft(activeProblem.code, language, sourceCode);
     setLanguage(nextLang);
     const saved = localStorage.getItem(codeStorageKey(activeProblem.code, nextLang));
     setSourceCode(saved !== null ? saved : getStarterTemplate(activeProblem, nextLang));
@@ -328,6 +343,13 @@ export function LessonPage() {
   };
 
   const handleLoadSolution = (solutionCode: string) => {
+    if (activeProblem?.subject === 'dsa') {
+      const refLang = normalizeJudgeLanguage(activeProblem.reference_lang) ?? 'cpp';
+      if (getAllowedLanguages(activeProblem).includes(refLang) && refLang !== language) {
+        flushCodeDraft(activeProblem.code, language, sourceCode);
+        setLanguage(refLang);
+      }
+    }
     setSourceCode(solutionCode);
     pushToast({ kind: 'info', title: 'Đã nạp lời giải mẫu vào Editor' });
     if (step2Unlocked && activeStep !== 2) {

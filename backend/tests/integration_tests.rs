@@ -12,6 +12,7 @@ use stcode_backend::{
     importer::{import_bundle, ImportBundle},
     judge::{
         java::judge_java,
+        native::judge_native,
         python::judge_python,
         sql::{execute_mysql, execute_tsql, judge_sql},
         JudgeTestInput,
@@ -918,7 +919,7 @@ async fn test_quiz_subjects_and_attempts_filter() {
     assert_eq!(st, StatusCode::OK);
     let subjs = subjs_val.as_array().unwrap();
     let order: Vec<&str> = subjs.iter().map(|s| s["subject"].as_str().unwrap()).collect();
-    assert_eq!(order, vec!["sql", "python", "java", "cpp", "dsa", "rust"]);
+    assert_eq!(order, vec!["sql", "python", "java", "dsa", "cpp", "rust"]);
 
     assert_eq!(subjs[0]["label"], "Cơ sở dữ liệu & SQL");
     assert_eq!(subjs[0]["question_count"], 1);
@@ -938,8 +939,10 @@ async fn test_quiz_subjects_and_attempts_filter() {
     assert_eq!(subjs[2]["mistake_count"], 0); // mastered=1 excluded
     assert_eq!(subjs[2]["attempt_count"], 0); // in_progress excluded
 
-    assert_eq!(subjs[3]["label"], "CPP");
-    assert_eq!(subjs[4]["label"], "DSA");
+    assert_eq!(subjs[3]["label"], "Cấu trúc dữ liệu & Giải thuật");
+    assert_eq!(subjs[3]["question_count"], 1);
+    assert_eq!(subjs[3]["chapter_count"], 1);
+    assert_eq!(subjs[4]["label"], "CPP");
     assert_eq!(subjs[5]["label"], "Rust");
     for idx in 3..=5 {
         assert!(!subjs[idx]["description"].as_str().unwrap().is_empty());
@@ -2721,4 +2724,824 @@ print(f"{meta}{sum(nums)}{tag}")
     .await;
     assert_eq!(st, StatusCode::OK);
     assert_eq!(py_multi_res["verdict"], "AC", "Python multi_file java_object_int_list failed: {}", py_multi_res);
+}
+
+#[tokio::test]
+async fn test_dsa_multilang_judge_and_allowed_languages() {
+    let (app, state) = test_app().await;
+
+    let multi_tc = json!({
+        "files": [
+            {"path": "A.in", "format": "text", "content": "15"},
+            {"path": "B.in", "format": "base64", "content": "MjU="}
+        ],
+        "stdin": "10\n"
+    });
+
+    let bundle = json!({
+        "version": "1.0",
+        "problems": [
+            {
+                "code": "DSA_SUM_01",
+                "subject": "dsa",
+                "title": "Tổng hai số nguyên lớn",
+                "topic": "Cơ bản",
+                "difficulty": "easy",
+                "statement_md": "Cho hai số nguyên $a, b$. In ra $a + b$.",
+                "time_limit_ms": 2000,
+                "memory_limit_mb": 64,
+                "input_mode": "stdin",
+                "reference_lang": "cpp",
+                "test_cases": [
+                    { "idx": 1, "input_data": "3 4\n", "expected_output": "7", "is_sample": true },
+                    { "idx": 2, "input_data": "1000000000 2000000000\n", "expected_output": "3000000000", "is_sample": false }
+                ]
+            },
+            {
+                "code": "DSA_CPP_PY_ONLY",
+                "subject": "dsa",
+                "title": "Restricted Languages DSA",
+                "topic": "Cơ bản",
+                "difficulty": "easy",
+                "statement_md": "In ra $a + b$.",
+                "time_limit_ms": 2000,
+                "memory_limit_mb": 64,
+                "input_mode": "stdin",
+                "allowed_languages": ["c++", "py"],
+                "test_cases": [
+                    { "idx": 1, "input_data": "7 8\n", "expected_output": "15", "is_sample": true }
+                ]
+            },
+            {
+                "code": "DSA_FILE_01",
+                "subject": "dsa",
+                "title": "Tổng từ file DATA.in",
+                "topic": "File I/O",
+                "difficulty": "easy",
+                "statement_md": "Đọc các số từ DATA.in và in ra tổng.",
+                "time_limit_ms": 2000,
+                "memory_limit_mb": 64,
+                "input_mode": "file",
+                "input_filename": "DATA.in",
+                "test_cases": [
+                    { "idx": 1, "input_data": "10 20 30\n", "expected_output": "60", "is_sample": true },
+                    { "idx": 2, "input_data": "5 15\n25\n", "expected_output": "45", "is_sample": false }
+                ]
+            },
+            {
+                "code": "DSA_UNORDERED_01",
+                "subject": "dsa",
+                "title": "Unordered lines output",
+                "topic": "Quay lui",
+                "difficulty": "easy",
+                "statement_md": "In ra 2 dòng không phân biệt thứ tự.",
+                "time_limit_ms": 2000,
+                "memory_limit_mb": 64,
+                "input_mode": "stdin",
+                "test_cases": [
+                    { "idx": 1, "input_data": "", "expected_output": "alpha\nbeta", "is_sample": true, "order_sensitive": false }
+                ]
+            },
+            {
+                "code": "DSA_PRESET_MULTI",
+                "subject": "dsa",
+                "title": "Preset header and multi-file C++",
+                "topic": "IO",
+                "difficulty": "medium",
+                "statement_md": "Include helper.h and sum A.in + B.in + stdin.",
+                "time_limit_ms": 2000,
+                "memory_limit_mb": 64,
+                "input_mode": "multi_file",
+                "preset_files": [
+                    { "path": "helper.h", "content": "#pragma once\ninline int add3(int a, int b, int c) { return a + b + c; }\n", "encoding": "utf8", "readonly": true }
+                ],
+                "test_cases": [
+                    { "idx": 1, "input_data": multi_tc.to_string(), "expected_output": "50", "is_sample": true }
+                ]
+            }
+        ]
+    });
+
+    let (st, imp) = send_json(&app, "POST", "/api/import", Some(bundle)).await;
+    assert_eq!(st, StatusCode::OK, "DSA import failed: {:?}", imp);
+    assert_eq!(imp["problems_upserted"], 5);
+
+    // 1. Check GET /api/problems/:code allowed_languages defaults & explicit normalization
+    let (st, dsa_detail) = send_json(&app, "GET", "/api/problems/DSA_SUM_01", None).await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(
+        dsa_detail["allowed_languages"],
+        json!(["cpp", "c", "python", "java", "javascript", "go", "rust"])
+    );
+
+    let (st, restricted_detail) =
+        send_json(&app, "GET", "/api/problems/DSA_CPP_PY_ONLY", None).await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(
+        restricted_detail["allowed_languages"],
+        json!(["cpp", "python"])
+    );
+
+    // Verify pre-migration fallback when allowed_languages_json is '[]'
+    // (both on GET /api/problems/:code and on POST /api/judge/submit validation)
+    sqlx::query("UPDATE problems SET allowed_languages_json = '[]' WHERE code = 'DSA_SUM_01'")
+        .execute(&state.pool)
+        .await
+        .unwrap();
+    let (st, fallback_detail) = send_json(&app, "GET", "/api/problems/DSA_SUM_01", None).await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(
+        fallback_detail["allowed_languages"],
+        json!(["cpp", "c", "python", "java", "javascript", "go", "rust"])
+    );
+    let (st, legacy_disallowed) = send_json(
+        &app,
+        "POST",
+        "/api/judge/submit",
+        Some(json!({
+            "problem_code": "DSA_SUM_01",
+            "language": "tsql",
+            "code": "SELECT 1;"
+        })),
+    )
+    .await;
+    assert_eq!(
+        st,
+        StatusCode::BAD_REQUEST,
+        "Legacy '[]' row must still enforce subject fallback validation: {:?}",
+        legacy_disallowed
+    );
+
+    // Also test a legacy python problem with allowed_languages_json='[]' rejecting cpp
+    let (st, _) = send_json(
+        &app,
+        "POST",
+        "/api/import",
+        Some(json!({
+            "version": "1.0",
+            "problems": [{
+                "code": "PY_LEGACY_01",
+                "subject": "python",
+                "title": "Legacy Python Row",
+                "topic": "Basic",
+                "difficulty": "easy",
+                "statement_md": "Print 1",
+                "test_cases": [{ "idx": 1, "input_data": "", "expected_output": "1", "is_sample": true }]
+            }]
+        })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+    sqlx::query("UPDATE problems SET allowed_languages_json = '[]' WHERE code = 'PY_LEGACY_01'")
+        .execute(&state.pool)
+        .await
+        .unwrap();
+    let (st, legacy_py_cpp) = send_json(
+        &app,
+        "POST",
+        "/api/judge/submit",
+        Some(json!({
+            "problem_code": "PY_LEGACY_01",
+            "language": "cpp",
+            "code": "#include <iostream>\nint main(){ std::cout << 1; }\n"
+        })),
+    )
+    .await;
+    assert_eq!(
+        st,
+        StatusCode::BAD_REQUEST,
+        "Legacy python row with '[]' must reject cpp: {:?}",
+        legacy_py_cpp
+    );
+    let (st, legacy_py_ok) = send_json(
+        &app,
+        "POST",
+        "/api/judge/submit",
+        Some(json!({
+            "problem_code": "PY_LEGACY_01",
+            "language": "python",
+            "code": "print(1)\n"
+        })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(legacy_py_ok["verdict"], "AC");
+    // Restore explicit allowed_languages_json via re-import
+    let (st, _) = send_json(
+        &app,
+        "POST",
+        "/api/import",
+        Some(json!({
+            "version": "1.0",
+            "problems": [{
+                "code": "DSA_SUM_01",
+                "subject": "dsa",
+                "title": "Tổng hai số nguyên lớn",
+                "topic": "Cơ bản",
+                "difficulty": "easy",
+                "statement_md": "Cho hai số nguyên $a, b$. In ra $a + b$.",
+                "time_limit_ms": 2000,
+                "memory_limit_mb": 64,
+                "input_mode": "stdin"
+            }]
+        })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+
+    // 2. Verify export & fresh DB round-trip preserves allowed_languages
+    let (st, exported) = send_json(&app, "GET", "/api/export", None).await;
+    assert_eq!(st, StatusCode::OK);
+    let exp_restricted = exported["problems"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|p| p["code"] == "DSA_CPP_PY_ONLY")
+        .expect("DSA_CPP_PY_ONLY in export");
+    assert_eq!(exp_restricted["allowed_languages"], json!(["cpp", "python"]));
+
+    let (fresh_app, fresh_state) = test_app().await;
+    let parsed_export: ImportBundle = serde_json::from_value(exported).unwrap();
+    let _ = import_bundle(&fresh_state.pool, parsed_export).await.unwrap();
+    let (st, fresh_detail) =
+        send_json(&fresh_app, "GET", "/api/problems/DSA_CPP_PY_ONLY", None).await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(fresh_detail["allowed_languages"], json!(["cpp", "python"]));
+
+    // 3. Language validation & alias canonicalization
+    let (st, disallowed) = send_json(
+        &app,
+        "POST",
+        "/api/judge/submit",
+        Some(json!({
+            "problem_code": "DSA_CPP_PY_ONLY",
+            "language": "rust",
+            "code": "fn main() {}"
+        })),
+    )
+    .await;
+    assert_eq!(
+        st,
+        StatusCode::BAD_REQUEST,
+        "Expected 400 for disallowed language: {:?}",
+        disallowed
+    );
+
+    let (st, alias_sub) = send_json(
+        &app,
+        "POST",
+        "/api/judge/submit",
+        Some(json!({
+            "problem_code": "DSA_CPP_PY_ONLY",
+            "language": "c++",
+            "code": "#include <bits/stdc++.h>\nusing namespace std;\nint main(){ long long a,b; cin>>a>>b; cout<<a+b<<\"\\n\"; }\n"
+        })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK, "C++ alias submit failed: {:?}", alias_sub);
+    assert_eq!(alias_sub["verdict"], "AC");
+    let (st, subs) =
+        send_json(&app, "GET", "/api/problems/DSA_CPP_PY_ONLY/submissions", None).await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(subs[0]["language"], "cpp");
+
+    // 4. Health check reports all new compiler/runtime version fields
+    let (st, health) = send_json(&app, "GET", "/api/health", None).await;
+    assert_eq!(st, StatusCode::OK);
+    assert_ne!(health["c_version"], "unavailable", "gcc missing: {:?}", health);
+    assert_ne!(health["cpp_version"], "unavailable", "g++ missing: {:?}", health);
+    assert_ne!(health["node_version"], "unavailable", "node missing: {:?}", health);
+    assert_ne!(health["rust_version"], "unavailable", "rustc missing: {:?}", health);
+    assert!(health["go_version"].is_string());
+
+    // 5. Submit AC across all 6 installed languages (c, cpp, python, java, javascript, rust) on DSA_SUM_01
+    let ac_solutions: Vec<(&str, &str, &str)> = vec![
+        (
+            "c",
+            "c",
+            r#"#include <stdio.h>
+int main(void) {
+    long long a, b;
+    if (scanf("%lld %lld", &a, &b) == 2) printf("%lld\n", a + b);
+    return 0;
+}
+"#,
+        ),
+        (
+            "cxx",
+            "cpp",
+            r#"#include <bits/stdc++.h>
+using namespace std;
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    long long a, b;
+    if (cin >> a >> b) cout << (a + b) << '\n';
+    return 0;
+}
+"#,
+        ),
+        (
+            "py",
+            "python",
+            "a, b = map(int, input().split())\nprint(a + b)\n",
+        ),
+        (
+            "java",
+            "java",
+            r#"import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        long a = sc.nextLong();
+        long b = sc.nextLong();
+        System.out.println(a + b);
+    }
+}
+"#,
+        ),
+        (
+            "js",
+            "javascript",
+            r#"const fs = require('fs');
+const parts = fs.readFileSync(0, 'utf8').trim().split(/\s+/);
+const a = BigInt(parts[0]);
+const b = BigInt(parts[1]);
+console.log((a + b).toString());
+"#,
+        ),
+        (
+            "rs",
+            "rust",
+            r#"use std::io::{self, Read};
+fn main() {
+    let mut s = String::new();
+    io::stdin().read_to_string(&mut s).unwrap();
+    let mut it = s.split_whitespace();
+    let a: i64 = it.next().unwrap().parse().unwrap();
+    let b: i64 = it.next().unwrap().parse().unwrap();
+    println!("{}", a + b);
+}
+"#,
+        ),
+    ];
+
+    for (req_lang, expected_canon, code) in ac_solutions {
+        let (st, sub) = send_json(
+            &app,
+            "POST",
+            "/api/judge/submit",
+            Some(json!({
+                "problem_code": "DSA_SUM_01",
+                "language": req_lang,
+                "code": code
+            })),
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK, "submit failed for {}: {:?}", req_lang, sub);
+        assert_eq!(
+            sub["verdict"], "AC",
+            "Expected AC for {} ({}): {:?}",
+            req_lang, expected_canon, sub
+        );
+        assert_eq!(sub["passed_count"], 2);
+        assert_eq!(sub["total_count"], 2);
+        let sub_id = sub["submission_id"].as_i64().unwrap();
+        let (st, fetched) = send_json(&app, "GET", &format!("/api/submissions/{}", sub_id), None).await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(fetched["language"], expected_canon);
+    }
+
+    // 6. Go test: AC if `go` is installed, graceful CE with install hint if `go` is missing
+    let go_code = r#"package main
+import (
+    "bufio"
+    "fmt"
+    "os"
+)
+func main() {
+    in := bufio.NewReader(os.Stdin)
+    var a, b int64
+    fmt.Fscan(in, &a, &b)
+    fmt.Println(a + b)
+}
+"#;
+    let (st, go_sub) = send_json(
+        &app,
+        "POST",
+        "/api/judge/submit",
+        Some(json!({
+            "problem_code": "DSA_SUM_01",
+            "language": "golang",
+            "code": go_code
+        })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK, "Go submit must never 500/panic: {:?}", go_sub);
+    if health["go_version"].as_str().unwrap_or("unavailable") != "unavailable" {
+        assert_eq!(go_sub["verdict"], "AC", "Expected Go AC: {:?}", go_sub);
+    } else {
+        assert_eq!(go_sub["verdict"], "CE", "Expected graceful Go CE when missing: {:?}", go_sub);
+        let ce = go_sub["compile_error"].as_str().unwrap_or("");
+        assert!(
+            ce.to_ascii_lowercase().contains("go"),
+            "Expected install hint mentioning Go, got: {}",
+            ce
+        );
+    }
+
+    // 7. Custom input run via /api/judge/run
+    let (st, run_cpp) = send_json(
+        &app,
+        "POST",
+        "/api/judge/run",
+        Some(json!({
+            "problem_code": "DSA_SUM_01",
+            "language": "cpp",
+            "code": "#include <iostream>\nint main(){ long long a,b; std::cin>>a>>b; std::cout<<a*b<<\"\\n\"; }\n",
+            "custom_input": "6 7\n"
+        })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(run_cpp["verdict"], "OK");
+    assert_eq!(run_cpp["results"][0]["actual"].as_str().unwrap().trim(), "42");
+
+    // 8. WA, CE, RE across native languages
+    let (st, wa_cpp) = send_json(
+        &app,
+        "POST",
+        "/api/judge/submit",
+        Some(json!({
+            "problem_code": "DSA_SUM_01",
+            "language": "cpp",
+            "code": "#include <iostream>\nint main(){ long long a,b; std::cin>>a>>b; std::cout<<a-b<<\"\\n\"; }\n"
+        })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(wa_cpp["verdict"], "WA");
+
+    for (lang, broken_code) in [
+        ("c", "int main(void) { int x = ; return 0; }"),
+        ("cpp", "int main() { int x = ; return 0; }"),
+        ("javascript", "function broken( { console.log(1); }"),
+        ("rust", "fn main() { let x: i32 = ; }"),
+    ] {
+        let (st, ce_resp) = send_json(
+            &app,
+            "POST",
+            "/api/judge/submit",
+            Some(json!({
+                "problem_code": "DSA_SUM_01",
+                "language": lang,
+                "code": broken_code
+            })),
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK, "CE request failed for {}: {:?}", lang, ce_resp);
+        assert_eq!(ce_resp["verdict"], "CE", "Expected CE for {}: {:?}", lang, ce_resp);
+        assert!(
+            !ce_resp["compile_error"].as_str().unwrap_or("").trim().is_empty(),
+            "Expected non-empty compile_error for {}",
+            lang
+        );
+    }
+
+    let (st, re_js) = send_json(
+        &app,
+        "POST",
+        "/api/judge/submit",
+        Some(json!({
+            "problem_code": "DSA_SUM_01",
+            "language": "javascript",
+            "code": "throw new Error('runtime boom');"
+        })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(re_js["verdict"], "RE", "Expected JS RE: {:?}", re_js);
+
+    // C++ uncaught exception / abort() must exit quickly as RE (not hang 5s in WerFault as TLE)
+    let (st, re_cpp) = send_json(
+        &app,
+        "POST",
+        "/api/judge/submit",
+        Some(json!({
+            "problem_code": "DSA_SUM_01",
+            "language": "cpp",
+            "code": "#include <stdexcept>\nint main() { throw std::runtime_error(\"boom\"); }\n"
+        })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(re_cpp["verdict"], "RE", "Expected C++ throw RE: {:?}", re_cpp);
+
+    let (st, re_c) = send_json(
+        &app,
+        "POST",
+        "/api/judge/submit",
+        Some(json!({
+            "problem_code": "DSA_SUM_01",
+            "language": "c",
+            "code": "int main(void) { return 42; }\n"
+        })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(re_c["verdict"], "RE", "Expected C non-zero exit RE: {:?}", re_c);
+
+    // 9. Strict TLE (with stop-on-first-TLE) & MLE across C++, JavaScript, Rust
+    let two_tests = vec![
+        JudgeTestInput {
+            idx: 1,
+            input_data: "1 2\n".into(),
+            expected_output: "3".into(),
+            order_sensitive: true,
+        },
+        JudgeTestInput {
+            idx: 2,
+            input_data: "3 4\n".into(),
+            expected_output: "7".into(),
+            order_sensitive: true,
+        },
+    ];
+
+    let cpp_tle = judge_native(
+        &state.config.sandbox_root,
+        "cpp",
+        "int main() { while (true) {} return 0; }\n",
+        "stdin",
+        None,
+        500,
+        64,
+        &two_tests,
+        true,
+    )
+    .await
+    .unwrap();
+    assert_eq!(cpp_tle.verdict, "TLE", "Expected C++ TLE: {:?}", cpp_tle);
+    assert_eq!(cpp_tle.runtime_ms, 500);
+    assert_eq!(cpp_tle.results.len(), 1, "Should stop on first TLE");
+
+    let js_tle = judge_native(
+        &state.config.sandbox_root,
+        "javascript",
+        "while (true) {}\n",
+        "stdin",
+        None,
+        500,
+        64,
+        &two_tests,
+        true,
+    )
+    .await
+    .unwrap();
+    assert_eq!(js_tle.verdict, "TLE", "Expected JS TLE: {:?}", js_tle);
+    assert_eq!(js_tle.runtime_ms, 500);
+    assert_eq!(js_tle.results.len(), 1, "Should stop on first TLE");
+
+    // C++ MLE: commits 74 MB (under 64+16=80 MB hard cap, over 64 MB limit)
+    let cpp_mle_peak = judge_native(
+        &state.config.sandbox_root,
+        "cpp",
+        r#"#include <iostream>
+#include <vector>
+int main() {
+    int a = 1, b = 1;
+    std::cin >> a >> b;
+    const size_t n = 74ULL * 1024 * 1024;
+    std::vector<unsigned char> v(n);
+    for (size_t i = 0; i < n; i += 4096) v[i] = static_cast<unsigned char>((i + a + b) & 0xFF);
+    long long s = 0;
+    for (size_t i = 0; i < n; i += 4096) s += v[i];
+    std::cout << s << "\n";
+    return 0;
+}
+"#,
+        "stdin",
+        None,
+        2000,
+        64,
+        &two_tests,
+        true,
+    )
+    .await
+    .unwrap();
+    assert_eq!(cpp_mle_peak.verdict, "MLE", "Expected C++ peak MLE: {:?}", cpp_mle_peak);
+    assert_eq!(cpp_mle_peak.results.len(), 1, "Should stop on first MLE");
+
+    // C++ MLE: exceeds hard cap (95 MB > 64+16=80 MB -> std::bad_alloc)
+    let cpp_mle_cap = judge_native(
+        &state.config.sandbox_root,
+        "cpp",
+        r#"#include <iostream>
+#include <vector>
+int main() {
+    int a = 1, b = 1;
+    std::cin >> a >> b;
+    const size_t n = 95ULL * 1024 * 1024;
+    std::vector<unsigned char> v(n);
+    for (size_t i = 0; i < n; i += 4096) v[i] = static_cast<unsigned char>((i + a + b) & 0xFF);
+    long long s = 0;
+    for (size_t i = 0; i < n; i += 4096) s += v[i];
+    std::cout << s << "\n";
+    return 0;
+}
+"#,
+        "stdin",
+        None,
+        2000,
+        64,
+        &two_tests,
+        true,
+    )
+    .await
+    .unwrap();
+    assert_eq!(cpp_mle_cap.verdict, "MLE", "Expected C++ hard-cap MLE: {:?}", cpp_mle_cap);
+
+    // JavaScript MLE: 80 MB Buffer allocation on 64 MB limit
+    let js_mle = judge_native(
+        &state.config.sandbox_root,
+        "javascript",
+        "const b = Buffer.alloc(80 * 1024 * 1024, 1);\nconsole.log(b[0] + b[b.length - 1]);\n",
+        "stdin",
+        None,
+        2000,
+        64,
+        &two_tests,
+        true,
+    )
+    .await
+    .unwrap();
+    assert_eq!(js_mle.verdict, "MLE", "Expected JS MLE: {:?}", js_mle);
+    assert_eq!(js_mle.results.len(), 1, "Should stop on first MLE");
+
+    // Rust MLE: 74 MB allocation on 64 MB limit
+    let rust_mle = judge_native(
+        &state.config.sandbox_root,
+        "rust",
+        r#"use std::io::{self, Read};
+fn main() {
+    let mut s = String::new();
+    let _ = io::stdin().read_to_string(&mut s);
+    let seed = s.len().max(1) as u8;
+    let n = 74usize * 1024 * 1024;
+    let mut v = vec![0u8; n];
+    let mut i = 0;
+    while i < n {
+        v[i] = seed.wrapping_add(i as u8);
+        i += 4096;
+    }
+    let mut sum: u64 = 0;
+    let mut j = 0;
+    while j < n {
+        sum += v[j] as u64;
+        j += 4096;
+    }
+    println!("{}", sum);
+}
+"#,
+        "stdin",
+        None,
+        2000,
+        64,
+        &two_tests,
+        true,
+    )
+    .await
+    .unwrap();
+    assert_eq!(rust_mle.verdict, "MLE", "Expected Rust MLE: {:?}", rust_mle);
+    assert_eq!(rust_mle.results.len(), 1, "Should stop on first MLE");
+
+    // 10. File input mode (DATA.in) across C, C++, JavaScript, Rust, Python, Java
+    let file_solutions: Vec<(&str, &str)> = vec![
+        (
+            "c",
+            r#"#include <stdio.h>
+int main(void) {
+    FILE *f = fopen("DATA.in", "r");
+    long long x, s = 0;
+    while (fscanf(f, "%lld", &x) == 1) s += x;
+    fclose(f);
+    printf("%lld\n", s);
+    return 0;
+}
+"#,
+        ),
+        (
+            "cpp",
+            r#"#include <fstream>
+#include <iostream>
+int main() {
+    std::ifstream in("DATA.in");
+    long long x, s = 0;
+    while (in >> x) s += x;
+    std::cout << s << "\n";
+    return 0;
+}
+"#,
+        ),
+        (
+            "javascript",
+            r#"const fs = require('fs');
+const nums = fs.readFileSync('DATA.in', 'utf8').trim().split(/\s+/).map(Number);
+console.log(nums.reduce((a, b) => a + b, 0));
+"#,
+        ),
+        (
+            "rust",
+            r#"use std::fs;
+fn main() {
+    let s = fs::read_to_string("DATA.in").unwrap();
+    let total: i64 = s.split_whitespace().map(|t| t.parse::<i64>().unwrap()).sum();
+    println!("{}", total);
+}
+"#,
+        ),
+        (
+            "python",
+            "with open('DATA.in', 'r', encoding='utf-8') as f:\n    print(sum(map(int, f.read().split())))\n",
+        ),
+        (
+            "java",
+            r#"import java.io.*;
+import java.util.*;
+public class Main {
+    public static void main(String[] args) throws Exception {
+        Scanner sc = new Scanner(new File("DATA.in"));
+        long s = 0;
+        while (sc.hasNextLong()) s += sc.nextLong();
+        System.out.println(s);
+    }
+}
+"#,
+        ),
+    ];
+
+    for (lang, code) in file_solutions {
+        let (st, sub) = send_json(
+            &app,
+            "POST",
+            "/api/judge/submit",
+            Some(json!({
+                "problem_code": "DSA_FILE_01",
+                "language": lang,
+                "code": code
+            })),
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK, "file-input submit failed for {}: {:?}", lang, sub);
+        assert_eq!(sub["verdict"], "AC", "file-input expected AC for {}: {:?}", lang, sub);
+        assert_eq!(sub["passed_count"], 2);
+    }
+
+    // 11. order_sensitive=false across C++, Python, Java
+    for (lang, code) in [
+        ("cpp", "#include <iostream>\nint main(){ std::cout << \"beta\\nalpha\\n\"; }\n"),
+        ("python", "print('beta')\nprint('alpha')\n"),
+        ("java", "public class Main { public static void main(String[] a){ System.out.println(\"beta\\nalpha\"); } }\n"),
+    ] {
+        let (st, sub) = send_json(
+            &app,
+            "POST",
+            "/api/judge/submit",
+            Some(json!({
+                "problem_code": "DSA_UNORDERED_01",
+                "language": lang,
+                "code": code
+            })),
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(sub["verdict"], "AC", "order_sensitive=false failed for {}: {:?}", lang, sub);
+    }
+
+    // 12. preset_files + multi_file in C++
+    let cpp_preset_multi = r#"#include <fstream>
+#include <iostream>
+#include "helper.h"
+int main() {
+    std::ifstream fa("A.in"), fb("B.in");
+    int a = 0, b = 0, c = 0;
+    fa >> a;
+    fb >> b;
+    std::cin >> c;
+    std::cout << add3(a, b, c) << "\n";
+    return 0;
+}
+"#;
+    let (st, sub_pm) = send_json(
+        &app,
+        "POST",
+        "/api/judge/submit",
+        Some(json!({
+            "problem_code": "DSA_PRESET_MULTI",
+            "language": "cpp",
+            "code": cpp_preset_multi
+        })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(sub_pm["verdict"], "AC", "C++ preset_files + multi_file failed: {:?}", sub_pm);
 }

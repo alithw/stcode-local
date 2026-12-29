@@ -124,6 +124,7 @@ const SUBJECT_META: Record<Subject, { label: string; short: string }> = {
   python: { label: 'Python', short: 'PY' },
   java: { label: 'Java OOP', short: 'JAVA' },
   sql: { label: 'SQL', short: 'SQL' },
+  dsa: { label: 'CTDL & GT', short: 'DSA' },
 };
 
 export function SubjectBadge({ subject }: { subject: Subject | string }) {
