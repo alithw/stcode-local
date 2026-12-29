@@ -155,7 +155,7 @@ fn encode_java_object_string_list_bytes(values: &[String]) -> Vec<u8> {
     out
 }
 
-fn materialize_multi_files(
+pub(crate) fn materialize_multi_files(
     sandbox_dir: &Path,
     raw_input: &str,
     default_filename: &str,

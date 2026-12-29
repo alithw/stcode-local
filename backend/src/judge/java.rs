@@ -1323,15 +1323,21 @@ async fn run_standalone_java_fallback(
     file_mode: bool,
     multi_file_mode: bool,
     filename: &str,
+    preset_paths: &HashSet<PathBuf>,
     effective_timeout: u64,
     effective_mem_mb: u64,
     check_expected: bool,
 ) -> anyhow::Result<TestCaseRunResult> {
+    let mut generated_files: Vec<PathBuf> = Vec::new();
     let owned_stdin: Option<String>;
     let stdin_payload = if multi_file_mode {
-        owned_stdin = serde_json::from_str::<Value>(&tc.input_data)
-            .ok()
-            .and_then(|v| v.get("stdin").and_then(Value::as_str).map(str::to_string));
+        owned_stdin = crate::judge::native::materialize_multi_files(
+            sandbox_dir,
+            &tc.input_data,
+            filename,
+            preset_paths,
+            &mut generated_files,
+        )?;
         owned_stdin.as_deref()
     } else if file_mode {
         let input_file_path = sandbox_dir.join(filename);
@@ -1339,6 +1345,9 @@ async fn run_standalone_java_fallback(
             std::fs::create_dir_all(parent)?;
         }
         std::fs::write(&input_file_path, tc.input_data.as_bytes())?;
+        if !preset_paths.contains(&input_file_path) {
+            generated_files.push(input_file_path);
+        }
         None
     } else {
         Some(tc.input_data.as_str())
@@ -1362,7 +1371,13 @@ async fn run_standalone_java_fallback(
     .arg(fq_main)
     .current_dir(sandbox_dir);
 
-    let out = run_command_with_limits(cmd, stdin_payload, effective_timeout, MAX_OUTPUT_BYTES).await?;
+    let out = run_command_with_limits(cmd, stdin_payload, effective_timeout, MAX_OUTPUT_BYTES).await;
+    for path in generated_files {
+        if !preset_paths.contains(&path) {
+            let _ = std::fs::remove_file(&path);
+        }
+    }
+    let out = out?;
     let mem_limit_kb = (effective_mem_mb * 1024) as i64;
     let oom = out.stderr.contains("OutOfMemoryError");
     let mem_kb = if oom {
@@ -1521,6 +1536,7 @@ pub async fn judge_java_with_options(
     }
 
     let mut java_files_to_compile: Vec<PathBuf> = Vec::new();
+    let mut preset_paths: HashSet<PathBuf> = HashSet::new();
 
     // 1. Write preset files into sandbox
     for pf in options.preset_files {
@@ -1549,6 +1565,7 @@ pub async fn judge_java_with_options(
             std::fs::create_dir_all(parent)?;
         }
         std::fs::write(&target, &bytes)?;
+        preset_paths.insert(target);
         if should_compile {
             java_files_to_compile.push(rel_path);
         }
@@ -1649,7 +1666,7 @@ pub async fn judge_java_with_options(
     let mut use_standalone = false;
 
     for tc in tests {
-        if use_standalone && !multi_file_mode {
+        if use_standalone {
             let fb = run_standalone_java_fallback(
                 &sandbox.path,
                 &fq_main,
@@ -1657,6 +1674,7 @@ pub async fn judge_java_with_options(
                 file_mode,
                 multi_file_mode,
                 &filename,
+                &preset_paths,
                 effective_timeout,
                 effective_mem_mb,
                 check_expected,
@@ -1855,9 +1873,7 @@ pub async fn judge_java_with_options(
                 }
                 if exit_code == Some(0) {
                     // User code invoked System.exit(0) (e.g. on JDK 24+ without SecurityManager)
-                    if !multi_file_mode {
-                        use_standalone = true;
-                    }
+                    use_standalone = true;
                     let fb = run_standalone_java_fallback(
                         &sandbox.path,
                         &fq_main,
@@ -1865,6 +1881,7 @@ pub async fn judge_java_with_options(
                         file_mode,
                         multi_file_mode,
                         &filename,
+                        &preset_paths,
                         effective_timeout,
                         effective_mem_mb,
                         check_expected,
