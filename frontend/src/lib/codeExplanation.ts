@@ -461,6 +461,164 @@ function explainJavaSolution(problem: ProblemDetail, code: string): SolutionWalk
   };
 }
 
+function explainCppCSolution(
+  problem: ProblemDetail,
+  code: string,
+  language: JudgeLanguage
+): SolutionWalkthrough {
+  const isC = language === 'c';
+  const langName = isC ? 'C (GCC)' : 'C++17';
+  const steps: ExplanationStep[] = [];
+  const notes: string[] = [];
+  const firstHint = normalizeFirstHint(problem);
+  const overview =
+    firstHint ||
+    `Lời giải ${langName} cài đặt thuật toán cho bài "${problem.title}" theo luồng tối ưu tốc độ I/O → cấu trúc dữ liệu phù hợp → xuất kết quả chính xác.`;
+
+  // 1. Headers & I/O setup
+  const headers = [...code.matchAll(/#\s*include\s*[<"]([^>"]+)[>"]/g)].map((m) => `<${m[1]}>`);
+  const usesFastIo = /sync_with_stdio|cin\.tie/.test(code);
+  const usesFile = /freopen\s*\(|ifstream/.test(code) || problem.input_mode === 'file';
+  steps.push({
+    title: 'Bước 1 · Khai báo thư viện & Đọc dữ liệu đầu vào',
+    codeRef: headers.length > 0 ? headers.slice(0, 3).join(', ') : undefined,
+    detail: usesFile
+      ? `Chuyển hướng hoặc mở tệp \`${problem.input_filename || 'DATA.in'}\` (${isC ? '`freopen` / `FILE*`' : '`freopen` / `ifstream`'}) để đọc dữ liệu và ghi kết quả ra \`stdout\`.`
+      : usesFastIo
+      ? 'Bật Fast I/O (`ios::sync_with_stdio(false); cin.tie(nullptr);`) và đọc từng bộ test/biến đầu vào để tránh TLE trên test lớn.'
+      : isC
+      ? 'Dùng `scanf` / `fgets` đọc dữ liệu đầu vào chuẩn xác và nhẹ bộ nhớ.'
+      : 'Đọc dữ liệu đầu vào từ `cin` (chú ý `cin.ignore()` trước `getline` nếu trộn đọc số và xâu có dấu cách).',
+  });
+
+  // 2. Helper structs & functions
+  const structs = [...code.matchAll(/\b(?:struct|class)\s+([A-Za-z_]\w*)/g)].map((m) => m[1]);
+  const funcs = [
+    ...code.matchAll(
+      /^\s*(?:inline\s+|static\s+)?(?:void|int|long\s+long|ll|bool|double|string|auto|Node\s*\*)\s+([A-Za-z_]\w*)\s*\([^;]*\)\s*\{/gm
+    ),
+  ]
+    .map((m) => m[1])
+    .filter((name) => name !== 'main');
+
+  if (structs.length > 0) {
+    steps.push({
+      title: 'Bước 2 · Khai báo cấu trúc dữ liệu tự định nghĩa',
+      codeRef: structs.slice(0, 4).map((s) => `struct ${s}`).join(', '),
+      detail: `Đóng gói dữ liệu nút/cạnh/đối tượng vào ${structs.slice(0, 4).map((s) => `\`${s}\``).join(', ')} giúp thao tác cây, đồ thị hoặc sắp xếp nhiều tiêu chí gọn gàng.`,
+    });
+  }
+  if (funcs.length > 0) {
+    steps.push({
+      title: `Bước ${steps.length + 1} · Phân tách hàm xử lý thuật toán`,
+      codeRef: funcs.slice(0, 4).map((f) => `${f}()`).join(', '),
+      detail: `Tách các bước lõi vào hàm ${funcs.slice(0, 4).map((f) => `\`${f}()\``).join(', ')} giúp dễ theo dõi trạng thái đệ quy, quay lui hoặc xử lý từng bộ test độc lập.`,
+    });
+  }
+
+  // 3. Algorithmic & STL techniques detected
+  const patterns: string[] = [];
+  if (/\bpriority_queue\b/.test(code)) patterns.push('hàng đợi ưu tiên `priority_queue` ($O(\\log N)$ mỗi thao tác, dùng cho Dijkstra/Prim/Tham lam)');
+  if (/\b(?:queue|deque)\b/.test(code)) patterns.push('hàng đợi `queue`/`deque` (phù hợp BFS / cửa sổ trượt trong $O(1)$)');
+  if (/\bstack\b/.test(code)) patterns.push('ngăn xếp `stack` (duyệt biểu thức / ngoặc / ngăn xếp đơn điệu)');
+  if (/\b(?:unordered_map|unordered_set)\b/.test(code)) patterns.push('bảng băm `unordered_map`/`unordered_set` tra cứu trung bình $O(1)$');
+  if (/\b(?:map|set|multiset)\b/.test(code)) patterns.push('cây cân bằng `set`/`map` duy trì thứ tự trong $O(\\log N)$');
+  if (/\b(?:sort|qsort|stable_sort)\s*\(/.test(code)) patterns.push('sắp xếp $O(N \\log N)$ bằng `sort`/`qsort`');
+  if (/\b(?:lower_bound|upper_bound|binary_search)\b/.test(code)) patterns.push('tìm kiếm nhị phân `lower_bound`/`upper_bound` trong $O(\\log N)$');
+  if (/\bnext_permutation\b|\bprev_permutation\b/.test(code)) patterns.push('sinh hoán vị kế tiếp theo thứ tự từ điển');
+  if (/\bdp\s*\[|\bmemo\s*\[/.test(code)) patterns.push('quy hoạch động (`dp[...]`) lưu kết quả bài toán con tránh tính lặp');
+  if (/\b(?:adj|ke|visited|vis|dist|parent)\b/.test(code)) patterns.push('biểu diễn đồ thị (danh sách kề / mảng đánh dấu / truy vết)');
+  if (/\b(?:left|right|root)\b/.test(code) && /\bNode\b/i.test(code)) patterns.push('duyệt và thao tác trên cây nhị phân / cây tìm kiếm nhị phân');
+
+  steps.push({
+    title: `Bước ${steps.length + 1} · Thuật toán trọng tâm & Xuất kết quả`,
+    detail:
+      patterns.length > 0
+        ? `Kết hợp ${patterns.join('; ')}; sau đó in kết quả theo đúng định dạng yêu cầu (${isC ? '`printf`' : '`cout`'}).`
+        : `Thực thi thuật toán chính cho từng bộ test, xử lý đầy đủ điều kiện dừng và xuất kết quả ra \`stdout\`.`,
+  });
+
+  // Complexity hint
+  let complexity = `Giới hạn bài: ${formatRuntimeSec(problem.time_limit_ms || 1000)} · ${problem.memory_limit_mb || 128} MB.`;
+  if (/\b(?:priority_queue|sort|qsort|lower_bound|upper_bound|map|set)\b/.test(code)) {
+    complexity = `Độ phức tạp chủ đạo $O(N \\log N)$ (hoặc $O((V+E)\\log V)$) nhờ sắp xếp / heap / tìm kiếm nhị phân · Giới hạn ${formatRuntimeSec(problem.time_limit_ms || 1000)} / ${problem.memory_limit_mb || 128} MB.`;
+  } else if (/\b(?:queue|deque|stack|unordered_map)\b/.test(code)) {
+    complexity = `Độ phức tạp tuyến tính $O(N)$ (hoặc $O(V+E)$) · Giới hạn ${formatRuntimeSec(problem.time_limit_ms || 1000)} / ${problem.memory_limit_mb || 128} MB.`;
+  }
+
+  for (const c of extractInlineComments(code, '//')) {
+    notes.push(c);
+  }
+  if (/\blong\s+long\b|\bint64_t\b|\btypedef\s+long\s+long\b/.test(code)) {
+    notes.push('Sử dụng kiểu 64-bit `long long` để tránh tràn số nguyên 32-bit `int` (vượt $2 \\cdot 10^9$).');
+  }
+  if (/\b1000000007\b|\b1e9\s*\+\s*7\b|\bMOD\b/.test(code)) {
+    notes.push('Lấy dư theo modulo ($10^9 + 7$) ngay sau mỗi phép cộng/nhân để giữ giá trị nằm trong phạm vi 64-bit.');
+  }
+  if (notes.length === 0) {
+    notes.push(
+      isC
+        ? 'Khi dùng C11 (GCC), chú ý khởi tạo lại mảng trạng thái giữa các bộ test và không dùng `gets()` (dùng `fgets()` thay thế).'
+        : 'Với C++17 (G++), ưu tiên `\'\\n\'` thay cho `endl` để tránh flush bộ đệm lặp lại và nhớ reset mảng/vector toàn cục giữa các bộ test.'
+    );
+  }
+
+  return {
+    overview,
+    steps,
+    complexity,
+    notes: notes.slice(0, 4),
+  };
+}
+
+function explainMultiLangDsaSolution(
+  problem: ProblemDetail,
+  code: string,
+  language: 'javascript' | 'go' | 'rust'
+): SolutionWalkthrough {
+  const label = formatLanguageLabel(language);
+  const firstHint = normalizeFirstHint(problem);
+  const overview =
+    firstHint ||
+    `Lời giải ${label} cài đặt bài "${problem.title}" theo chuẩn đọc đầu vào nhanh, xử lý thuật toán trọng tâm và ghi kết quả chuẩn xác ra stdout.`;
+
+  const ioDetail =
+    language === 'javascript'
+      ? 'Đọc toàn bộ luồng đầu vào bằng `fs.readFileSync(0, "utf8")` (hoặc đọc tệp nếu bài dùng file input), tách token để xử lý nhanh.'
+      : language === 'go'
+      ? 'Dùng `bufio.NewReader` và `bufio.NewWriter` (kèm `defer out.Flush()`) để tối ưu tốc độ I/O trên các bộ test lớn.'
+      : 'Đọc đầu vào một lần qua `std::io::Read` và gom đầu ra bằng `BufWriter` / `String` để tránh tốn thời gian khóa stdout từng dòng.';
+
+  const steps: ExplanationStep[] = [
+    {
+      title: 'Bước 1 · Khởi tạo & Đọc dữ liệu đầu vào',
+      detail: ioDetail,
+    },
+    {
+      title: 'Bước 2 · Cài đặt cấu trúc dữ liệu & Thuật toán chính',
+      detail: `Áp dụng thuật toán cho chủ đề "${problem.subtopic || problem.topic || 'CTDL & GT'}" bằng các cấu trúc chuẩn của ${label}, xử lý từng bộ test độc lập và in kết quả chuẩn xác.`,
+    },
+  ];
+
+  const notes = extractInlineComments(code, '//');
+  if (notes.length === 0) {
+    if (language === 'javascript') {
+      notes.push('Trong JavaScript, nhớ truyền hàm so sánh `(a, b) => a - b` cho `.sort()` khi sắp xếp số và dùng `BigInt` khi giá trị vượt $2^{53} - 1$.');
+    } else if (language === 'go') {
+      notes.push('Trong Go, luôn gọi `out.Flush()` trước khi thoát hàm `main` khi dùng `bufio.Writer`.');
+    } else {
+      notes.push('Trong Rust, chú ý ép kiểu chỉ số `usize` và dùng `i64`/`u64` cho tổng/tích lớn tránh tràn số.');
+    }
+  }
+
+  return {
+    overview,
+    steps,
+    complexity: `Giới hạn bài: ${formatRuntimeSec(problem.time_limit_ms || 1000)} · ${problem.memory_limit_mb || 128} MB.`,
+    notes: notes.slice(0, 4),
+  };
+}
+
 export function buildReferenceCodeExplanation(
   problem: ProblemDetail,
   code: string,
@@ -469,8 +627,17 @@ export function buildReferenceCodeExplanation(
   if (problem.subject === 'sql' || language === 'mysql' || language === 'tsql') {
     return explainSqlSolution(problem, code, language);
   }
-  if (problem.subject === 'java' || language === 'java') {
+  if (language === 'cpp' || language === 'c') {
+    return explainCppCSolution(problem, code, language);
+  }
+  if (language === 'javascript' || language === 'go' || language === 'rust') {
+    return explainMultiLangDsaSolution(problem, code, language);
+  }
+  if (language === 'java' || (problem.subject === 'java' && language !== 'python')) {
     return explainJavaSolution(problem, code);
+  }
+  if (problem.subject === 'dsa' && language !== 'python') {
+    return explainCppCSolution(problem, code, 'cpp');
   }
   return explainPythonSolution(problem, code);
 }
@@ -530,8 +697,15 @@ export function formatMemoryKb(memoryKb?: number | null): string | null {
 export function formatLanguageLabel(language?: string | null): string {
   if (!language) return '—';
   const norm = language.trim().toLowerCase();
+  if (norm === 'c') return 'C (GCC)';
+  if (norm === 'cpp' || norm === 'c++' || norm === 'cxx' || norm === 'cc') return 'C++17';
   if (norm === 'python' || norm === 'python3' || norm === 'py') return 'Python 3';
   if (norm === 'java') return 'Java';
+  if (norm === 'javascript' || norm === 'js' || norm === 'node' || norm === 'nodejs') {
+    return 'JavaScript (Node)';
+  }
+  if (norm === 'go' || norm === 'golang') return 'Go';
+  if (norm === 'rust' || norm === 'rs') return 'Rust';
   if (norm === 'mysql' || norm === 'mariadb') return 'MySQL';
   if (norm === 'tsql' || norm === 't-sql') return 'T-SQL';
   if (norm === 'sql') return 'SQL';

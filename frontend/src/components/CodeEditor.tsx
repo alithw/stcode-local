@@ -9,6 +9,7 @@ import {
   ensureMonacoIdeConfigured,
   runIdeDiagnostics,
   setActiveSqlIdeContext,
+  type MonacoEditorLanguage,
 } from '../lib/monacoSetup';
 
 ensureMonacoIdeConfigured();
@@ -37,7 +38,7 @@ function readStoredWrap(): boolean {
 }
 
 interface CodeEditorProps {
-  language: 'python' | 'java' | 'sql';
+  language: MonacoEditorLanguage;
   languageLabel: string;
   value: string;
   onChange: (value: string) => void;

@@ -6,11 +6,15 @@ import {
   analyzeJava,
   analyzePython,
   analyzeSql,
+  diagnoseCFamily,
   diagnoseJava,
   diagnosePython,
   diagnoseSql,
   type IdeDiagnostic,
+  type IdeLanguage,
 } from './ideAnalyzer';
+
+export type MonacoEditorLanguage = IdeLanguage;
 
 // Configure Monaco to run 100% locally offline without CDN dependencies
 const globalSelf = self as unknown as {
@@ -45,7 +49,7 @@ export function clearIdeDiagnostics(model: monaco.editor.ITextModel | null) {
 
 export function runIdeDiagnostics(
   model: monaco.editor.ITextModel | null,
-  language: 'python' | 'java' | 'sql',
+  language: MonacoEditorLanguage,
   sqlDialect: SqlDialect = activeSqlDialect
 ): { errors: number; warnings: number } {
   if (!model || model.isDisposed()) return { errors: 0, warnings: 0 };
@@ -55,7 +59,9 @@ export function runIdeDiagnostics(
       ? diagnosePython(code)
       : language === 'java'
         ? diagnoseJava(code)
-        : diagnoseSql(code, sqlDialect);
+        : language === 'sql'
+          ? diagnoseSql(code, sqlDialect)
+          : diagnoseCFamily(code, language);
 
   diagnosticsByModelUri.set(model.uri.toString(), diags);
 
@@ -755,6 +761,54 @@ function configureLanguageBehaviors() {
       },
     ],
   });
+
+  const cFamilyBraceConfig = (includeBacktick = false): monaco.languages.LanguageConfiguration => ({
+    comments: { lineComment: '//', blockComment: ['/*', '*/'] },
+    brackets: [
+      ['{', '}'],
+      ['[', ']'],
+      ['(', ')'],
+    ],
+    autoClosingPairs: [
+      { open: '{', close: '}' },
+      { open: '[', close: ']' },
+      { open: '(', close: ')' },
+      { open: '"', close: '"', notIn: ['string'] },
+      { open: "'", close: "'", notIn: ['string', 'comment'] },
+      ...(includeBacktick ? [{ open: '`', close: '`', notIn: ['string', 'comment'] }] : []),
+      { open: '/*', close: ' */', notIn: ['string'] },
+    ],
+    surroundingPairs: [
+      { open: '{', close: '}' },
+      { open: '[', close: ']' },
+      { open: '(', close: ')' },
+      { open: '"', close: '"' },
+      { open: "'", close: "'" },
+      ...(includeBacktick ? [{ open: '`', close: '`' }] : []),
+      { open: '<', close: '>' },
+    ],
+    indentationRules: {
+      increaseIndentPattern: /^.*\{[^}"']*$/,
+      decreaseIndentPattern: /^\s*\}.*$/,
+    },
+    onEnterRules: [
+      {
+        beforeText: /^.*\{\s*$/,
+        afterText: /^\s*\}/,
+        action: { indentAction: monaco.languages.IndentAction.IndentOutdent },
+      },
+      {
+        beforeText: /^.*\{\s*$/,
+        action: { indentAction: monaco.languages.IndentAction.Indent },
+      },
+    ],
+  });
+
+  monaco.languages.setLanguageConfiguration('c', cFamilyBraceConfig(false));
+  monaco.languages.setLanguageConfiguration('cpp', cFamilyBraceConfig(false));
+  monaco.languages.setLanguageConfiguration('rust', cFamilyBraceConfig(false));
+  monaco.languages.setLanguageConfiguration('go', cFamilyBraceConfig(true));
+  monaco.languages.setLanguageConfiguration('javascript', cFamilyBraceConfig(true));
 
   monaco.languages.setLanguageConfiguration('sql', {
     comments: { lineComment: '--', blockComment: ['/*', '*/'] },
@@ -1908,10 +1962,422 @@ function registerSqlIntelligence() {
 }
 
 // =============================================================================
+// 3.5. Lightweight Multi-Language Intelligence (C, C++17 STL, JS, Go, Rust)
+// =============================================================================
+interface SimpleSymbolSpec {
+  label: string;
+  insertText: string;
+  detail: string;
+  doc: string;
+  kind: 'function' | 'class' | 'keyword' | 'snippet' | 'module';
+}
+
+const CPP_HEADERS = [
+  'bits/stdc++.h', 'iostream', 'vector', 'algorithm', 'queue', 'stack', 'deque',
+  'set', 'map', 'unordered_map', 'unordered_set', 'string', 'cmath', 'numeric',
+  'iomanip', 'cstring', 'climits', 'bitset', 'functional', 'tuple', 'fstream', 'sstream',
+];
+
+const CPP_SYMBOLS: SimpleSymbolSpec[] = [
+  { label: 'bits/stdc++.h', insertText: '#include <bits/stdc++.h>\nusing namespace std;\n', detail: 'Header chuẩn thi đấu C++', doc: 'Gồm toàn bộ thư viện chuẩn C++ STL (GCC/G++).', kind: 'module' },
+  { label: 'fastio', insertText: 'ios::sync_with_stdio(false);\ncin.tie(nullptr);', detail: 'Fast I/O C++', doc: 'Tắt đồng bộ C/C++ stdio để đọc/ghi cin/cout nhanh gấp nhiều lần.', kind: 'function' },
+  { label: 'vector', insertText: 'vector<${1:int}>', detail: 'std::vector<T>', doc: 'Mảng động C++ STL truy cập O(1), push_back khấu hao O(1).', kind: 'class' },
+  { label: 'string', insertText: 'string', detail: 'std::string', doc: 'Chuỗi ký tự động C++ STL (.size(), .substr(), .find()).', kind: 'class' },
+  { label: 'pair', insertText: 'pair<${1:int}, ${2:int}>', detail: 'std::pair<T1, T2>', doc: 'Cặp 2 giá trị (.first, .second), tự hỗ trợ so sánh từ điển.', kind: 'class' },
+  { label: 'queue', insertText: 'queue<${1:int}>', detail: 'std::queue<T>', doc: 'Hàng đợi FIFO (.push(), .pop(), .front(), .empty()) — dùng cho BFS.', kind: 'class' },
+  { label: 'deque', insertText: 'deque<${1:int}>', detail: 'std::deque<T>', doc: 'Hàng đợi hai đầu O(1) (.push_front(), .push_back(), .pop_front(), .pop_back()).', kind: 'class' },
+  { label: 'priority_queue', insertText: 'priority_queue<${1:int}>', detail: 'std::priority_queue<T>', doc: 'Heap nhị phân O(log N) (mặc định Max-Heap; dùng greater<T> cho Min-Heap).', kind: 'class' },
+  { label: 'stack', insertText: 'stack<${1:int}>', detail: 'std::stack<T>', doc: 'Ngăn xếp LIFO (.push(), .pop(), .top(), .empty()).', kind: 'class' },
+  { label: 'set', insertText: 'set<${1:int}>', detail: 'std::set<T>', doc: 'Tập hợp có thứ tự không trùng (Red-Black Tree, O(log N)).', kind: 'class' },
+  { label: 'multiset', insertText: 'multiset<${1:int}>', detail: 'std::multiset<T>', doc: 'Tập hợp có thứ tự cho phép trùng phần tử O(log N).', kind: 'class' },
+  { label: 'map', insertText: 'map<${1:int}, ${2:int}>', detail: 'std::map<K, V>', doc: 'Từ điển cân bằng có thứ tự theo khóa O(log N).', kind: 'class' },
+  { label: 'unordered_map', insertText: 'unordered_map<${1:int}, ${2:int}>', detail: 'std::unordered_map<K, V>', doc: 'Bảng băm tra cứu trung bình O(1).', kind: 'class' },
+  { label: 'unordered_set', insertText: 'unordered_set<${1:int}>', detail: 'std::unordered_set<T>', doc: 'Tập hợp bảng băm tra cứu trung bình O(1).', kind: 'class' },
+  { label: 'bitset', insertText: 'bitset<${1:64}>', detail: 'std::bitset<N>', doc: 'Mảng bit kích thước cố định, tối ưu phép toán bit & DP trạng thái.', kind: 'class' },
+  { label: 'sort', insertText: 'sort(${1:a}.begin(), ${1:a}.end())', detail: 'std::sort(first, last, comp?)', doc: 'Sắp xếp Introsort O(N log N).', kind: 'function' },
+  { label: 'stable_sort', insertText: 'stable_sort(${1:a}.begin(), ${1:a}.end())', detail: 'std::stable_sort(first, last)', doc: 'Sắp xếp ổn định giữ thứ tự tương đối các phần tử bằng nhau.', kind: 'function' },
+  { label: 'reverse', insertText: 'reverse(${1:a}.begin(), ${1:a}.end())', detail: 'std::reverse(first, last)', doc: 'Đảo ngược dãy tại chỗ trong O(N).', kind: 'function' },
+  { label: 'lower_bound', insertText: 'lower_bound(${1:a}.begin(), ${1:a}.end(), ${2:x})', detail: 'std::lower_bound(first, last, val)', doc: 'Tìm iterator phần tử đầu tiên >= val trên dãy đã sắp xếp O(log N).', kind: 'function' },
+  { label: 'upper_bound', insertText: 'upper_bound(${1:a}.begin(), ${1:a}.end(), ${2:x})', detail: 'std::upper_bound(first, last, val)', doc: 'Tìm iterator phần tử đầu tiên > val trên dãy đã sắp xếp O(log N).', kind: 'function' },
+  { label: 'binary_search', insertText: 'binary_search(${1:a}.begin(), ${1:a}.end(), ${2:x})', detail: 'std::binary_search(first, last, val) -> bool', doc: 'Kiểm tra tồn tại val trên dãy đã sắp xếp O(log N).', kind: 'function' },
+  { label: 'next_permutation', insertText: 'next_permutation(${1:a}.begin(), ${1:a}.end())', detail: 'std::next_permutation(first, last) -> bool', doc: 'Biến đổi dãy thành hoán vị kế tiếp theo thứ tự từ điển.', kind: 'function' },
+  { label: 'prev_permutation', insertText: 'prev_permutation(${1:a}.begin(), ${1:a}.end())', detail: 'std::prev_permutation(first, last) -> bool', doc: 'Biến đổi dãy thành hoán vị liền trước theo thứ tự từ điển.', kind: 'function' },
+  { label: 'gcd', insertText: 'gcd(${1:a}, ${2:b})', detail: 'std::gcd(a, b) (C++17)', doc: 'Ước chung lớn nhất (trong <numeric> hoặc <bits/stdc++.h>).', kind: 'function' },
+  { label: 'lcm', insertText: 'lcm(${1:a}, ${2:b})', detail: 'std::lcm(a, b) (C++17)', doc: 'Bội chung nhỏ nhất (C++17).', kind: 'function' },
+  { label: 'accumulate', insertText: 'accumulate(${1:a}.begin(), ${1:a}.end(), ${2:0LL})', detail: 'std::accumulate(first, last, init)', doc: 'Tính tổng dãy (truyền 0LL để tránh tràn int).', kind: 'function' },
+  { label: 'memset', insertText: 'memset(${1:arr}, ${2:0}, sizeof(${1:arr}))', detail: 'memset(ptr, val, num)', doc: 'Gán từng byte bộ nhớ (dùng 0 hoặc -1 cho mảng int/long long).', kind: 'function' },
+  { label: 'fill', insertText: 'fill(${1:a}.begin(), ${1:a}.end(), ${2:val})', detail: 'std::fill(first, last, val)', doc: 'Gán giá trị val cho mọi phần tử trong đoạn.', kind: 'function' },
+  { label: 'getline', insertText: 'getline(cin, ${1:s})', detail: 'std::getline(istream, string)', doc: 'Đọc cả dòng có dấu cách (nhớ cin.ignore() sau khi đọc số).', kind: 'function' },
+  { label: 'min', insertText: 'min(${1:a}, ${2:b})', detail: 'std::min(a, b)', doc: 'Trả về giá trị nhỏ hơn.', kind: 'function' },
+  { label: 'max', insertText: 'max(${1:a}, ${2:b})', detail: 'std::max(a, b)', doc: 'Trả về giá trị lớn hơn.', kind: 'function' },
+  { label: 'swap', insertText: 'swap(${1:a}, ${2:b})', detail: 'std::swap(a, b)', doc: 'Hoán đổi hai biến trong O(1).', kind: 'function' },
+  { label: 'min_element', insertText: 'min_element(${1:a}.begin(), ${1:a}.end())', detail: 'std::min_element(first, last)', doc: 'Trả về iterator trỏ tới phần tử nhỏ nhất.', kind: 'function' },
+  { label: 'max_element', insertText: 'max_element(${1:a}.begin(), ${1:a}.end())', detail: 'std::max_element(first, last)', doc: 'Trả về iterator trỏ tới phần tử lớn nhất.', kind: 'function' },
+  { label: 'unique', insertText: 'unique(${1:a}.begin(), ${1:a}.end())', detail: 'std::unique(first, last)', doc: 'Dồn các phần tử trùng liên tiếp về cuối (kết hợp a.erase(...) sau khi sort).', kind: 'function' },
+];
+
+const CPP_STL_MEMBERS: MemberSpec[] = [
+  { name: 'push_back', insertText: 'push_back(${1:val})', signature: 'void push_back(const T& val)', detail: 'STL', doc: 'Thêm phần tử vào cuối vector/string/deque.' },
+  { name: 'emplace_back', insertText: 'emplace_back(${1:args})', signature: 'emplace_back(args...)', detail: 'STL', doc: 'Khởi tạo trực tiếp phần tử mới ở cuối container.' },
+  { name: 'pop_back', insertText: 'pop_back()', signature: 'void pop_back()', detail: 'STL', doc: 'Xóa phần tử cuối cùng.' },
+  { name: 'size', insertText: 'size()', signature: 'size_t size() const', detail: 'STL', doc: 'Số lượng phần tử hiện có.' },
+  { name: 'empty', insertText: 'empty()', signature: 'bool empty() const', detail: 'STL', doc: 'Kiểm tra container có rỗng không.' },
+  { name: 'begin', insertText: 'begin()', signature: 'iterator begin()', detail: 'STL', doc: 'Iterator trỏ tới phần tử đầu tiên.' },
+  { name: 'end', insertText: 'end()', signature: 'iterator end()', detail: 'STL', doc: 'Iterator trỏ tới sau phần tử cuối cùng.' },
+  { name: 'clear', insertText: 'clear()', signature: 'void clear()', detail: 'STL', doc: 'Xóa toàn bộ phần tử.' },
+  { name: 'push', insertText: 'push(${1:val})', signature: 'void push(val)', detail: 'stack/queue/pq', doc: 'Đẩy phần tử vào stack/queue/priority_queue.' },
+  { name: 'pop', insertText: 'pop()', signature: 'void pop()', detail: 'stack/queue/pq', doc: 'Loại bỏ phần tử ở đỉnh/đầu (không trả về giá trị).' },
+  { name: 'top', insertText: 'top()', signature: 'T& top()', detail: 'stack/priority_queue', doc: 'Truy cập phần tử ở đỉnh stack hoặc priority_queue.' },
+  { name: 'front', insertText: 'front()', signature: 'T& front()', detail: 'queue/deque/vector', doc: 'Truy cập phần tử đầu tiên.' },
+  { name: 'back', insertText: 'back()', signature: 'T& back()', detail: 'vector/deque/string', doc: 'Truy cập phần tử cuối cùng.' },
+  { name: 'insert', insertText: 'insert(${1:val})', signature: 'insert(val)', detail: 'set/map', doc: 'Chèn phần tử vào set/map.' },
+  { name: 'erase', insertText: 'erase(${1:key})', signature: 'erase(key_or_it)', detail: 'STL', doc: 'Xóa phần tử theo khóa hoặc iterator.' },
+  { name: 'find', insertText: 'find(${1:key})', signature: 'iterator find(key)', detail: 'set/map/string', doc: 'Tìm khóa (trả về .end() nếu không thấy).' },
+  { name: 'count', insertText: 'count(${1:key})', signature: 'size_t count(key)', detail: 'set/map', doc: 'Đếm số lần xuất hiện của khóa.' },
+  { name: 'lower_bound', insertText: 'lower_bound(${1:key})', signature: 'iterator lower_bound(key)', detail: 'set/map', doc: 'Tìm phần tử đầu tiên >= key trong O(log N).' },
+  { name: 'upper_bound', insertText: 'upper_bound(${1:key})', signature: 'iterator upper_bound(key)', detail: 'set/map', doc: 'Tìm phần tử đầu tiên > key trong O(log N).' },
+  { name: 'substr', insertText: 'substr(${1:pos}, ${2:len})', signature: 'string substr(pos, len)', detail: 'string', doc: 'Cắt chuỗi con bắt đầu từ pos với độ dài len.' },
+  { name: 'resize', insertText: 'resize(${1:n})', signature: 'void resize(n, val?)', detail: 'vector/string', doc: 'Thay đổi kích thước container.' },
+  { name: 'assign', insertText: 'assign(${1:n}, ${2:val})', signature: 'void assign(n, val)', detail: 'vector', doc: 'Gán lại n phần tử bằng val.' },
+  { name: 'reserve', insertText: 'reserve(${1:n})', signature: 'void reserve(n)', detail: 'vector/unordered_map', doc: 'Cấp phát trước bộ nhớ để tránh cấp phát lại nhiều lần.' },
+  { name: 'first', insertText: 'first', signature: 'T1 first', detail: 'pair', doc: 'Thành phần thứ nhất của pair.', isProperty: true },
+  { name: 'second', insertText: 'second', signature: 'T2 second', detail: 'pair', doc: 'Thành phần thứ hai của pair.', isProperty: true },
+];
+
+const CPP_KEYWORDS = [
+  'int', 'long', 'long long', 'unsigned', 'double', 'float', 'bool', 'char', 'void', 'auto',
+  'const', 'constexpr', 'static', 'struct', 'class', 'public', 'private', 'return', 'for',
+  'while', 'do', 'if', 'else', 'switch', 'case', 'break', 'continue', 'true', 'false',
+  'nullptr', 'using', 'namespace', 'std', 'cin', 'cout', 'cerr', 'endl', 'sizeof', 'template',
+  'typename', 'greater', 'less', 'INT_MAX', 'INT_MIN', 'LLONG_MAX', 'LLONG_MIN',
+];
+
+const C_HEADERS = ['stdio.h', 'stdlib.h', 'string.h', 'math.h', 'stdbool.h', 'limits.h', 'ctype.h', 'stdint.h'];
+
+const C_SYMBOLS: SimpleSymbolSpec[] = [
+  { label: 'printf', insertText: 'printf("${1:%d}\\n", ${2:x})', detail: 'int printf(const char *fmt, ...)', doc: 'In dữ liệu có định dạng ra stdout.', kind: 'function' },
+  { label: 'scanf', insertText: 'scanf("${1:%d}", &${2:x})', detail: 'int scanf(const char *fmt, ...)', doc: 'Đọc dữ liệu có định dạng từ stdin (trả về số biến đọc được hoặc EOF).', kind: 'function' },
+  { label: 'fgets', insertText: 'fgets(${1:buf}, sizeof(${1:buf}), stdin)', detail: 'char* fgets(char *s, int n, FILE *stream)', doc: 'Đọc an toàn 1 dòng văn bản (thay thế cho gets).', kind: 'function' },
+  { label: 'puts', insertText: 'puts(${1:s})', detail: 'int puts(const char *s)', doc: 'In chuỗi kèm ký tự xuống dòng.', kind: 'function' },
+  { label: 'malloc', insertText: 'malloc(${1:n} * sizeof(${2:int}))', detail: 'void* malloc(size_t size)', doc: 'Cấp phát động vùng nhớ trên heap.', kind: 'function' },
+  { label: 'calloc', insertText: 'calloc(${1:n}, sizeof(${2:int}))', detail: 'void* calloc(size_t n, size_t size)', doc: 'Cấp phát động và khởi tạo toàn bộ byte bằng 0.', kind: 'function' },
+  { label: 'free', insertText: 'free(${1:ptr})', detail: 'void free(void *ptr)', doc: 'Giải phóng bộ nhớ đã cấp phát động.', kind: 'function' },
+  { label: 'qsort', insertText: 'qsort(${1:arr}, ${2:n}, sizeof(${3:int}), ${4:cmp})', detail: 'void qsort(base, nitems, size, compar)', doc: 'Sắp xếp mảng bằng hàm so sánh chuẩn C (<stdlib.h>).', kind: 'function' },
+  { label: 'memset', insertText: 'memset(${1:arr}, ${2:0}, sizeof(${1:arr}))', detail: 'void* memset(ptr, val, num)', doc: 'Gán giá trị byte cho vùng nhớ (<string.h>).', kind: 'function' },
+  { label: 'memcpy', insertText: 'memcpy(${1:dst}, ${2:src}, ${3:size})', detail: 'void* memcpy(dst, src, size)', doc: 'Sao chép vùng nhớ.', kind: 'function' },
+  { label: 'strlen', insertText: 'strlen(${1:s})', detail: 'size_t strlen(const char *s)', doc: 'Độ dài chuỗi kết thúc bằng \\0.', kind: 'function' },
+  { label: 'strcmp', insertText: 'strcmp(${1:a}, ${2:b})', detail: 'int strcmp(const char *a, const char *b)', doc: 'So sánh hai chuỗi theo thứ tự từ điển (<0, =0, >0).', kind: 'function' },
+  { label: 'strcpy', insertText: 'strcpy(${1:dst}, ${2:src})', detail: 'char* strcpy(char *dst, const char *src)', doc: 'Sao chép chuỗi src sang dst.', kind: 'function' },
+  { label: 'sqrt', insertText: 'sqrt(${1:x})', detail: 'double sqrt(double x)', doc: 'Căn bậc hai (<math.h>, link với -lm).', kind: 'function' },
+  { label: 'llabs', insertText: 'llabs(${1:x})', detail: 'long long llabs(long long x)', doc: 'Giá trị tuyệt đối kiểu long long.', kind: 'function' },
+  { label: 'freopen', insertText: 'freopen("${1:DATA.in}", "r", stdin)', detail: 'FILE* freopen(filename, mode, stream)', doc: 'Chuyển hướng stdin/stdout sang tệp tin.', kind: 'function' },
+];
+
+const C_KEYWORDS = [
+  'int', 'long', 'long long', 'unsigned', 'double', 'float', 'char', 'void', 'bool', 'size_t',
+  'const', 'static', 'struct', 'typedef', 'enum', 'return', 'for', 'while', 'do', 'if', 'else',
+  'switch', 'case', 'break', 'continue', 'sizeof', 'NULL', 'EOF', 'true', 'false', 'INT_MAX', 'LLONG_MAX',
+];
+
+const JS_SYMBOLS: SimpleSymbolSpec[] = [
+  { label: 'fs.readFileSync', insertText: "fs.readFileSync(0, 'utf8')", detail: 'fs.readFileSync(0, "utf8") -> string', doc: 'Đọc toàn bộ stdin trong Node.js một lần (rất nhanh cho bài nhiều test).', kind: 'function' },
+  { label: 'console.log', insertText: 'console.log(${1})', detail: 'console.log(...data)', doc: 'In kết quả ra stdout kèm xuống dòng.', kind: 'function' },
+  { label: 'Array.from', insertText: 'Array.from({ length: ${1:n} }, () => ${2:0})', detail: 'Array.from(iterable, mapFn?)', doc: 'Khởi tạo mảng có kích thước và giá trị ban đầu (an toàn cho mảng 2 chiều).', kind: 'function' },
+  { label: 'Map', insertText: 'new Map()', detail: 'Map<K, V>', doc: 'Bảng băm giữ thứ tự chèn O(1) (.get(), .set(), .has(), .size).', kind: 'class' },
+  { label: 'Set', insertText: 'new Set()', detail: 'Set<T>', doc: 'Tập hợp phần tử duy nhất O(1) (.add(), .has(), .delete(), .size).', kind: 'class' },
+  { label: 'BigInt', insertText: 'BigInt(${1:x})', detail: 'BigInt(value)', doc: 'Số nguyên độ chính xác tùy ý (dùng cho số lớn hơn 2^53 - 1).', kind: 'function' },
+  { label: 'Math.max', insertText: 'Math.max(${1:a}, ${2:b})', detail: 'Math.max(...values)', doc: 'Giá trị lớn nhất.', kind: 'function' },
+  { label: 'Math.min', insertText: 'Math.min(${1:a}, ${2:b})', detail: 'Math.min(...values)', doc: 'Giá trị nhỏ nhất.', kind: 'function' },
+  { label: 'Math.floor', insertText: 'Math.floor(${1:x})', detail: 'Math.floor(x)', doc: 'Làm tròn xuống số nguyên.', kind: 'function' },
+  { label: 'Math.sqrt', insertText: 'Math.sqrt(${1:x})', detail: 'Math.sqrt(x)', doc: 'Căn bậc hai.', kind: 'function' },
+  { label: 'Math.abs', insertText: 'Math.abs(${1:x})', detail: 'Math.abs(x)', doc: 'Giá trị tuyệt đối.', kind: 'function' },
+  { label: 'parseInt', insertText: 'parseInt(${1:s}, 10)', detail: 'parseInt(string, radix)', doc: 'Chuyển chuỗi sang số nguyên theo cơ số radix.', kind: 'function' },
+  { label: 'Number', insertText: 'Number(${1:x})', detail: 'Number(value)', doc: 'Ép kiểu sang số thực/nguyên IEEE-754.', kind: 'function' },
+];
+
+const JS_MEMBERS: MemberSpec[] = [
+  { name: 'split', insertText: 'split(${1:/\\s+/})', signature: 'split(separator) -> string[]', detail: 'String', doc: 'Tách chuỗi thành mảng.' },
+  { name: 'trim', insertText: 'trim()', signature: 'trim() -> string', detail: 'String', doc: 'Xóa khoảng trắng hai đầu chuỗi.' },
+  { name: 'map', insertText: 'map(${1:(x) => x})', signature: 'map(callback) -> Array', detail: 'Array', doc: 'Ánh xạ từng phần tử sang mảng mới.' },
+  { name: 'filter', insertText: 'filter(${1:(x) => Boolean(x)})', signature: 'filter(predicate) -> Array', detail: 'Array', doc: 'Lọc các phần tử thỏa điều kiện.' },
+  { name: 'reduce', insertText: 'reduce(${1:(acc, x) => acc + x}, ${2:0})', signature: 'reduce(fn, init)', detail: 'Array', doc: 'Gộp mảng thành một giá trị.' },
+  { name: 'sort', insertText: 'sort((a, b) => a - b)', signature: 'sort(compareFn)', detail: 'Array', doc: 'Sắp xếp tại chỗ (nhớ truyền (a, b) => a - b khi sắp xếp số!).' },
+  { name: 'push', insertText: 'push(${1:x})', signature: 'push(...items) -> number', detail: 'Array', doc: 'Thêm phần tử vào cuối mảng O(1).' },
+  { name: 'pop', insertText: 'pop()', signature: 'pop() -> T | undefined', detail: 'Array', doc: 'Lấy và xóa phần tử cuối mảng O(1).' },
+  { name: 'join', insertText: 'join(${1:"\\n"})', signature: 'join(sep) -> string', detail: 'Array', doc: 'Nối các phần tử mảng thành chuỗi.' },
+  { name: 'slice', insertText: 'slice(${1:start}, ${2:end})', signature: 'slice(start, end) -> Array', detail: 'Array/String', doc: 'Cắt đoạn con không làm đổi mảng gốc.' },
+  { name: 'includes', insertText: 'includes(${1:x})', signature: 'includes(x) -> boolean', detail: 'Array/String', doc: 'Kiểm tra chứa phần tử / chuỗi con.' },
+  { name: 'length', insertText: 'length', signature: 'length: number', detail: 'Array/String', doc: 'Số phần tử / độ dài chuỗi.', isProperty: true },
+  { name: 'size', insertText: 'size', signature: 'size: number', detail: 'Map/Set', doc: 'Số phần tử trong Map/Set.', isProperty: true },
+  { name: 'get', insertText: 'get(${1:key})', signature: 'get(key)', detail: 'Map', doc: 'Lấy giá trị theo khóa.' },
+  { name: 'set', insertText: 'set(${1:key}, ${2:val})', signature: 'set(key, val)', detail: 'Map', doc: 'Gán cặp key-value.' },
+  { name: 'has', insertText: 'has(${1:key})', signature: 'has(key) -> boolean', detail: 'Map/Set', doc: 'Kiểm tra tồn tại.' },
+  { name: 'add', insertText: 'add(${1:val})', signature: 'add(val)', detail: 'Set', doc: 'Thêm phần tử vào Set.' },
+];
+
+const JS_KEYWORDS = [
+  'const', 'let', 'var', 'function', 'return', 'if', 'else', 'for', 'of', 'in', 'while',
+  'break', 'continue', 'switch', 'case', 'class', 'new', 'true', 'false', 'null', 'undefined',
+  'try', 'catch', 'throw', 'typeof', 'require',
+];
+
+const GO_PKG_MEMBERS: Record<string, MemberSpec[]> = {
+  fmt: [
+    { name: 'Fscan', insertText: 'Fscan(${1:in}, &${2:x})', signature: 'fmt.Fscan(r io.Reader, a ...any)', detail: 'fmt', doc: 'Đọc nhanh token từ bufio.Reader.' },
+    { name: 'Fprintln', insertText: 'Fprintln(${1:out}, ${2:val})', signature: 'fmt.Fprintln(w io.Writer, a ...any)', detail: 'fmt', doc: 'Ghi nhanh có đệm qua bufio.Writer.' },
+    { name: 'Fprintf', insertText: 'Fprintf(${1:out}, "${2:%d}\\n", ${3:val})', signature: 'fmt.Fprintf(w, format, a...)', detail: 'fmt', doc: 'Ghi định dạng vào Writer.' },
+    { name: 'Scan', insertText: 'Scan(&${1:x})', signature: 'fmt.Scan(a ...any)', detail: 'fmt', doc: 'Đọc giá trị từ stdin.' },
+    { name: 'Println', insertText: 'Println(${1:val})', signature: 'fmt.Println(a ...any)', detail: 'fmt', doc: 'In giá trị kèm xuống dòng.' },
+    { name: 'Printf', insertText: 'Printf("${1:%d}\\n", ${2:val})', signature: 'fmt.Printf(format, a ...any)', detail: 'fmt', doc: 'In có định dạng.' },
+  ],
+  bufio: [
+    { name: 'NewReader', insertText: 'NewReader(os.Stdin)', signature: 'bufio.NewReader(rd io.Reader)', detail: 'bufio', doc: 'Tạo bộ đệm đọc nhanh.' },
+    { name: 'NewWriter', insertText: 'NewWriter(os.Stdout)', signature: 'bufio.NewWriter(w io.Writer)', detail: 'bufio', doc: 'Tạo bộ đệm ghi nhanh (nhớ defer out.Flush()).' },
+    { name: 'NewScanner', insertText: 'NewScanner(os.Stdin)', signature: 'bufio.NewScanner(r io.Reader)', detail: 'bufio', doc: 'Đọc từng dòng / token (tăng Buffer cho dòng dài).' },
+  ],
+  sort: [
+    { name: 'Ints', insertText: 'Ints(${1:a})', signature: 'sort.Ints(x []int)', detail: 'sort', doc: 'Sắp xếp lát cắt []int tăng dần.' },
+    { name: 'Slice', insertText: 'Slice(${1:a}, func(i, j int) bool { return ${1:a}[i] < ${1:a}[j] })', signature: 'sort.Slice(x any, less func(i, j int) bool)', detail: 'sort', doc: 'Sắp xếp lát cắt theo tiêu chí tùy chọn.' },
+    { name: 'SearchInts', insertText: 'SearchInts(${1:a}, ${2:x})', signature: 'sort.SearchInts(a []int, x int) int', detail: 'sort', doc: 'Tìm kiếm nhị phân lower_bound trên []int.' },
+  ],
+  strings: [
+    { name: 'Fields', insertText: 'Fields(${1:s})', signature: 'strings.Fields(s string) []string', detail: 'strings', doc: 'Tách chuỗi theo mọi khoảng trắng.' },
+    { name: 'Split', insertText: 'Split(${1:s}, ${2:" "})', signature: 'strings.Split(s, sep string) []string', detail: 'strings', doc: 'Tách chuỗi theo dấu phân cách.' },
+    { name: 'Join', insertText: 'Join(${1:parts}, ${2:" "})', signature: 'strings.Join(elems []string, sep string) string', detail: 'strings', doc: 'Nối mảng chuỗi.' },
+    { name: 'TrimSpace', insertText: 'TrimSpace(${1:s})', signature: 'strings.TrimSpace(s string) string', detail: 'strings', doc: 'Xóa khoảng trắng ở đầu và cuối.' },
+  ],
+  strconv: [
+    { name: 'Atoi', insertText: 'Atoi(${1:s})', signature: 'strconv.Atoi(s string) (int, error)', detail: 'strconv', doc: 'Chuyển chuỗi sang int.' },
+    { name: 'ParseInt', insertText: 'ParseInt(${1:s}, 10, 64)', signature: 'strconv.ParseInt(s, base, bitSize) (int64, error)', detail: 'strconv', doc: 'Chuyển chuỗi sang int64.' },
+    { name: 'Itoa', insertText: 'Itoa(${1:n})', signature: 'strconv.Itoa(i int) string', detail: 'strconv', doc: 'Chuyển int sang chuỗi.' },
+  ],
+  os: [
+    { name: 'Stdin', insertText: 'Stdin', signature: 'os.Stdin *os.File', detail: 'os', doc: 'Luồng nhập chuẩn.', isProperty: true },
+    { name: 'Stdout', insertText: 'Stdout', signature: 'os.Stdout *os.File', detail: 'os', doc: 'Luồng xuất chuẩn.', isProperty: true },
+    { name: 'Open', insertText: 'Open("${1:DATA.in}")', signature: 'os.Open(name string) (*os.File, error)', detail: 'os', doc: 'Mở tệp tin để đọc.' },
+  ],
+};
+
+const GO_SYMBOLS: SimpleSymbolSpec[] = [
+  { label: 'make', insertText: 'make(${1:[]int}, ${2:n})', detail: 'make(Type, size)', doc: 'Khởi tạo slice, map hoặc channel.', kind: 'function' },
+  { label: 'append', insertText: 'append(${1:slice}, ${2:val})', detail: 'append(slice, elems...)', doc: 'Thêm phần tử vào cuối slice.', kind: 'function' },
+  { label: 'len', insertText: 'len(${1:x})', detail: 'len(v) int', doc: 'Số phần tử / độ dài slice, map, string.', kind: 'function' },
+  { label: 'copy', insertText: 'copy(${1:dst}, ${2:src})', detail: 'copy(dst, src) int', doc: 'Sao chép phần tử giữa hai slice.', kind: 'function' },
+  { label: 'delete', insertText: 'delete(${1:m}, ${2:key})', detail: 'delete(m, key)', doc: 'Xóa khóa khỏi map.', kind: 'function' },
+  { label: 'fmt', insertText: 'fmt', detail: 'package fmt', doc: 'Nhập xuất có định dạng.', kind: 'module' },
+  { label: 'bufio', insertText: 'bufio', detail: 'package bufio', doc: 'I/O có bộ đệm nhanh cho bài nhiều test.', kind: 'module' },
+  { label: 'sort', insertText: 'sort', detail: 'package sort', doc: 'Sắp xếp và tìm kiếm nhị phân.', kind: 'module' },
+  { label: 'strings', insertText: 'strings', detail: 'package strings', doc: 'Xử lý chuỗi ký tự.', kind: 'module' },
+  { label: 'strconv', insertText: 'strconv', detail: 'package strconv', doc: 'Chuyển đổi chuỗi ↔ số.', kind: 'module' },
+  { label: 'os', insertText: 'os', detail: 'package os', doc: 'Truy cập Stdin, Stdout, đọc tệp.', kind: 'module' },
+];
+
+const GO_KEYWORDS = [
+  'package', 'import', 'func', 'var', 'const', 'type', 'struct', 'interface', 'map', 'chan',
+  'for', 'range', 'if', 'else', 'switch', 'case', 'default', 'return', 'break', 'continue',
+  'defer', 'go', 'int', 'int64', 'uint64', 'float64', 'string', 'bool', 'byte', 'rune',
+  'error', 'nil', 'true', 'false',
+];
+
+const RUST_SYMBOLS: SimpleSymbolSpec[] = [
+  { label: 'Vec', insertText: 'Vec::new()', detail: 'std::vec::Vec<T>', doc: 'Mảng động Rust (.push(), .pop(), .len(), .sort_unstable()).', kind: 'class' },
+  { label: 'VecDeque', insertText: 'VecDeque::new()', detail: 'std::collections::VecDeque<T>', doc: 'Hàng đợi hai đầu O(1) (.push_back(), .pop_front()) — dùng cho BFS.', kind: 'class' },
+  { label: 'BinaryHeap', insertText: 'BinaryHeap::new()', detail: 'std::collections::BinaryHeap<T>', doc: 'Max-Heap O(log N) (bọc std::cmp::Reverse cho Min-Heap).', kind: 'class' },
+  { label: 'HashMap', insertText: 'HashMap::new()', detail: 'std::collections::HashMap<K, V>', doc: 'Bảng băm tra cứu trung bình O(1).', kind: 'class' },
+  { label: 'HashSet', insertText: 'HashSet::new()', detail: 'std::collections::HashSet<T>', doc: 'Tập hợp bảng băm O(1).', kind: 'class' },
+  { label: 'BTreeMap', insertText: 'BTreeMap::new()', detail: 'std::collections::BTreeMap<K, V>', doc: 'Map có thứ tự theo khóa O(log N).', kind: 'class' },
+  { label: 'BTreeSet', insertText: 'BTreeSet::new()', detail: 'std::collections::BTreeSet<T>', doc: 'Set có thứ tự O(log N).', kind: 'class' },
+  { label: 'println!', insertText: 'println!("${1:{}}", ${2:val})', detail: 'macro println!(...)', doc: 'In ra stdout kèm xuống dòng.', kind: 'function' },
+  { label: 'vec!', insertText: 'vec![${1:0}; ${2:n}]', detail: 'macro vec![val; len]', doc: 'Khởi tạo Vec với n phần tử giống nhau.', kind: 'function' },
+  { label: 'format!', insertText: 'format!("${1:{}}", ${2:val})', detail: 'macro format!(...)', doc: 'Tạo String theo định dạng.', kind: 'function' },
+  { label: 'BufWriter', insertText: 'BufWriter::new(io::stdout().lock())', detail: 'std::io::BufWriter', doc: 'Ghi đệm stdout tốc độ cao cho lượng xuất lớn.', kind: 'class' },
+];
+
+const RUST_MEMBERS: MemberSpec[] = [
+  { name: 'push', insertText: 'push(${1:val})', signature: 'fn push(&mut self, value: T)', detail: 'Vec/BinaryHeap', doc: 'Thêm phần tử.' },
+  { name: 'pop', insertText: 'pop()', signature: 'fn pop(&mut self) -> Option<T>', detail: 'Vec/BinaryHeap', doc: 'Lấy và xóa phần tử cuối / lớn nhất.' },
+  { name: 'push_back', insertText: 'push_back(${1:val})', signature: 'fn push_back(&mut self, value: T)', detail: 'VecDeque', doc: 'Thêm vào cuối hàng đợi.' },
+  { name: 'pop_front', insertText: 'pop_front()', signature: 'fn pop_front(&mut self) -> Option<T>', detail: 'VecDeque', doc: 'Lấy và xóa phần tử đầu hàng đợi (BFS).' },
+  { name: 'len', insertText: 'len()', signature: 'fn len(&self) -> usize', detail: 'Collection', doc: 'Số lượng phần tử.' },
+  { name: 'is_empty', insertText: 'is_empty()', signature: 'fn is_empty(&self) -> bool', detail: 'Collection', doc: 'Kiểm tra rỗng.' },
+  { name: 'sort_unstable', insertText: 'sort_unstable()', signature: 'fn sort_unstable(&mut self)', detail: 'slice', doc: 'Sắp xếp tại chỗ cực nhanh O(N log N).' },
+  { name: 'binary_search', insertText: 'binary_search(&${1:x})', signature: 'fn binary_search(&self, x: &T) -> Result<usize, usize>', detail: 'slice', doc: 'Tìm kiếm nhị phân trên slice đã sắp xếp.' },
+  { name: 'iter', insertText: 'iter()', signature: 'fn iter(&self)', detail: 'Collection', doc: 'Tạo iterator mượn từng phần tử.' },
+  { name: 'collect', insertText: 'collect::<Vec<_>>()', signature: 'fn collect<B>(self) -> B', detail: 'Iterator', doc: 'Thu thập iterator thành collection.' },
+  { name: 'parse', insertText: 'parse::<${1:i64}>().unwrap()', signature: 'fn parse<F: FromStr>(&self) -> Result<F, _>', detail: 'str', doc: 'Ép chuỗi sang kiểu số.' },
+  { name: 'split_whitespace', insertText: 'split_whitespace()', signature: 'fn split_whitespace(&self)', detail: 'str', doc: 'Tách toàn bộ token theo khoảng trắng.' },
+  { name: 'unwrap', insertText: 'unwrap()', signature: 'fn unwrap(self) -> T', detail: 'Option/Result', doc: 'Lấy giá trị bên trong Some/Ok.' },
+  { name: 'unwrap_or', insertText: 'unwrap_or(${1:default})', signature: 'fn unwrap_or(self, default: T) -> T', detail: 'Option/Result', doc: 'Lấy giá trị hoặc giá trị mặc định.' },
+  { name: 'entry', insertText: 'entry(${1:key}).or_insert(${2:0})', signature: 'fn entry(&mut self, key: K)', detail: 'Map', doc: 'Truy cập/chèn mục theo khóa gọn gàng.' },
+  { name: 'insert', insertText: 'insert(${1:val})', signature: 'fn insert(...)', detail: 'Map/Set', doc: 'Chèn phần tử.' },
+  { name: 'contains', insertText: 'contains(&${1:val})', signature: 'fn contains(&self, value: &T) -> bool', detail: 'Set/slice', doc: 'Kiểm tra chứa phần tử.' },
+];
+
+const RUST_KEYWORDS = [
+  'fn', 'let', 'mut', 'const', 'pub', 'use', 'mod', 'struct', 'enum', 'impl', 'trait',
+  'match', 'if', 'else', 'for', 'in', 'while', 'loop', 'break', 'continue', 'return',
+  'as', 'where', 'self', 'Self', 'Option', 'Result', 'Some', 'None', 'Ok', 'Err',
+  'usize', 'isize', 'i32', 'i64', 'i128', 'u32', 'u64', 'f64', 'bool', 'char', 'str', 'String',
+  'true', 'false',
+];
+
+function registerSimpleLangIntelligence(
+  langId: 'c' | 'cpp' | 'javascript' | 'go' | 'rust',
+  symbols: SimpleSymbolSpec[],
+  keywords: string[],
+  members?: MemberSpec[],
+  options?: {
+    headers?: string[];
+    pkgMembers?: Record<string, MemberSpec[]>;
+  }
+) {
+  const K = monaco.languages.CompletionItemKind;
+  const R = monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet;
+  const mapKind = (k: SimpleSymbolSpec['kind']) =>
+    k === 'function'
+      ? K.Function
+      : k === 'class'
+        ? K.Class
+        : k === 'snippet'
+          ? K.Snippet
+          : k === 'module'
+            ? K.Module
+            : K.Keyword;
+
+  monaco.languages.registerCompletionItemProvider(langId, {
+    triggerCharacters: ['.', '>', '<'],
+    provideCompletionItems(model, position) {
+      const linePrefix = model.getLineContent(position.lineNumber).slice(0, position.column - 1);
+      const word = model.getWordUntilPosition(position);
+      const range: monaco.IRange = {
+        startLineNumber: position.lineNumber,
+        endLineNumber: position.lineNumber,
+        startColumn: word.startColumn,
+        endColumn: word.endColumn,
+      };
+
+      // C/C++ #include <...> completion
+      if (options?.headers && /^\s*#\s*include\s*<[\w/.+]*$/.test(linePrefix)) {
+        const afterLt = linePrefix.lastIndexOf('<') + 2;
+        const incRange: monaco.IRange = {
+          startLineNumber: position.lineNumber,
+          endLineNumber: position.lineNumber,
+          startColumn: afterLt,
+          endColumn: position.column,
+        };
+        const nextChar = model.getLineContent(position.lineNumber)[position.column - 1];
+        const closeSuffix = nextChar === '>' ? '' : '>';
+        return {
+          suggestions: options.headers.map((h) => ({
+            label: h,
+            kind: K.Module,
+            insertText: `${h}${closeSuffix}`,
+            detail: 'Header chuẩn',
+            range: incRange,
+          })),
+        };
+      }
+
+      // Go package member completion (fmt., bufio., sort., ...)
+      if (options?.pkgMembers) {
+        const pkgMatch = /([A-Za-z_]\w*)\.\w*$/.exec(linePrefix);
+        if (pkgMatch && options.pkgMembers[pkgMatch[1]]) {
+          return {
+            suggestions: buildMemberSuggestions(options.pkgMembers[pkgMatch[1]], range),
+          };
+        }
+      }
+
+      // Member completion after `.` or `->`
+      if (members && /(?:\.|->)\w*$/.test(linePrefix)) {
+        return { suggestions: buildMemberSuggestions(members, range) };
+      }
+
+      const suggestions: monaco.languages.CompletionItem[] = [];
+      const seen = new Set<string>();
+
+      for (const s of symbols) {
+        seen.add(s.label);
+        suggestions.push({
+          label: s.label,
+          kind: mapKind(s.kind),
+          insertText: s.insertText,
+          insertTextRules: s.insertText.includes('$') ? R : undefined,
+          detail: s.detail,
+          documentation: s.doc,
+          sortText: `0_${s.label}`,
+          range,
+        });
+      }
+
+      for (const kw of keywords) {
+        if (seen.has(kw)) continue;
+        seen.add(kw);
+        suggestions.push({
+          label: kw,
+          kind: K.Keyword,
+          insertText: kw,
+          sortText: `1_${kw}`,
+          range,
+        });
+      }
+
+      return { suggestions };
+    },
+  });
+
+  monaco.languages.registerHoverProvider(langId, {
+    provideHover(model, position) {
+      const word = model.getWordAtPosition(position);
+      if (!word) return null;
+      const line = model.getLineContent(position.lineNumber);
+      const before = line.slice(0, word.startColumn - 1);
+
+      if (options?.pkgMembers) {
+        const pm = /([A-Za-z_]\w*)\.$/.exec(before);
+        if (pm && options.pkgMembers[pm[1]]) {
+          const hit = options.pkgMembers[pm[1]].find((m) => m.name === word.word);
+          if (hit) {
+            return { contents: [{ value: `\`\`\`${langId}\n${hit.signature}\n\`\`\`\n${hit.doc}` }] };
+          }
+        }
+      }
+
+      if (members && /(?:\.|->)$/.test(before)) {
+        const hit = members.find((m) => m.name === word.word);
+        if (hit) {
+          return { contents: [{ value: `\`\`\`${langId}\n${hit.signature}\n\`\`\`\n${hit.doc}` }] };
+        }
+      }
+
+      const sym = symbols.find((s) => s.label === word.word || s.label === `${word.word}!`);
+      if (sym) {
+        return { contents: [{ value: `\`\`\`${langId}\n${sym.detail}\n\`\`\`\n${sym.doc}` }] };
+      }
+      return null;
+    },
+  });
+}
+
+function registerCFamilyIntelligence() {
+  registerSimpleLangIntelligence('cpp', CPP_SYMBOLS, CPP_KEYWORDS, CPP_STL_MEMBERS, {
+    headers: CPP_HEADERS,
+  });
+  registerSimpleLangIntelligence('c', C_SYMBOLS, C_KEYWORDS, undefined, {
+    headers: C_HEADERS,
+  });
+  registerSimpleLangIntelligence('javascript', JS_SYMBOLS, JS_KEYWORDS, JS_MEMBERS);
+  registerSimpleLangIntelligence('go', GO_SYMBOLS, GO_KEYWORDS, undefined, {
+    pkgMembers: GO_PKG_MEMBERS,
+  });
+  registerSimpleLangIntelligence('rust', RUST_SYMBOLS, RUST_KEYWORDS, RUST_MEMBERS);
+}
+
+// =============================================================================
 // 4. Quick Fix Code Action Provider (💡 Auto-import, = NULL -> IS NULL, Dialect)
 // =============================================================================
 function registerQuickFixes() {
-  for (const lang of ['python', 'java', 'sql'] as const) {
+  for (const lang of ['c', 'cpp', 'python', 'java', 'javascript', 'go', 'rust', 'sql'] as const) {
     monaco.languages.registerCodeActionProvider(lang, {
       provideCodeActions(model, range) {
         const diags = diagnosticsByModelUri.get(model.uri.toString()) ?? [];
@@ -1996,7 +2462,7 @@ function formatSqlDocument(text: string): string {
   return out.join('\n').replace(/\n*$/, '\n');
 }
 
-function formatJavaDocument(text: string): string {
+function formatBraceDocument(text: string, keepPreprocessorAtZero = false): string {
   const lines = text.split(/\r?\n/);
   const out: string[] = [];
   let indent = 0;
@@ -2004,6 +2470,10 @@ function formatJavaDocument(text: string): string {
     const trimmed = raw.trim();
     if (!trimmed) {
       out.push('');
+      continue;
+    }
+    if (keepPreprocessorAtZero && trimmed.startsWith('#')) {
+      out.push(trimmed);
       continue;
     }
     const leadingCloses = trimmed.startsWith('}') ? 1 : 0;
@@ -2042,11 +2512,21 @@ function registerDocumentFormatters() {
     },
   });
 
-  monaco.languages.registerDocumentFormattingEditProvider('java', {
-    provideDocumentFormattingEdits(model) {
-      return makeEdits(model, formatJavaDocument(model.getValue()));
-    },
-  });
+  for (const lang of ['java', 'javascript', 'go', 'rust'] as const) {
+    monaco.languages.registerDocumentFormattingEditProvider(lang, {
+      provideDocumentFormattingEdits(model) {
+        return makeEdits(model, formatBraceDocument(model.getValue(), false));
+      },
+    });
+  }
+
+  for (const lang of ['c', 'cpp'] as const) {
+    monaco.languages.registerDocumentFormattingEditProvider(lang, {
+      provideDocumentFormattingEdits(model) {
+        return makeEdits(model, formatBraceDocument(model.getValue(), true));
+      },
+    });
+  }
 
   monaco.languages.registerDocumentFormattingEditProvider('python', {
     provideDocumentFormattingEdits(model) {
@@ -2062,6 +2542,7 @@ export function ensureMonacoIdeConfigured() {
   registerPythonIntelligence();
   registerJavaIntelligence();
   registerSqlIntelligence();
+  registerCFamilyIntelligence();
   registerQuickFixes();
   registerDocumentFormatters();
 }

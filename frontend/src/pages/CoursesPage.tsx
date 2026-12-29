@@ -21,6 +21,11 @@ const SPINE_STYLES: Record<Subject, { spine: string; tag: string; edition: strin
     tag: 'T-SQL & MYSQL',
     edition: 'HỌC PHẦN III · CSDL',
   },
+  dsa: {
+    spine: 'bg-[#4338CA] dark:bg-[#3730A3]',
+    tag: 'C / C++ · DSA',
+    edition: 'HỌC PHẦN IV · INT1306',
+  },
 };
 
 export function CoursesPage() {
@@ -58,7 +63,8 @@ export function CoursesPage() {
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+          <SkeletonCard lines={4} />
           <SkeletonCard lines={4} />
           <SkeletonCard lines={4} />
           <SkeletonCard lines={4} />
@@ -77,7 +83,7 @@ export function CoursesPage() {
           }
         />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
           {courses.map((course) => {
             const pct =
               course.lesson_count > 0

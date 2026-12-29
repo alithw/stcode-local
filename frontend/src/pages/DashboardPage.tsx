@@ -163,6 +163,7 @@ export function DashboardPage() {
   const pyStats = getSubjectStats(data.problem_stats?.by_subject, 'python');
   const javaStats = getSubjectStats(data.problem_stats?.by_subject, 'java');
   const sqlStats = getSubjectStats(data.problem_stats?.by_subject, 'sql');
+  const dsaStats = getSubjectStats(data.problem_stats?.by_subject, 'dsa');
 
   const totalProblems = data.problem_stats?.total ?? 0;
   const solvedProblems = data.problem_stats?.solved ?? 0;
@@ -185,7 +186,7 @@ export function DashboardPage() {
             Tổng quan tiến độ
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-            Luyện thi &amp; thực hành Python, Java OOP và Cơ sở dữ liệu (T-SQL / MySQL) hoàn toàn offline.
+            Luyện thi &amp; thực hành Python, Java OOP, Cơ sở dữ liệu (T-SQL / MySQL) và CTDL &amp; GT (Đa ngôn ngữ) hoàn toàn offline.
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
@@ -300,7 +301,7 @@ export function DashboardPage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
           {[
             {
               subject: 'python',
@@ -322,6 +323,13 @@ export function DashboardPage() {
               subtitle: 'T-SQL (SQL Server) · MySQL · Chuẩn hóa',
               stats: sqlStats,
               course: data.courses?.find((c) => c.subject === 'sql'),
+            },
+            {
+              subject: 'dsa',
+              title: 'Cấu trúc dữ liệu & Giải thuật',
+              subtitle: 'INT1306 · C/C++ · Python · Java · JS · Go · Rust',
+              stats: dsaStats,
+              course: data.courses?.find((c) => c.subject === 'dsa'),
             },
           ].map((item) => {
             const pPct =
@@ -412,7 +420,7 @@ export function DashboardPage() {
             <EmptyState
               icon={<Code2 className="w-5 h-5" />}
               title="Chưa có bài nộp nào"
-              description="Hãy chọn một bài tập Python, Java OOP hoặc SQL và nộp mã nguồn đầu tiên của bạn."
+              description="Hãy chọn một bài tập Python, Java OOP, SQL hoặc CTDL & GT và nộp mã nguồn đầu tiên của bạn."
               action={
                 <Link to="/practice" className="btn-primary text-xs">
                   Bắt đầu luyện tập
@@ -532,7 +540,7 @@ export function DashboardPage() {
             <EmptyState
               icon={<BookOpen className="w-5 h-5" />}
               title="Bắt đầu bài học đầu tiên"
-              description="Chọn một khóa học Python, Java OOP hoặc SQL để theo dõi lộ trình học."
+              description="Chọn một khóa học Python, Java OOP, SQL hoặc CTDL & GT để theo dõi lộ trình học."
               action={
                 <Link to="/courses" className="btn-secondary text-xs">
                   Mở danh sách khóa học

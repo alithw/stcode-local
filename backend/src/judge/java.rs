@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
-use std::sync::Mutex;
+use std::sync::{Mutex, OnceLock};
 use std::time::Duration;
 
 use regex::Regex;
@@ -11,7 +11,7 @@ use tokio::process::{Child, ChildStdin, ChildStdout, Command};
 
 use crate::judge::win_limits::WinJobObject;
 use crate::judge::{
-    aggregate_verdict, b64_decode, b64_encode, compare_text_output, run_command_with_limits,
+    aggregate_verdict, b64_decode, b64_encode, compare_outputs, run_command_with_limits,
     sanitize_sandbox_filename, sanitize_sandbox_rel_path, JudgeOptions, JudgeTestInput,
     TempSandboxDir, MAX_OUTPUT_BYTES,
 };
@@ -900,6 +900,37 @@ public class StCodeJavaRunner {
 "#;
 
 static RUNNER_COMPILE_LOCK: Mutex<()> = Mutex::new(());
+static JDK_SUPPORTS_SM_ALLOW: OnceLock<bool> = OnceLock::new();
+
+fn parse_jdk_major_version(output: &str) -> Option<u32> {
+    let quote_start = output.find('"')?;
+    let rest = &output[quote_start + 1..];
+    let quote_end = rest.find('"')?;
+    let ver = &rest[..quote_end];
+    let mut parts = ver.split(|c: char| !c.is_ascii_digit()).filter(|s| !s.is_empty());
+    let first: u32 = parts.next()?.parse().ok()?;
+    if first == 1 {
+        parts.next().and_then(|s| s.parse().ok()).or(Some(1))
+    } else {
+        Some(first)
+    }
+}
+
+/// `-Djava.security.manager=allow` is required on JDK 18–23 to trap `System.exit`,
+/// accepted on JDK 17, and fatally rejected at VM startup on JDK 24+ (JEP 486).
+fn jdk_supports_security_manager_allow() -> bool {
+    *JDK_SUPPORTS_SM_ALLOW.get_or_init(|| {
+        let Ok(out) = std::process::Command::new("java").arg("-version").output() else {
+            return false;
+        };
+        let combined = format!(
+            "{}\n{}",
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr)
+        );
+        parse_jdk_major_version(&combined).is_some_and(|major| (17..=23).contains(&major))
+    })
+}
 
 fn write_len_prefixed_utf8(buf: &mut Vec<u8>, s: &str) {
     let bytes = s.as_bytes();
@@ -1200,11 +1231,11 @@ impl JavaWorker {
         let xms = format!("-Xms{}m", xms_mb);
 
         let mut cmd = Command::new("java");
+        cmd.args([&xms, &xmx, "-XX:+UseSerialGC"]);
+        if jdk_supports_security_manager_allow() {
+            cmd.arg("-Djava.security.manager=allow");
+        }
         cmd.args([
-            &xms,
-            &xmx,
-            "-XX:+UseSerialGC",
-            "-Djava.security.manager=allow",
             "-Duser.language=en",
             "-Duser.country=US",
             "-Dfile.encoding=UTF-8",
@@ -1283,6 +1314,122 @@ impl JavaWorker {
         let _ = tokio::time::timeout(Duration::from_millis(250), self.child.wait()).await;
         self.kill().await;
     }
+}
+
+async fn run_standalone_java_fallback(
+    sandbox_dir: &Path,
+    fq_main: &str,
+    tc: &JudgeTestInput,
+    file_mode: bool,
+    multi_file_mode: bool,
+    filename: &str,
+    effective_timeout: u64,
+    effective_mem_mb: u64,
+    check_expected: bool,
+) -> anyhow::Result<TestCaseRunResult> {
+    let owned_stdin: Option<String>;
+    let stdin_payload = if multi_file_mode {
+        owned_stdin = serde_json::from_str::<Value>(&tc.input_data)
+            .ok()
+            .and_then(|v| v.get("stdin").and_then(Value::as_str).map(str::to_string));
+        owned_stdin.as_deref()
+    } else if file_mode {
+        let input_file_path = sandbox_dir.join(filename);
+        if let Some(parent) = input_file_path.parent() {
+            std::fs::create_dir_all(parent)?;
+        }
+        std::fs::write(&input_file_path, tc.input_data.as_bytes())?;
+        None
+    } else {
+        Some(tc.input_data.as_str())
+    };
+
+    let xmx = format!("-Xmx{}m", effective_mem_mb);
+    let xms = format!("-Xms{}m", effective_mem_mb.min(16));
+    let mut cmd = Command::new("java");
+    cmd.args([
+        &xms,
+        &xmx,
+        "-XX:+UseSerialGC",
+        "-Duser.language=en",
+        "-Duser.country=US",
+        "-Dfile.encoding=UTF-8",
+        "-Dsun.stdout.encoding=UTF-8",
+        "-Dsun.stderr.encoding=UTF-8",
+        "-cp",
+    ])
+    .arg(sandbox_dir)
+    .arg(fq_main)
+    .current_dir(sandbox_dir);
+
+    let out = run_command_with_limits(cmd, stdin_payload, effective_timeout, MAX_OUTPUT_BYTES).await?;
+    let mem_limit_kb = (effective_mem_mb * 1024) as i64;
+    let oom = out.stderr.contains("OutOfMemoryError");
+    let mem_kb = if oom {
+        Some(out.memory_kb.unwrap_or(mem_limit_kb).max(mem_limit_kb + 1024))
+    } else {
+        out.memory_kb
+    };
+
+    let is_tle = out.timed_out || out.runtime_ms > effective_timeout as i64;
+    let reported_rt = if is_tle {
+        effective_timeout as i64
+    } else {
+        out.runtime_ms.max(40)
+    };
+
+    let (status, error) = if is_tle {
+        (
+            "TLE".to_string(),
+            Some(format!(
+                "Time Limit Exceeded ({:.2}s > {:.2}s)",
+                out.runtime_ms as f64 / 1000.0,
+                effective_timeout as f64 / 1000.0
+            )),
+        )
+    } else if oom {
+        let mb = mem_kb.unwrap_or(mem_limit_kb) as f64 / 1024.0;
+        (
+            "MLE".to_string(),
+            Some(format!(
+                "Memory Limit Exceeded ({:.1} MB > {} MB)",
+                mb, effective_mem_mb
+            )),
+        )
+    } else if out.exit_code != Some(0) {
+        (
+            "RE".to_string(),
+            Some(if out.stderr.trim().is_empty() {
+                format!("JVM exited with code {:?}", out.exit_code)
+            } else {
+                out.stderr.trim().to_string()
+            }),
+        )
+    } else if out.truncated {
+        (
+            "RE".to_string(),
+            Some("Output limit exceeded (5 MB)".to_string()),
+        )
+    } else if !check_expected {
+        ("OK".to_string(), None)
+    } else if compare_outputs(&out.stdout, &tc.expected_output, tc.order_sensitive) {
+        ("AC".to_string(), None)
+    } else {
+        ("WA".to_string(), None)
+    };
+
+    Ok(TestCaseRunResult {
+        idx: tc.idx,
+        status,
+        input: tc.input_data.clone(),
+        expected: tc.expected_output.clone(),
+        actual: out.stdout,
+        runtime_ms: reported_rt,
+        memory_kb: mem_kb,
+        error,
+        columns: None,
+        rows: None,
+    })
 }
 
 pub async fn judge_java(
@@ -1499,8 +1646,35 @@ pub async fn judge_java_with_options(
 
     let mut worker_opt: Option<JavaWorker> =
         Some(JavaWorker::spawn(&runner_dir, &sandbox.path, &fq_main, effective_mem_mb).await?);
+    let mut use_standalone = false;
 
     for tc in tests {
+        if use_standalone && !multi_file_mode {
+            let fb = run_standalone_java_fallback(
+                &sandbox.path,
+                &fq_main,
+                tc,
+                file_mode,
+                multi_file_mode,
+                &filename,
+                effective_timeout,
+                effective_mem_mb,
+                check_expected,
+            )
+            .await?;
+            if fb.runtime_ms > max_runtime {
+                max_runtime = fb.runtime_ms;
+            }
+            if let Some(m) = fb.memory_kb {
+                max_memory_kb = Some(max_memory_kb.map_or(m, |cur| cur.max(m)));
+            }
+            let stop = fb.status == "TLE" || fb.status == "MLE";
+            results.push(fb);
+            if stop {
+                break;
+            }
+            continue;
+        }
         if worker_opt.is_none() {
             worker_opt = Some(
                 JavaWorker::spawn(&runner_dir, &sandbox.path, &fq_main, effective_mem_mb).await?,
@@ -1623,7 +1797,7 @@ pub async fn judge_java_with_options(
                     )
                 } else if !check_expected {
                     ("OK".to_string(), None, false)
-                } else if compare_text_output(&stdout, &tc.expected_output) {
+                } else if compare_outputs(&stdout, &tc.expected_output, tc.order_sensitive) {
                     ("AC".to_string(), None, false)
                 } else {
                     ("WA".to_string(), None, false)
@@ -1679,21 +1853,51 @@ pub async fn judge_java_with_options(
                 if let Some(mut w) = worker_opt.take() {
                     w.kill().await;
                 }
-                results.push(TestCaseRunResult {
-                    idx: tc.idx,
-                    status: "RE".to_string(),
-                    input: tc.input_data.clone(),
-                    expected: tc.expected_output.clone(),
-                    actual: String::new(),
-                    runtime_ms: 0,
-                    memory_kb: None,
-                    error: Some(format!(
-                        "JVM terminated unexpectedly (code {:?})",
-                        exit_code
-                    )),
-                    columns: None,
-                    rows: None,
-                });
+                if exit_code == Some(0) {
+                    // User code invoked System.exit(0) (e.g. on JDK 24+ without SecurityManager)
+                    if !multi_file_mode {
+                        use_standalone = true;
+                    }
+                    let fb = run_standalone_java_fallback(
+                        &sandbox.path,
+                        &fq_main,
+                        tc,
+                        file_mode,
+                        multi_file_mode,
+                        &filename,
+                        effective_timeout,
+                        effective_mem_mb,
+                        check_expected,
+                    )
+                    .await?;
+                    if fb.runtime_ms > max_runtime {
+                        max_runtime = fb.runtime_ms;
+                    }
+                    if let Some(m) = fb.memory_kb {
+                        max_memory_kb = Some(max_memory_kb.map_or(m, |cur| cur.max(m)));
+                    }
+                    let stop = fb.status == "TLE" || fb.status == "MLE";
+                    results.push(fb);
+                    if stop {
+                        break;
+                    }
+                } else {
+                    results.push(TestCaseRunResult {
+                        idx: tc.idx,
+                        status: "RE".to_string(),
+                        input: tc.input_data.clone(),
+                        expected: tc.expected_output.clone(),
+                        actual: String::new(),
+                        runtime_ms: 0,
+                        memory_kb: None,
+                        error: Some(format!(
+                            "JVM terminated unexpectedly (code {:?})",
+                            exit_code
+                        )),
+                        columns: None,
+                        rows: None,
+                    });
+                }
             }
         }
     }
@@ -1734,5 +1938,26 @@ mod b64_tests {
             let dec = b64_decode(&enc);
             assert_eq!(dec, s.as_bytes());
         }
+    }
+
+    #[test]
+    fn parse_jdk_major_version_handles_legacy_and_modern_strings() {
+        assert_eq!(
+            parse_jdk_major_version("java version \"1.8.0_401\"\nJava(TM) SE"),
+            Some(8)
+        );
+        assert_eq!(
+            parse_jdk_major_version("openjdk version \"17.0.10\" 2024-01-16"),
+            Some(17)
+        );
+        assert_eq!(
+            parse_jdk_major_version("openjdk version \"21.0.2\" 2024-01-16 LTS"),
+            Some(21)
+        );
+        assert_eq!(
+            parse_jdk_major_version("java version \"25.0.4.1\" 2026-08-18 LTS"),
+            Some(25)
+        );
+        assert_eq!(parse_jdk_major_version("unavailable"), None);
     }
 }

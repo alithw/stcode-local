@@ -8,8 +8,9 @@ use sqlx::{QueryBuilder, Row, Sqlite};
 
 use crate::error::{AppError, AppResult};
 use crate::models::{
-    parse_preset_files_json, parse_problem_hints_json, ProblemDetailResponse, ProblemListItem,
-    ProblemListResponse, SqlDatasetDto, SubmissionDto, TestCaseDto, TestCaseRunResult,
+    parse_allowed_languages_json, parse_preset_files_json, parse_problem_hints_json,
+    ProblemDetailResponse, ProblemListItem, ProblemListResponse, SqlDatasetDto, SubmissionDto,
+    TestCaseDto, TestCaseRunResult,
 };
 use crate::AppState;
 
@@ -199,6 +200,7 @@ pub async fn get_problem(
         SELECT id, code, subject, title, topic, subtopic, difficulty, statement_md,
                time_limit_ms, memory_limit_mb, input_mode, input_filename,
                sql_type, sql_dataset_id, sql_verify_sql, supported_dialects_json,
+               allowed_languages_json,
                starter_code, fixed_main_code, fixed_main_mode, preset_files_json,
                reference_solution, reference_lang, source, hints_json
         FROM problems
@@ -419,6 +421,9 @@ pub async fn get_problem(
 
     let dialects_str: String = row.get("supported_dialects_json");
     let supported_dialects: Vec<String> = serde_json::from_str(&dialects_str).unwrap_or_default();
+    let allowed_langs_str: String = row.get("allowed_languages_json");
+    let allowed_languages =
+        parse_allowed_languages_json(&allowed_langs_str, &problem_subject, &supported_dialects);
     let hints_str: String = row.get("hints_json");
     let hints = parse_problem_hints_json(&hints_str);
     let preset_files_str: String = row.get("preset_files_json");
@@ -440,6 +445,7 @@ pub async fn get_problem(
         sql_type: row.get("sql_type"),
         sql_verify_sql: row.get("sql_verify_sql"),
         supported_dialects,
+        allowed_languages,
         starter_code: row.get("starter_code"),
         fixed_main_code: row.get("fixed_main_code"),
         fixed_main_mode: row.get("fixed_main_mode"),

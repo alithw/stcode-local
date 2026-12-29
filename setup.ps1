@@ -1,4 +1,4 @@
-param(
+﻿param(
     [int]$MariaDbPort = 3307,
     [switch]$Release,
     [switch]$ResetDb,
@@ -20,8 +20,14 @@ function Update-SessionPath {
     $machinePath = [Environment]::GetEnvironmentVariable("Path", "Machine")
     $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
     $cargoBin = Join-Path $env:USERPROFILE ".cargo\bin"
+    $extraBins = @($cargoBin)
+    foreach ($optBin in @("C:\msys64\ucrt64\bin", "C:\Program Files\Go\bin")) {
+        if (Test-Path $optBin) {
+            $extraBins += $optBin
+        }
+    }
     $parts = @()
-    foreach ($chunk in @($machinePath, $userPath, $cargoBin, $env:PATH)) {
+    foreach ($chunk in (@($machinePath, $userPath) + $extraBins + @($env:PATH))) {
         if ($chunk) {
             $parts += ($chunk -split ';')
         }
@@ -74,6 +80,58 @@ function Test-CommandOk {
     $ok = ($LASTEXITCODE -eq 0)
     $ErrorActionPreference = $prevPref
     return $ok
+}
+
+function Get-FirstOutputLine {
+    param([string]$Exe, [string[]]$CmdArgs)
+    if (-not (Get-Command $Exe -ErrorAction SilentlyContinue)) { return $null }
+    $prevPref = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    $lines = & $Exe @CmdArgs 2>&1
+    $code = $LASTEXITCODE
+    $ErrorActionPreference = $prevPref
+    if ($code -ne 0) { return $null }
+    $first = $lines | ForEach-Object { $_.ToString().Trim() } | Where-Object { $_ } | Select-Object -First 1
+    return $first
+}
+
+function Test-MsvcLinkerAvailable {
+    $linkCmd = Get-Command "link.exe" -ErrorAction SilentlyContinue
+    if ($linkCmd -and ($linkCmd.Source -notlike "*\Git\*") -and ($linkCmd.Source -notlike "*\msys64\*")) {
+        return $true
+    }
+    $vswhere = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio\Installer\vswhere.exe"
+    if (Test-Path $vswhere) {
+        $prevPref = $ErrorActionPreference
+        $ErrorActionPreference = 'Continue'
+        $vsPath = (& $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath 2>$null | Select-Object -First 1)
+        $ErrorActionPreference = $prevPref
+        if ($vsPath -and $vsPath.Trim()) {
+            return $true
+        }
+    }
+    return $false
+}
+
+function Get-RustGnuToolchainFallback {
+    if (-not (Get-Command rustup -ErrorAction SilentlyContinue)) { return $null }
+    if (-not (Test-CommandOk "gcc" @("--version"))) { return $null }
+    $prevPref = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    $active = (& rustup show active-toolchain 2>$null | Select-Object -First 1)
+    $installed = (& rustup toolchain list 2>$null)
+    $ErrorActionPreference = $prevPref
+    if ($active -and ($active -match '-gnu\b')) {
+        return $null
+    }
+    if (Test-MsvcLinkerAvailable) {
+        return $null
+    }
+    $hasGnu = $installed | Where-Object { $_ -match '^stable-x86_64-pc-windows-gnu\b' } | Select-Object -First 1
+    if ($hasGnu) {
+        return "+stable-x86_64-pc-windows-gnu"
+    }
+    return $null
 }
 
 # ----------------------------------------------------------------------------
@@ -168,6 +226,51 @@ if (Get-Command sqlcmd -ErrorAction SilentlyContinue) {
     Write-Host "[OK] sqlcmd ready" -ForegroundColor Green
 } else {
     Write-Host "[WARN] sqlcmd not found (T-SQL judge unavailable without sqlcmd + SQL Server)" -ForegroundColor Yellow
+}
+
+# DSA Multi-Language Judge Toolchains (C, C++17, JavaScript/Node.js, Rust, Go — optional/non-fatal)
+Write-Host "`nChecking DSA multi-language toolchains (C, C++, JS, Rust, Go)..." -ForegroundColor Cyan
+
+$GccVer = Get-FirstOutputLine "gcc" @("--version")
+if ($GccVer) {
+    Write-Host "[OK] C (GCC): $GccVer" -ForegroundColor Green
+} else {
+    Write-Host "[WARN] gcc not detected (C judge disabled — optional)" -ForegroundColor Yellow
+    Write-Host "       Install via MSYS2 UCRT64: pacman -S mingw-w64-ucrt-x86_64-gcc" -ForegroundColor DarkYellow
+    Write-Host "       Or via winget:            winget install BrechtSanders.WinLibs.POSIX.UCRT" -ForegroundColor DarkYellow
+}
+
+$GppVer = Get-FirstOutputLine "g++" @("--version")
+if ($GppVer) {
+    Write-Host "[OK] C++17 (G++): $GppVer" -ForegroundColor Green
+} else {
+    Write-Host "[WARN] g++ not detected (C++17 judge disabled — optional)" -ForegroundColor Yellow
+    Write-Host "       Install via MSYS2 UCRT64: pacman -S mingw-w64-ucrt-x86_64-gcc" -ForegroundColor DarkYellow
+    Write-Host "       Or via winget:            winget install BrechtSanders.WinLibs.POSIX.UCRT" -ForegroundColor DarkYellow
+}
+
+$NodeVer = Get-FirstOutputLine "node" @("--version")
+if ($NodeVer) {
+    Write-Host "[OK] JavaScript (Node.js): $NodeVer" -ForegroundColor Green
+} else {
+    Write-Host "[WARN] node not detected (JavaScript judge disabled — optional)" -ForegroundColor Yellow
+    Write-Host "       Install via winget: winget install OpenJS.NodeJS.LTS" -ForegroundColor DarkYellow
+}
+
+$RustcVer = Get-FirstOutputLine "rustc" @("--version")
+if ($RustcVer) {
+    Write-Host "[OK] Rust (rustc): $RustcVer" -ForegroundColor Green
+} else {
+    Write-Host "[WARN] rustc not detected (Rust judge disabled — optional)" -ForegroundColor Yellow
+    Write-Host "       Install via winget: winget install Rustlang.Rustup" -ForegroundColor DarkYellow
+}
+
+$GoVer = Get-FirstOutputLine "go" @("version")
+if ($GoVer) {
+    Write-Host "[OK] Go: $GoVer" -ForegroundColor Green
+} else {
+    Write-Host "[WARN] go not detected (Go judge disabled — optional)" -ForegroundColor Yellow
+    Write-Host "       Install via winget: winget install GoLang.Go (then restart your terminal)" -ForegroundColor DarkYellow
 }
 
 # ----------------------------------------------------------------------------
@@ -348,15 +451,25 @@ if ($runningBackend) {
     Start-Sleep -Milliseconds 300
 }
 
+$CargoToolchain = Get-RustGnuToolchainFallback
+$CargoArgs = @()
+if ($CargoToolchain) {
+    Write-Host "[INFO] MSVC link.exe not detected; building Rust backend with $CargoToolchain (GCC linker)." -ForegroundColor Yellow
+    $CargoArgs += $CargoToolchain
+}
+$CargoArgs += "build"
+if ($Release) {
+    $CargoArgs += "--release"
+}
+
 Push-Location $BackendDir
 try {
-    if ($Release) {
-        cargo build --release
-    } else {
-        cargo build
-    }
+    & cargo @CargoArgs
     if ($LASTEXITCODE -ne 0) {
-        throw "cargo build failed with exit code $LASTEXITCODE"
+        if (-not $CargoToolchain) {
+            throw "cargo build failed with exit code $LASTEXITCODE. On Windows without Visual Studio C++ Build Tools (link.exe), install MSYS2 GCC and run: rustup toolchain install stable-x86_64-pc-windows-gnu"
+        }
+        throw "cargo $($CargoArgs -join ' ') failed with exit code $LASTEXITCODE"
     }
 } finally {
     Pop-Location
@@ -398,6 +511,11 @@ if (-not $SkipVerify) {
     } else {
         Write-Host "  - SQL Server: not connected (optional for T-SQL judge)"
     }
+    Write-Host ("  - C (GCC): " + $(if ($GccVer) { $GccVer } else { "not installed (optional)" }))
+    Write-Host ("  - C++17 (G++): " + $(if ($GppVer) { $GppVer } else { "not installed (optional)" }))
+    Write-Host ("  - JavaScript (Node.js): " + $(if ($NodeVer) { $NodeVer } else { "not installed (optional)" }))
+    Write-Host ("  - Rust (rustc): " + $(if ($RustcVer) { $RustcVer } else { "not installed (optional)" }))
+    Write-Host ("  - Go: " + $(if ($GoVer) { $GoVer } else { "not installed (optional)" }))
     if (Test-RealPython) {
         $env:STCODE_VERIFY_DB = $DbPath
         $dbStats = @"

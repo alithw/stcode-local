@@ -229,7 +229,9 @@ export function DataManagerPage() {
               Hỗ trợ các mảng tùy chọn: <code className="font-mono">courses</code>,{' '}
               <code className="font-mono">sql_datasets</code>,{' '}
               <code className="font-mono">problems</code>,{' '}
-              <code className="font-mono">quiz_questions</code> (đa môn: <code className="font-mono">"sql"</code>, <code className="font-mono">"python"</code>, <code className="font-mono">"java"</code> hoặc môn tự đặt).
+              <code className="font-mono">quiz_questions</code> (đa môn:{' '}
+              <code className="font-mono">"sql"</code>, <code className="font-mono">"python"</code>,{' '}
+              <code className="font-mono">"java"</code>, <code className="font-mono">"dsa"</code> hoặc môn tự đặt).
             </p>
           </div>
           <button
@@ -316,7 +318,7 @@ export function DataManagerPage() {
                   cargo run -- import path/to/bundle.json
                 </code>. Với <code className="font-mono text-xs">quiz_questions</code>, trường{' '}
                 <code className="font-mono text-xs">subject</code> hỗ trợ{' '}
-                <code className="font-mono text-xs">"sql" | "python" | "java" | &lt;custom&gt;</code> — bất kỳ môn mới nào (ví dụ <code className="font-mono text-xs">"dsa"</code>, <code className="font-mono text-xs">"cpp"</code>) sẽ tự động xuất hiện tại trang Trắc nghiệm (<code className="font-mono text-xs">/quiz</code>).
+                <code className="font-mono text-xs">"sql" | "python" | "java" | "dsa" | &lt;custom&gt;</code> — bất kỳ môn mới nào (ví dụ <code className="font-mono text-xs">"cpp"</code>) sẽ tự động xuất hiện tại trang Trắc nghiệm (<code className="font-mono text-xs">/quiz</code>).
               </li>
             </ol>
 

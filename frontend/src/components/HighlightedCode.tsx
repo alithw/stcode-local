@@ -1,16 +1,24 @@
 import { useMemo } from 'react';
 import hljs from 'highlight.js/lib/core';
 import bash from 'highlight.js/lib/languages/bash';
+import c from 'highlight.js/lib/languages/c';
+import cpp from 'highlight.js/lib/languages/cpp';
+import go from 'highlight.js/lib/languages/go';
 import java from 'highlight.js/lib/languages/java';
 import javascript from 'highlight.js/lib/languages/javascript';
 import json from 'highlight.js/lib/languages/json';
 import plaintext from 'highlight.js/lib/languages/plaintext';
 import python from 'highlight.js/lib/languages/python';
+import rust from 'highlight.js/lib/languages/rust';
 import sql from 'highlight.js/lib/languages/sql';
 import typescript from 'highlight.js/lib/languages/typescript';
 import xml from 'highlight.js/lib/languages/xml';
 
 type SupportedLanguage =
+  | 'c'
+  | 'cpp'
+  | 'go'
+  | 'rust'
   | 'python'
   | 'java'
   | 'sql'
@@ -25,6 +33,10 @@ let languagesRegistered = false;
 
 function ensureLanguagesRegistered() {
   if (languagesRegistered) return;
+  hljs.registerLanguage('c', c);
+  hljs.registerLanguage('cpp', cpp);
+  hljs.registerLanguage('go', go);
+  hljs.registerLanguage('rust', rust);
   hljs.registerLanguage('python', python);
   hljs.registerLanguage('java', java);
   hljs.registerLanguage('sql', sql);
@@ -38,6 +50,19 @@ function ensureLanguagesRegistered() {
 }
 
 const LANGUAGE_ALIASES: Record<string, SupportedLanguage> = {
+  c: 'c',
+  h: 'c',
+  cpp: 'cpp',
+  'c++': 'cpp',
+  cxx: 'cpp',
+  cc: 'cpp',
+  hpp: 'cpp',
+  hh: 'cpp',
+  dsa: 'cpp',
+  go: 'go',
+  golang: 'go',
+  rust: 'rust',
+  rs: 'rust',
   py: 'python',
   python: 'python',
   python3: 'python',
@@ -59,6 +84,10 @@ const LANGUAGE_ALIASES: Record<string, SupportedLanguage> = {
   console: 'bash',
   js: 'javascript',
   jsx: 'javascript',
+  mjs: 'javascript',
+  cjs: 'javascript',
+  node: 'javascript',
+  nodejs: 'javascript',
   javascript: 'javascript',
   ts: 'typescript',
   tsx: 'typescript',
@@ -83,9 +112,50 @@ export function inferCodeLanguage(code: string): SupportedLanguage | null {
   if (!trimmed) return null;
 
   if (
+    /#include\s*<(?:bits\/stdc\+\+\.h|iostream|vector|algorithm|queue|stack|set|map|unordered_map|unordered_set|string|cmath|numeric|iomanip)>/.test(
+      trimmed
+    ) ||
+    /\busing\s+namespace\s+std\b/.test(trimmed) ||
+    /\b(?:std::|cin\s*>>|cout\s*<<|vector<|priority_queue<|unordered_map<|pair<)/.test(trimmed)
+  ) {
+    return 'cpp';
+  }
+
+  if (
+    /#include\s*<(?:stdio\.h|stdlib\.h|string\.h|math\.h|stdbool\.h|limits\.h|ctype\.h)>/.test(
+      trimmed
+    ) ||
+    (/\bint\s+main\s*\(/.test(trimmed) && /\b(?:printf|scanf|fgets|malloc)\s*\(/.test(trimmed))
+  ) {
+    return 'c';
+  }
+
+  if (
+    /^\s*package\s+[a-z_]\w*/m.test(trimmed) &&
+    (/\bfunc\s+\w+\s*\(/.test(trimmed) || /\bfmt\./.test(trimmed))
+  ) {
+    return 'go';
+  }
+
+  if (
+    /\bfn\s+main\s*\(\s*\)/.test(trimmed) ||
+    /\buse\s+std::/.test(trimmed) ||
+    /\b(?:println!|eprintln!|vec!|let\s+mut\b)/.test(trimmed)
+  ) {
+    return 'rust';
+  }
+
+  if (
     /\b(public\s+class|System\.out|Scanner\b|ArrayList\b|HashMap\b|@Override)\b/.test(trimmed)
   ) {
     return 'java';
+  }
+
+  if (
+    /\b(?:console\.log|process\.stdin|fs\.readFileSync)\b/.test(trimmed) ||
+    /\b(?:const|let)\s+\w+\s*=\s*require\s*\(/.test(trimmed)
+  ) {
+    return 'javascript';
   }
 
   if (

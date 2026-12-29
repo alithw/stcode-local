@@ -7,6 +7,7 @@ import {
   Code2,
   Database,
   FileCode2,
+  GitBranch,
   RotateCcw,
   Search,
   Sparkles,
@@ -63,6 +64,15 @@ const PRACTICE_SUBJECTS: Array<{
     badgeClass: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20',
     barClass: 'bg-emerald-500',
   },
+  {
+    id: 'dsa',
+    label: 'CTDL & GT',
+    title: 'Cấu trúc dữ liệu & Giải thuật',
+    subtitle: 'Sinh, Quay lui, Tham lam, QHĐ, Ngăn xếp/Hàng đợi, Đồ thị, Cây · Đa ngôn ngữ',
+    icon: GitBranch,
+    badgeClass: 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-indigo-500/20',
+    barClass: 'bg-indigo-500',
+  },
 ];
 
 const PAGE_SIZE_OPTIONS: Array<{ value: PageSizeOption; label: string }> = [
@@ -75,7 +85,7 @@ const PAGE_SIZE_OPTIONS: Array<{ value: PageSizeOption; label: string }> = [
 function parseSubject(raw: string | null): Subject | null {
   if (!raw) return null;
   const norm = raw.trim().toLowerCase();
-  if (norm === 'python' || norm === 'java' || norm === 'sql') return norm;
+  if (norm === 'python' || norm === 'java' || norm === 'sql' || norm === 'dsa') return norm;
   return null;
 }
 
@@ -452,7 +462,7 @@ export function PracticeListPage() {
           <ErrorBanner message={statsError} onRetry={loadStats} />
         ) : statsLoading ? (
           <div className="card-editorial divide-y divide-slate-200/70 dark:divide-[#30363D] animate-pulse">
-            {[0, 1, 2].map((i) => (
+            {[0, 1, 2, 3].map((i) => (
               <div key={i} className="px-5 py-4 flex items-center justify-between gap-4">
                 <div className="space-y-2 flex-1">
                   <div className="h-4 w-48 bg-slate-200/70 dark:bg-[#21262D] rounded" />

@@ -1,5 +1,15 @@
 import type { SqlDatasetSchema, SqlDialect } from '../types/api';
 
+export type IdeLanguage =
+  | 'c'
+  | 'cpp'
+  | 'python'
+  | 'java'
+  | 'javascript'
+  | 'go'
+  | 'rust'
+  | 'sql';
+
 export interface IdeQuickFix {
   title: string;
   startLine: number;
@@ -172,13 +182,20 @@ function offsetToLineCol(text: string, offset: number): { line: number; column: 
  */
 export function maskStringsAndComments(
   code: string,
-  lang: 'python' | 'java' | 'sql'
+  lang: IdeLanguage
 ): MaskResult {
   const n = code.length;
   const out = new Array<string>(n);
   const stack: Array<{ ch: string; line: number; col: number }> = [];
   const bracketErrors: IdeDiagnostic[] = [];
   const matching: Record<string, string> = { ')': '(', ']': '[', '}': '{' };
+  const isCCommentLang =
+    lang === 'java' ||
+    lang === 'c' ||
+    lang === 'cpp' ||
+    lang === 'javascript' ||
+    lang === 'go' ||
+    lang === 'rust';
 
   let i = 0;
   let line = 1;
@@ -201,7 +218,7 @@ export function maskStringsAndComments(
     // Line comments
     if (
       (lang === 'python' && ch === '#') ||
-      (lang === 'java' && ch === '/' && next === '/') ||
+      (isCCommentLang && ch === '/' && next === '/') ||
       (lang === 'sql' && ch === '-' && next === '-')
     ) {
       while (i < n && code[i] !== '\n') {
@@ -212,7 +229,7 @@ export function maskStringsAndComments(
     }
 
     // Block comments /* ... */
-    if ((lang === 'java' || lang === 'sql') && ch === '/' && next === '*') {
+    if ((isCCommentLang || lang === 'sql') && ch === '/' && next === '*') {
       advance(code[i], ' ', i);
       advance(code[i + 1], ' ', i + 1);
       i += 2;
@@ -221,6 +238,28 @@ export function maskStringsAndComments(
           advance(code[i], ' ', i);
           advance(code[i + 1], ' ', i + 1);
           i += 2;
+          break;
+        }
+        advance(code[i], ' ', i);
+        i++;
+      }
+      continue;
+    }
+
+    // Backtick template/raw strings in JavaScript and Go
+    if ((lang === 'javascript' || lang === 'go') && ch === '`') {
+      advance(code[i], ' ', i);
+      i++;
+      while (i < n) {
+        if (lang === 'javascript' && code[i] === '\\' && i + 1 < n) {
+          advance(code[i], ' ', i);
+          advance(code[i + 1], ' ', i + 1);
+          i += 2;
+          continue;
+        }
+        if (code[i] === '`') {
+          advance(code[i], ' ', i);
+          i++;
           break;
         }
         advance(code[i], ' ', i);
@@ -259,6 +298,31 @@ export function maskStringsAndComments(
         i++;
       }
       continue;
+    }
+
+    // C++14 digit separators (e.g., 1'000'000) should not open a char literal
+    if (
+      lang === 'cpp' &&
+      ch === "'" &&
+      i > 0 &&
+      /[0-9a-fA-F]/.test(code[i - 1]) &&
+      i + 1 < n &&
+      /[0-9a-fA-F]/.test(code[i + 1])
+    ) {
+      advance(ch, ch, i);
+      i++;
+      continue;
+    }
+
+    // Rust single quotes: distinguish char literals ('a', '\n') from lifetimes ('a, 'static)
+    if (lang === 'rust' && ch === "'") {
+      const isEscapedChar = next === '\\';
+      const isSimpleChar = !isEscapedChar && i + 2 < n && code[i + 1] !== '\n' && code[i + 2] === "'";
+      if (!isEscapedChar && !isSimpleChar) {
+        advance(ch, ch, i);
+        i++;
+        continue;
+      }
     }
 
     // Standard single/double quoted strings
@@ -1568,4 +1632,168 @@ function deduplicateDiagnostics(diags: IdeDiagnostic[]): IdeDiagnostic[] {
     out.push(d);
   }
   return out;
+}
+
+const CPP_STL_HEADER_MAP: Record<string, string> = {
+  vector: 'vector',
+  queue: 'queue',
+  priority_queue: 'queue',
+  stack: 'stack',
+  deque: 'deque',
+  set: 'set',
+  multiset: 'set',
+  map: 'map',
+  unordered_map: 'unordered_map',
+  unordered_set: 'unordered_set',
+  sort: 'algorithm',
+  lower_bound: 'algorithm',
+  upper_bound: 'algorithm',
+};
+
+export function diagnoseCFamily(
+  code: string,
+  lang: 'c' | 'cpp' | 'javascript' | 'go' | 'rust'
+): IdeDiagnostic[] {
+  if (!code.trim()) return [];
+  const { rawLines, maskedLines, masked, bracketErrors } = maskStringsAndComments(code, lang);
+  const diags: IdeDiagnostic[] = [...bracketErrors];
+
+  if (lang === 'c' || lang === 'cpp') {
+    // gets() was removed in C11 / C++14 and fails compilation under GCC/G++
+    const getsRe = /\bgets\s*\(/g;
+    let m: RegExpExecArray | null;
+    while ((m = getsRe.exec(masked)) !== null) {
+      const start = offsetToLineCol(code, m.index);
+      diags.push({
+        severity: 'error',
+        code: 'c-removed-gets',
+        message:
+          lang === 'cpp'
+            ? 'Hàm gets() đã bị loại bỏ trong C++17 (gây lỗi CE) — hãy dùng getline(cin, s).'
+            : 'Hàm gets() đã bị loại bỏ trong C11 (gây lỗi CE) — hãy dùng fgets(buf, sizeof(buf), stdin).',
+        startLine: start.line,
+        startColumn: start.column,
+        endLine: start.line,
+        endColumn: start.column + 4,
+      });
+    }
+
+    // Gather #include headers
+    const includedHeaders = new Set<string>();
+    let lastIncludeLine = 0;
+    for (let idx = 0; idx < rawLines.length; idx++) {
+      const inc = /^\s*#\s*include\s*[<"]([^>"]+)[>"]/.exec(rawLines[idx]);
+      if (inc) {
+        includedHeaders.add(inc[1].trim());
+        lastIncludeLine = idx + 1;
+      }
+    }
+    const insertIncludeLine = lastIncludeLine + 1;
+
+    if (lang === 'c') {
+      const hasStdio = includedHeaders.has('stdio.h');
+      if (!hasStdio) {
+        const ioMatch = /\b(?:printf|scanf|puts|fgets|getchar|putchar)\s*\(/.exec(masked);
+        if (ioMatch) {
+          const start = offsetToLineCol(code, ioMatch.index);
+          diags.push({
+            severity: 'warning',
+            code: 'c-missing-stdio',
+            message: 'Chưa có #include <stdio.h> cho hàm nhập/xuất chuẩn C.',
+            startLine: start.line,
+            startColumn: start.column,
+            endLine: start.line,
+            endColumn: start.column + ioMatch[0].indexOf('('),
+            quickFix: {
+              title: 'Thêm #include <stdio.h>',
+              startLine: insertIncludeLine,
+              startColumn: 1,
+              endLine: insertIncludeLine,
+              endColumn: 1,
+              text: '#include <stdio.h>\n',
+            },
+          });
+        }
+      }
+    }
+
+    if (lang === 'cpp') {
+      const hasBits = includedHeaders.has('bits/stdc++.h');
+      if (!hasBits) {
+        if (!includedHeaders.has('iostream')) {
+          const ioMatch = /(?<![.\w>])\b(?:cin|cout|cerr)\b/.exec(masked);
+          if (ioMatch) {
+            const start = offsetToLineCol(code, ioMatch.index);
+            diags.push({
+              severity: 'warning',
+              code: 'cpp-missing-iostream',
+              message: `Biểu tượng '${ioMatch[0]}' cần #include <iostream> hoặc #include <bits/stdc++.h>.`,
+              startLine: start.line,
+              startColumn: start.column,
+              endLine: start.line,
+              endColumn: start.column + ioMatch[0].length,
+              quickFix: {
+                title: 'Thêm #include <bits/stdc++.h>',
+                startLine: insertIncludeLine,
+                startColumn: 1,
+                endLine: insertIncludeLine,
+                endColumn: 1,
+                text: '#include <bits/stdc++.h>\n',
+              },
+            });
+          }
+        }
+
+        const stlRe =
+          /(?<![.\w>])\b(vector|queue|priority_queue|stack|deque|set|multiset|map|unordered_map|unordered_set|sort|lower_bound|upper_bound)\b/g;
+        const reportedHeaders = new Set<string>();
+        for (let idx = 0; idx < maskedLines.length; idx++) {
+          const lineMasked = maskedLines[idx];
+          let sm: RegExpExecArray | null;
+          while ((sm = stlRe.exec(lineMasked)) !== null) {
+            const sym = sm[1];
+            const header = CPP_STL_HEADER_MAP[sym];
+            if (!header || includedHeaders.has(header) || reportedHeaders.has(header)) continue;
+            reportedHeaders.add(header);
+            const startCol = sm.index + 1;
+            diags.push({
+              severity: 'warning',
+              code: `cpp-missing-header-${header}`,
+              message: `'${sym}' cần #include <${header}> (hoặc #include <bits/stdc++.h>).`,
+              startLine: idx + 1,
+              startColumn: startCol,
+              endLine: idx + 1,
+              endColumn: startCol + sym.length,
+              quickFix: {
+                title: `Thêm #include <${header}>`,
+                startLine: insertIncludeLine,
+                startColumn: 1,
+                endLine: insertIncludeLine,
+                endColumn: 1,
+                text: `#include <${header}>\n`,
+              },
+            });
+          }
+        }
+      }
+    }
+  }
+
+  if (lang === 'go') {
+    const fmtUse = /\bfmt\.[A-Z]\w*/.exec(masked);
+    if (fmtUse && !/["`]fmt["`]/.test(code)) {
+      const start = offsetToLineCol(code, fmtUse.index);
+      diags.push({
+        severity: 'warning',
+        code: 'go-missing-fmt',
+        message: 'Gói "fmt" được sử dụng nhưng chưa được import.',
+        startLine: start.line,
+        startColumn: start.column,
+        endLine: start.line,
+        endColumn: start.column + 3,
+      });
+    }
+  }
+
+  return deduplicateDiagnostics(diags);
 }

@@ -3,12 +3,12 @@ use sqlx::Row;
 
 use crate::error::{AppError, AppResult};
 use crate::judge::{
-    java::judge_java_with_options, python::judge_python_with_options, sql::judge_sql, JudgeOptions,
-    JudgeTestInput,
+    java::judge_java_with_options, native::judge_native_with_options,
+    python::judge_python_with_options, sql::judge_sql, JudgeOptions, JudgeTestInput,
 };
 use crate::models::{
-    parse_preset_files_json, JudgeRunRequest, JudgeRunResponse, JudgeSubmitRequest,
-    JudgeSubmitResponse, PresetFileDto,
+    canonicalize_language, parse_allowed_languages_json, parse_preset_files_json, JudgeRunRequest,
+    JudgeRunResponse, JudgeSubmitRequest, JudgeSubmitResponse, PresetFileDto,
 };
 use crate::AppState;
 
@@ -20,6 +20,7 @@ struct ProblemJudgeMeta {
     memory_limit_mb: i64,
     input_mode: String,
     input_filename: Option<String>,
+    allowed_languages: Vec<String>,
     fixed_main_code: Option<String>,
     fixed_main_mode: String,
     preset_files: Vec<PresetFileDto>,
@@ -34,6 +35,7 @@ async fn load_problem_meta(
     let row = sqlx::query(
         r#"
         SELECT id, code, subject, time_limit_ms, memory_limit_mb, input_mode, input_filename,
+               supported_dialects_json, allowed_languages_json,
                fixed_main_code, fixed_main_mode, preset_files_json,
                sql_dataset_id, sql_verify_sql
         FROM problems
@@ -45,17 +47,24 @@ async fn load_problem_meta(
     .await?
     .ok_or_else(|| AppError::NotFound(format!("Problem '{}' not found", code)))?;
 
+    let subject: String = row.get("subject");
     let preset_files_raw: String = row.get("preset_files_json");
     let preset_files = parse_preset_files_json(&preset_files_raw);
+    let dialects_raw: String = row.get("supported_dialects_json");
+    let supported_dialects: Vec<String> = serde_json::from_str(&dialects_raw).unwrap_or_default();
+    let allowed_langs_raw: String = row.get("allowed_languages_json");
+    let allowed_languages =
+        parse_allowed_languages_json(&allowed_langs_raw, &subject, &supported_dialects);
 
     Ok(ProblemJudgeMeta {
         id: row.get("id"),
         code: row.get("code"),
-        subject: row.get("subject"),
+        subject,
         time_limit_ms: row.get("time_limit_ms"),
         memory_limit_mb: row.get("memory_limit_mb"),
         input_mode: row.get("input_mode"),
         input_filename: row.get("input_filename"),
+        allowed_languages,
         fixed_main_code: row.get("fixed_main_code"),
         fixed_main_mode: row.get("fixed_main_mode"),
         preset_files,
@@ -134,7 +143,25 @@ async fn execute_judge(
     tests: &[JudgeTestInput],
     check_expected: bool,
 ) -> AppResult<JudgeRunResponse> {
-    let lang = language.trim().to_lowercase();
+    let lang = canonicalize_language(language);
+    if !matches!(
+        lang.as_str(),
+        "c" | "cpp" | "python" | "java" | "javascript" | "go" | "rust" | "tsql" | "mysql"
+    ) {
+        return Err(AppError::BadRequest(format!(
+            "Unsupported language '{}' (expected c, cpp, python, java, javascript, go, rust, tsql, mysql)",
+            language.trim()
+        )));
+    }
+    if !meta.allowed_languages.is_empty() && !meta.allowed_languages.iter().any(|a| a == &lang) {
+        return Err(AppError::BadRequest(format!(
+            "Language '{}' is not allowed for problem '{}' (allowed: {})",
+            lang,
+            meta.code,
+            meta.allowed_languages.join(", ")
+        )));
+    }
+
     let tl = meta.time_limit_ms.max(200) as u64;
     let ml = meta.memory_limit_mb.clamp(16, 2048) as u64;
 
@@ -145,7 +172,21 @@ async fn execute_judge(
     };
 
     match lang.as_str() {
-        "python" | "py" | "python3" => judge_python_with_options(
+        "c" | "cpp" | "javascript" | "go" | "rust" => judge_native_with_options(
+            &state.config.sandbox_root,
+            &lang,
+            code,
+            &meta.input_mode,
+            meta.input_filename.as_deref(),
+            tl,
+            ml,
+            tests,
+            check_expected,
+            &options,
+        )
+        .await
+        .map_err(AppError::Internal),
+        "python" => judge_python_with_options(
             &state.config.sandbox_root,
             code,
             &meta.input_mode,
@@ -171,7 +212,7 @@ async fn execute_judge(
         )
         .await
         .map_err(AppError::Internal),
-        "tsql" | "mssql" | "sqlserver" | "mysql" | "mariadb" => {
+        "tsql" | "mysql" => {
             let setup_sql = load_sql_setup(state, meta.sql_dataset_id, &lang).await?;
             judge_sql(
                 &state.config,
@@ -186,10 +227,7 @@ async fn execute_judge(
             .await
             .map_err(AppError::Internal)
         }
-        other => Err(AppError::BadRequest(format!(
-            "Unsupported language '{}' (expected python, java, tsql, mysql)",
-            other
-        ))),
+        _ => unreachable!(),
     }
 }
 
@@ -244,6 +282,7 @@ pub async fn judge_submit(
         .count() as i64;
     let results_json = serde_json::to_string(&run.results).unwrap_or_else(|_| "[]".into());
 
+    let canon_lang = canonicalize_language(&req.language);
     let inserted = sqlx::query(
         r#"
         INSERT INTO submissions (
@@ -255,7 +294,7 @@ pub async fn judge_submit(
     )
     .bind(meta.id)
     .bind(&meta.code)
-    .bind(req.language.trim().to_lowercase())
+    .bind(&canon_lang)
     .bind(&req.code)
     .bind(&run.verdict)
     .bind(passed_count)

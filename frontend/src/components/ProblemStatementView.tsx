@@ -21,10 +21,14 @@ import {
 } from 'lucide-react';
 import { parseDatasetSchema } from '../api/client';
 import type { JudgeLanguage, ProblemDetail } from '../types/api';
-import { buildReferenceCodeExplanation, formatRuntimeSec } from '../lib/codeExplanation';
+import {
+  buildReferenceCodeExplanation,
+  formatLanguageLabel,
+  formatRuntimeSec,
+} from '../lib/codeExplanation';
 import { MarkdownView } from './MarkdownView';
 import { HighlightedCode } from './HighlightedCode';
-import { SqlExpectedOrPre } from './CodeRunnerPanel';
+import { normalizeJudgeLanguage, SqlExpectedOrPre } from './CodeRunnerPanel';
 import { DifficultyBadge, InputModeBadge, SubjectBadge } from './VerdictBadge';
 
 interface HintItem {
@@ -91,6 +95,67 @@ function buildProblemHints(problem: ProblemDetail, language: JudgeLanguage): Hin
   const topicLower = `${problem.topic || ''} ${problem.subtopic || ''} ${problem.title || ''}`.toLowerCase();
   const stmtLower = (problem.statement_md || '').toLowerCase();
   const refLower = (problem.reference_solution || '').toLowerCase();
+
+  if (problem.subject === 'dsa') {
+    const dataParts: string[] = [];
+    if (problem.input_mode === 'file') {
+      dataParts.push(
+        `Bài toán đọc từ tệp "${problem.input_filename || 'DATA.in'}" (C/C++ dùng \`freopen("${problem.input_filename || 'DATA.in'}", "r", stdin)\`).`
+      );
+    } else if (stmtLower.includes('bộ test') || stmtLower.includes('dòng đầu')) {
+      dataParts.push(
+        'Đề có nhiều bộ test: bật Fast I/O (`ios::sync_with_stdio(false); cin.tie(nullptr);`) và nhớ khởi tạo lại mảng/vector sau mỗi bộ test.'
+      );
+    } else {
+      dataParts.push(
+        'Đọc kỹ giới hạn kích thước $N, M$ để chọn kiểu dữ liệu (`long long` nếu vượt $2 \\cdot 10^9$) và cấu trúc dữ liệu phù hợp.'
+      );
+    }
+
+    if (refLower.includes('priority_queue') || topicLower.includes('heap') || topicLower.includes('dijkstra')) {
+      dataParts.push('Cân nhắc dùng `priority_queue` (Min-Heap / Max-Heap) để truy xuất cực trị trong $O(\\log N)$.');
+    } else if (refLower.includes('queue') || topicLower.includes('hàng đợi') || topicLower.includes('bfs')) {
+      dataParts.push('Dùng `queue` / `deque` để duyệt theo chiều rộng (BFS) hoặc cửa sổ trượt trong $O(1)$ mỗi thao tác.');
+    } else if (refLower.includes('stack') || topicLower.includes('ngăn xếp')) {
+      dataParts.push('Dùng `stack` để xử lý biểu thức ngoặc, hậu tố/tiền tố hoặc bài toán ngăn xếp đơn điệu.');
+    } else if (refLower.includes('unordered_map') || refLower.includes('map<') || refLower.includes('set<')) {
+      dataParts.push('Dùng `unordered_map` ($O(1)$ trung bình) hoặc `set`/`map` ($O(\\log N)$ có thứ tự) để tra cứu nhanh.');
+    } else {
+      dataParts.push('Ưu tiên `vector` thay cho mảng tĩnh quá lớn và tận dụng các hàm chuẩn STL (`sort`, `lower_bound`, `upper_bound`).');
+    }
+
+    let algoHint = '';
+    if (topicLower.includes('sinh') || topicLower.includes('hoán vị') || topicLower.includes('tổ hợp') || refLower.includes('next_permutation')) {
+      algoHint = 'Xác định cấu hình đầu tiên, cấu hình cuối cùng và quy tắc sinh cấu hình kế tiếp theo thứ tự từ điển (hoặc dùng `next_permutation`).';
+    } else if (topicLower.includes('quay lui') || topicLower.includes('nhánh cận') || topicLower.includes('backtrack')) {
+      algoHint = 'Xây dựng hàm đệ quy thử từng lựa chọn tại bước `i`, kết hợp mảng đánh dấu `used[]` và điều kiện cắt nhánh (branch & bound) để giảm không gian tìm kiếm.';
+    } else if (topicLower.includes('tham lam') || topicLower.includes('greedy')) {
+      algoHint = 'Sắp xếp dữ liệu theo tiêu chí tối ưu cục bộ (ví dụ thời gian kết thúc tăng dần hoặc tỉ lệ giá trị giảm dần) rồi chọn tuần tự.';
+    } else if (topicLower.includes('chia') && topicLower.includes('trị')) {
+      algoHint = 'Chia bài toán kích thước $N$ thành các bài toán con nhỏ hơn (nhị phân / lũy thừa nhanh $O(\\log N)$ / nhân ma trận) rồi gộp kết quả.';
+    } else if (topicLower.includes('quy hoạch động') || topicLower.includes('dp') || refLower.includes('dp[')) {
+      algoHint = 'Định nghĩa rõ trạng thái `dp[...]` (ý nghĩa + kích thước), khởi tạo trạng thái cơ sở và viết công thức chuyển trạng thái theo đúng thứ tự phụ thuộc.';
+    } else if (topicLower.includes('đồ thị') || topicLower.includes('graph') || topicLower.includes('dfs') || topicLower.includes('bfs')) {
+      algoHint = 'Biểu diễn đồ thị bằng danh sách kề `vector<vector<int>> adj(V + 1)`, dùng mảng `visited[]` tránh lặp vô hạn khi duyệt DFS/BFS hoặc tìm đường đi ngắn nhất.';
+    } else if (topicLower.includes('cây') || topicLower.includes('tree') || topicLower.includes('bst')) {
+      algoHint = 'Phân tích thứ tự duyệt cây (NLR / LNR / LRN / Level-order) và đệ quy xử lý cây con trái – phải rồi tổng hợp về nút gốc.';
+    } else if (topicLower.includes('sắp xếp') || topicLower.includes('tìm kiếm')) {
+      algoHint = 'Sắp xếp dãy trong $O(N \\log N)$ bằng `sort` rồi áp dụng tìm kiếm nhị phân (`lower_bound`/`upper_bound`) hoặc kỹ thuật hai con trỏ.';
+    } else {
+      algoHint = `Phân tích độ phức tạp mục tiêu cho chủ đề "${problem.subtopic || problem.topic || 'CTDL & GT'}": với $N \\le 10^5$ cần thuật toán $O(N \\log N)$ hoặc $O(N)$ thay vì $O(N^2)$.`;
+    }
+
+    const langTip =
+      language === 'cpp' || language === 'c'
+        ? "Dùng `'\\n'` thay cho `endl`, kiểm tra tràn số 32-bit (dùng `long long`) và lấy dư modulo ($10^9 + 7$) ngay sau mỗi phép tính nếu đề yêu cầu."
+        : `Đang dùng ${formatLanguageLabel(language)}: tối ưu đọc/ghi I/O theo khối (tránh in từng dòng rời rạc) và kiểm tra kỹ giới hạn thời gian / bộ nhớ.`;
+
+    return [
+      { title: 'Phân tích bài toán & Cấu trúc dữ liệu', content: dataParts.join(' ') },
+      { title: 'Chiến lược thuật toán', content: algoHint },
+      { title: 'Độ phức tạp & Trường hợp biên', content: langTip },
+    ];
+  }
 
   if (problem.subject === 'python') {
     const dataParts: string[] = [];
@@ -238,8 +303,156 @@ function buildProblemHints(problem: ProblemDetail, language: JudgeLanguage): Hin
 
 function buildProblemSkeleton(problem: ProblemDetail, language: JudgeLanguage): string {
   const tableNames = parseDatasetSchema(problem.sql_dataset?.schema_json).tables.map((t) => t.name);
+  const fname = problem.input_filename || 'DATA.in';
+
+  if (language === 'cpp') {
+    const fileLine =
+      problem.input_mode === 'file' ? `    freopen("${fname}", "r", stdin);\n` : '';
+    return [
+      '#include <bits/stdc++.h>',
+      'using namespace std;',
+      '',
+      'void solve() {',
+      '    // Bước 1: Đọc dữ liệu bộ test hiện tại',
+      '    // Bước 2: Xử lý thuật toán & cấu trúc dữ liệu',
+      "    // Bước 3: Xuất kết quả (ưu tiên '\\n' thay vì endl)",
+      '}',
+      '',
+      'int main() {',
+      '    ios::sync_with_stdio(false);',
+      '    cin.tie(nullptr);',
+      ...(fileLine ? [fileLine.trimEnd()] : []),
+      '',
+      '    int t = 1;',
+      '    // Nếu đề có nhiều bộ test, mở dòng dưới:',
+      '    // if (!(cin >> t)) return 0;',
+      '    while (t--) {',
+      '        solve();',
+      '    }',
+      '    return 0;',
+      '}',
+      '',
+    ].join('\n');
+  }
+
+  if (language === 'c') {
+    const fileLine =
+      problem.input_mode === 'file' ? `    freopen("${fname}", "r", stdin);` : null;
+    return [
+      '#include <stdio.h>',
+      '#include <stdlib.h>',
+      '#include <string.h>',
+      '',
+      'int main(void) {',
+      ...(fileLine ? [fileLine] : []),
+      '    int t = 1;',
+      '    // Nếu đề có nhiều bộ test: if (scanf("%d", &t) != 1) return 0;',
+      '    while (t--) {',
+      '        // Đọc dữ liệu, xử lý và in kết quả bằng printf(...)',
+      '    }',
+      '    return 0;',
+      '}',
+      '',
+    ].join('\n');
+  }
+
+  if (language === 'javascript') {
+    const readExpr =
+      problem.input_mode === 'file'
+        ? `fs.readFileSync('${fname}', 'utf8')`
+        : `fs.readFileSync(0, 'utf8')`;
+    return [
+      "'use strict';",
+      "const fs = require('fs');",
+      '',
+      'function solve() {',
+      `    const raw = ${readExpr}.trim();`,
+      '    if (!raw) return;',
+      '    const tokens = raw.split(/\\s+/);',
+      '    let ptr = 0;',
+      '    const next = () => tokens[ptr++];',
+      '    const nextInt = () => Number(next());',
+      '',
+      '    // Bước 1: Đọc dữ liệu từ tokens',
+      '    // Bước 2: Xử lý thuật toán và gom kết quả vào mảng out',
+      '    const out = [];',
+      "    if (out.length) console.log(out.join('\\n'));",
+      '}',
+      '',
+      'solve();',
+      '',
+    ].join('\n');
+  }
+
+  if (language === 'go') {
+    const readerSetup =
+      problem.input_mode === 'file'
+        ? [
+            `    f, err := os.Open("${fname}")`,
+            '    if err != nil {',
+            '        return',
+            '    }',
+            '    defer f.Close()',
+            '    in := bufio.NewReader(f)',
+          ]
+        : ['    in := bufio.NewReader(os.Stdin)'];
+    return [
+      'package main',
+      '',
+      'import (',
+      '    "bufio"',
+      '    "fmt"',
+      '    "os"',
+      ')',
+      '',
+      'func main() {',
+      ...readerSetup,
+      '    out := bufio.NewWriter(os.Stdout)',
+      '    defer out.Flush()',
+      '',
+      '    var t int',
+      '    if _, err := fmt.Fscan(in, &t); err != nil {',
+      '        return',
+      '    }',
+      '    for ; t > 0; t-- {',
+      '        // Xử lý từng bộ test và ghi kết quả bằng fmt.Fprintln(out, ...)',
+      '    }',
+      '}',
+      '',
+    ].join('\n');
+  }
+
+  if (language === 'rust') {
+    const readBlock =
+      problem.input_mode === 'file'
+        ? `    let input = std::fs::read_to_string("${fname}").unwrap_or_default();`
+        : [
+            '    let mut input = String::new();',
+            '    io::stdin().read_to_string(&mut input).unwrap();',
+          ].join('\n');
+    return [
+      'use std::io::{self, Read, Write, BufWriter};',
+      '',
+      'fn main() {',
+      readBlock,
+      '    let mut it = input.split_whitespace();',
+      '    let stdout = io::stdout();',
+      '    let mut out = BufWriter::new(stdout.lock());',
+      '',
+      '    let t: usize = match it.next() {',
+      '        Some(s) => s.parse().unwrap_or(0),',
+      '        None => return,',
+      '    };',
+      '    for _ in 0..t {',
+      '        // Đọc dữ liệu từ it.next(), xử lý và ghi bằng writeln!(out, ...)',
+      '    }',
+      '    let _ = out.flush();',
+      '}',
+      '',
+    ].join('\n');
+  }
+
   if (language === 'python') {
-    const fname = problem.input_filename || 'DATA.in';
     const readBlock =
       problem.input_mode === 'file'
         ? `with open("${fname}", "r", encoding="utf-8") as f:\n        lines = [line.strip() for line in f if line.strip()]`
@@ -351,8 +564,15 @@ export function ReferenceSolutionView({
   }, [problem.code]);
 
   const effectiveLang: JudgeLanguage =
-    activeLanguage ??
-    (problem.subject === 'java' ? 'java' : problem.subject === 'sql' ? 'mysql' : 'python');
+    problem.subject === 'sql'
+      ? activeLanguage ?? normalizeJudgeLanguage(problem.reference_lang) ?? 'mysql'
+      : normalizeJudgeLanguage(problem.reference_lang) ??
+        activeLanguage ??
+        (problem.subject === 'dsa'
+          ? 'cpp'
+          : problem.subject === 'java'
+            ? 'java'
+            : 'python');
 
   const walkthrough = useMemo(() => {
     if (!problem.reference_solution?.trim()) return null;
@@ -411,7 +631,7 @@ export function ReferenceSolutionView({
         <div className="space-y-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-mono text-slate-500 dark:text-slate-400 uppercase">
-              Lời giải mẫu · {problem.reference_lang || problem.subject}
+              Lời giải mẫu · {formatLanguageLabel(problem.reference_lang || effectiveLang)}
             </span>
             <div className="flex items-center gap-1.5">
               <button
@@ -525,8 +745,15 @@ export function ReferenceSolutionView({
 
 function detectPresetLanguage(path: string, fallback: string): string {
   const lower = path.toLowerCase();
+  if (lower.endsWith('.cpp') || lower.endsWith('.cc') || lower.endsWith('.cxx') || lower.endsWith('.hpp') || lower.endsWith('.hh')) {
+    return 'cpp';
+  }
+  if (lower.endsWith('.c') || lower.endsWith('.h')) return 'c';
   if (lower.endsWith('.java')) return 'java';
   if (lower.endsWith('.py')) return 'python';
+  if (lower.endsWith('.js') || lower.endsWith('.mjs') || lower.endsWith('.cjs')) return 'javascript';
+  if (lower.endsWith('.go')) return 'go';
+  if (lower.endsWith('.rs')) return 'rust';
   if (lower.endsWith('.sql')) return 'sql';
   return fallback;
 }
@@ -605,7 +832,13 @@ export function ProblemStatementView({
 
   const effectiveLang: JudgeLanguage =
     activeLanguage ??
-    (problem.subject === 'java' ? 'java' : problem.subject === 'sql' ? 'tsql' : 'python');
+    (problem.subject === 'dsa'
+      ? normalizeJudgeLanguage(problem.reference_lang) ?? 'cpp'
+      : problem.subject === 'java'
+        ? 'java'
+        : problem.subject === 'sql'
+          ? 'tsql'
+          : 'python');
 
   const sqlSchema = useMemo(
     () => parseDatasetSchema(problem.sql_dataset?.schema_json),

@@ -7,6 +7,7 @@ pub struct ProcessMemoryStats {
     pub working_set_kb: i64,
     pub peak_working_set_kb: i64,
     pub private_kb: i64,
+    pub peak_pagefile_kb: i64,
 }
 
 #[cfg(windows)]
@@ -23,10 +24,14 @@ mod imp {
     const JOB_OBJECT_EXTENDED_LIMIT_INFORMATION_CLASS: u32 = 9;
     const JOB_OBJECT_LIMIT_PROCESS_MEMORY: u32 = 0x0000_0100;
     const JOB_OBJECT_LIMIT_JOB_MEMORY: u32 = 0x0000_0200;
+    const JOB_OBJECT_LIMIT_DIE_ON_UNHANDLED_EXCEPTION: u32 = 0x0000_0400;
     const JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE: u32 = 0x0000_2000;
     const PROCESS_QUERY_LIMITED_INFORMATION: u32 = 0x1000;
     const PROCESS_SET_QUOTA: u32 = 0x0100;
     const PROCESS_TERMINATE: u32 = 0x0001;
+    const SEM_FAILCRITICALERRORS: u32 = 0x0001;
+    const SEM_NOGPFAULTERRORBOX: u32 = 0x0002;
+    const SEM_NOOPENFILEERRORBOX: u32 = 0x8000;
 
     #[repr(C)]
     #[derive(Clone, Copy)]
@@ -123,6 +128,20 @@ mod imp {
             lp_kernel_time: *mut FileTime,
             lp_user_time: *mut FileTime,
         ) -> Bool;
+        fn SetErrorMode(u_mode: u32) -> u32;
+    }
+
+    static SUPPRESS_DIALOGS_ONCE: std::sync::Once = std::sync::Once::new();
+
+    /// Ensure Windows Error Reporting (WerFault.exe) does not freeze crashed child
+    /// processes (e.g. C/C++ abort(), std::bad_alloc, segfaults, Rust OOM) for 5+ seconds.
+    /// Child processes inherit this error mode at CreateProcess time.
+    pub fn suppress_crash_dialogs() {
+        SUPPRESS_DIALOGS_ONCE.call_once(|| unsafe {
+            let flags = SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX | SEM_NOOPENFILEERRORBOX;
+            let prev = SetErrorMode(flags);
+            SetErrorMode(prev | flags);
+        });
     }
 
     /// Owned Win32 Job Object that kills all assigned processes on drop or explicit terminate.
@@ -136,12 +155,14 @@ mod imp {
     impl WinJobObject {
         /// Create a Job Object with optional hard commit memory limit (bytes).
         pub fn new(hard_memory_limit_bytes: Option<usize>) -> Option<Self> {
+            suppress_crash_dialogs();
             let handle = unsafe { CreateJobObjectW(null(), null()) };
             if handle.is_null() {
                 return None;
             }
             let mut info: JobObjectExtendedLimitInformation = unsafe { zeroed() };
-            let mut flags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+            let mut flags =
+                JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE | JOB_OBJECT_LIMIT_DIE_ON_UNHANDLED_EXCEPTION;
             if let Some(bytes) = hard_memory_limit_bytes {
                 flags |= JOB_OBJECT_LIMIT_PROCESS_MEMORY | JOB_OBJECT_LIMIT_JOB_MEMORY;
                 info.process_memory_limit = bytes;
@@ -258,6 +279,7 @@ mod imp {
                 working_set_kb: (pmc.working_set_size / 1024) as i64,
                 peak_working_set_kb: (pmc.peak_working_set_size / 1024) as i64,
                 private_kb: (pmc.private_usage / 1024) as i64,
+                peak_pagefile_kb: (pmc.peak_pagefile_usage / 1024) as i64,
             })
         }
 
@@ -309,6 +331,8 @@ mod imp {
 mod imp {
     use super::ProcessMemoryStats;
 
+    pub fn suppress_crash_dialogs() {}
+
     pub struct WinJobObject;
     impl WinJobObject {
         pub fn new(_hard_memory_limit_bytes: Option<usize>) -> Option<Self> {
@@ -338,4 +362,4 @@ mod imp {
     }
 }
 
-pub use imp::{ProcessProbe, WinJobObject};
+pub use imp::{suppress_crash_dialogs, ProcessProbe, WinJobObject};

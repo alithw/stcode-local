@@ -25,8 +25,8 @@ interface PaletteItem {
 
 const STATIC_ROUTES: PaletteItem[] = [
   { id: 'nav-home', group: 'Điều hướng', title: 'Tổng quan học tập', subtitle: 'Dashboard tiến độ', to: '/' },
-  { id: 'nav-courses', group: 'Điều hướng', title: 'Khóa học lý thuyết', subtitle: 'Python · Java OOP · SQL', to: '/courses' },
-  { id: 'nav-practice', group: 'Điều hướng', title: 'Luyện tập lập trình', subtitle: 'Ngân hàng bài tập CodePTIT & SQL', to: '/practice' },
+  { id: 'nav-courses', group: 'Điều hướng', title: 'Khóa học lý thuyết', subtitle: 'Python · Java OOP · SQL · CTDL & GT', to: '/courses' },
+  { id: 'nav-practice', group: 'Điều hướng', title: 'Luyện tập lập trình', subtitle: 'Ngân hàng bài tập CodePTIT (Python, Java, CTDL & GT) & SQL', to: '/practice' },
   { id: 'nav-sql', group: 'Điều hướng', title: 'SQL Lab tương tác', subtitle: 'Thực thi T-SQL & MySQL trực tiếp', to: '/sql-lab' },
   { id: 'nav-quiz', group: 'Điều hướng', title: 'Trắc nghiệm & Thi thử', subtitle: 'Ôn chương đa môn · Random đề · Sổ tay câu sai', to: '/quiz' },
   { id: 'nav-data', group: 'Điều hướng', title: 'Quản lý dữ liệu', subtitle: 'Import / Export JSON & Thống kê', to: '/data' },
@@ -282,7 +282,7 @@ export function CommandPalette({
             ref={inputRef}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Tìm mã bài tập (PY01001, J04001, SQL-3056), bài học, dataset, chương..."
+            placeholder="Tìm mã bài tập (PY01001, J04001, DSA01001, SQL-3056), bài học, dataset, chương..."
             className="flex-1 bg-transparent text-sm text-slate-900 dark:text-[#F0F6FC] placeholder:text-slate-400 focus:outline-none"
           />
           <button

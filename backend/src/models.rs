@@ -15,6 +15,11 @@ pub struct HealthResponse {
     pub mariadb: EngineStatus,
     pub python_version: String,
     pub java_version: String,
+    pub c_version: String,
+    pub cpp_version: String,
+    pub node_version: String,
+    pub go_version: String,
+    pub rust_version: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -351,6 +356,76 @@ pub fn parse_preset_files_json(raw: &str) -> Vec<PresetFileDto> {
     }
 }
 
+pub fn canonicalize_language(raw: &str) -> String {
+    match raw.trim().to_ascii_lowercase().as_str() {
+        "c" => "c".to_string(),
+        "cpp" | "c++" | "cxx" | "cc" => "cpp".to_string(),
+        "python" | "py" | "python3" => "python".to_string(),
+        "java" => "java".to_string(),
+        "javascript" | "js" | "node" | "nodejs" => "javascript".to_string(),
+        "go" | "golang" => "go".to_string(),
+        "rust" | "rs" => "rust".to_string(),
+        "tsql" | "t-sql" | "mssql" | "sqlserver" => "tsql".to_string(),
+        "mysql" | "mariadb" => "mysql".to_string(),
+        other => other.to_string(),
+    }
+}
+
+pub fn normalize_allowed_languages(langs: &[String]) -> Vec<String> {
+    let mut out = Vec::with_capacity(langs.len());
+    for raw in langs {
+        let canon = canonicalize_language(raw);
+        if !canon.is_empty() && !out.contains(&canon) {
+            out.push(canon);
+        }
+    }
+    out
+}
+
+pub fn default_allowed_languages(subject: &str, supported_dialects: &[String]) -> Vec<String> {
+    match subject.trim().to_ascii_lowercase().as_str() {
+        "dsa" => vec![
+            "cpp".to_string(),
+            "c".to_string(),
+            "python".to_string(),
+            "java".to_string(),
+            "javascript".to_string(),
+            "go".to_string(),
+            "rust".to_string(),
+        ],
+        "python" => vec!["python".to_string()],
+        "java" => vec!["java".to_string()],
+        "sql" => {
+            let norm = normalize_allowed_languages(supported_dialects);
+            if norm.is_empty() {
+                vec!["tsql".to_string(), "mysql".to_string()]
+            } else {
+                norm
+            }
+        }
+        "c" => vec!["c".to_string()],
+        "cpp" => vec!["cpp".to_string()],
+        "javascript" => vec!["javascript".to_string()],
+        "go" => vec!["go".to_string()],
+        "rust" => vec!["rust".to_string()],
+        _ => Vec::new(),
+    }
+}
+
+pub fn parse_allowed_languages_json(
+    raw: &str,
+    subject: &str,
+    supported_dialects: &[String],
+) -> Vec<String> {
+    let parsed: Vec<String> = serde_json::from_str(raw).unwrap_or_default();
+    let normalized = normalize_allowed_languages(&parsed);
+    if normalized.is_empty() {
+        default_allowed_languages(subject, supported_dialects)
+    } else {
+        normalized
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ProblemDetailResponse {
     pub id: i64,
@@ -368,6 +443,7 @@ pub struct ProblemDetailResponse {
     pub sql_type: Option<String>,
     pub sql_verify_sql: Option<String>,
     pub supported_dialects: Vec<String>,
+    pub allowed_languages: Vec<String>,
     pub starter_code: Option<String>,
     pub fixed_main_code: Option<String>,
     pub fixed_main_mode: String,
@@ -671,4 +747,48 @@ pub struct StatsResponse {
     pub quiz_questions: i64,
     pub quiz_attempts: i64,
     pub quiz_mistakes: i64,
+}
+
+#[cfg(test)]
+mod language_tests {
+    use super::*;
+
+    #[test]
+    fn canonicalize_language_maps_aliases() {
+        assert_eq!(canonicalize_language("C++"), "cpp");
+        assert_eq!(canonicalize_language("cxx"), "cpp");
+        assert_eq!(canonicalize_language("py"), "python");
+        assert_eq!(canonicalize_language("python3"), "python");
+        assert_eq!(canonicalize_language("JS"), "javascript");
+        assert_eq!(canonicalize_language("nodejs"), "javascript");
+        assert_eq!(canonicalize_language("golang"), "go");
+        assert_eq!(canonicalize_language("rs"), "rust");
+        assert_eq!(canonicalize_language("t-sql"), "tsql");
+        assert_eq!(canonicalize_language("mssql"), "tsql");
+        assert_eq!(canonicalize_language("mariadb"), "mysql");
+    }
+
+    #[test]
+    fn parse_allowed_languages_falls_back_by_subject() {
+        assert_eq!(
+            parse_allowed_languages_json("[]", "dsa", &[]),
+            vec!["cpp", "c", "python", "java", "javascript", "go", "rust"]
+        );
+        assert_eq!(
+            parse_allowed_languages_json("[]", "python", &[]),
+            vec!["python"]
+        );
+        assert_eq!(
+            parse_allowed_languages_json("[]", "java", &[]),
+            vec!["java"]
+        );
+        assert_eq!(
+            parse_allowed_languages_json("[]", "sql", &["tsql".to_string()]),
+            vec!["tsql"]
+        );
+        assert_eq!(
+            parse_allowed_languages_json(r#"["c++","py","cpp"]"#, "dsa", &[]),
+            vec!["cpp", "python"]
+        );
+    }
 }

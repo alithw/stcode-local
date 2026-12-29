@@ -1,4 +1,5 @@
 pub mod java;
+pub mod native;
 pub mod python;
 pub mod sql;
 pub mod win_limits;
@@ -166,7 +167,7 @@ pub struct ProcessRunOutput {
     pub truncated: bool,
 }
 
-async fn read_capped<R: tokio::io::AsyncRead + Unpin>(
+pub(crate) async fn read_capped<R: tokio::io::AsyncRead + Unpin>(
     mut reader: R,
     limit: usize,
 ) -> (Vec<u8>, bool) {
@@ -325,6 +326,19 @@ pub fn compare_text_output(actual: &str, expected: &str) -> bool {
     normalize_text_output(actual) == normalize_text_output(expected)
 }
 
+pub fn compare_outputs(actual: &str, expected: &str, order_sensitive: bool) -> bool {
+    let norm_actual = normalize_text_output(actual);
+    let norm_expected = normalize_text_output(expected);
+    if order_sensitive {
+        return norm_actual == norm_expected;
+    }
+    let mut actual_lines: Vec<&str> = norm_actual.split('\n').collect();
+    let mut expected_lines: Vec<&str> = norm_expected.split('\n').collect();
+    actual_lines.sort_unstable();
+    expected_lines.sort_unstable();
+    actual_lines == expected_lines
+}
+
 #[derive(Debug, Clone)]
 pub struct JudgeTestInput {
     pub idx: i64,
@@ -442,7 +456,7 @@ pub fn compare_sql_tables(
 
 #[cfg(test)]
 mod security_tests {
-    use super::sanitize_sandbox_filename;
+    use super::{compare_outputs, sanitize_sandbox_filename};
 
     #[test]
     fn sanitize_sandbox_filename_blocks_traversal_and_absolute_paths() {
@@ -453,5 +467,13 @@ mod security_tests {
         assert_eq!(sanitize_sandbox_filename(Some("../../etc/passwd")), "etc/passwd");
         assert_eq!(sanitize_sandbox_filename(Some(r"C:\Windows\win.ini")), "Windows/win.ini");
         assert_eq!(sanitize_sandbox_filename(Some("/../../../")), "DATA.in");
+    }
+
+    #[test]
+    fn compare_outputs_respects_order_sensitive() {
+        assert!(compare_outputs("1 2  \r\n3 4\n\n", "1 2\n3 4", true));
+        assert!(!compare_outputs("3 4\n1 2", "1 2\n3 4", true));
+        assert!(compare_outputs("3 4\n1 2\n", "1 2\n3 4", false));
+        assert!(!compare_outputs("3 4\n1 5", "1 2\n3 4", false));
     }
 }

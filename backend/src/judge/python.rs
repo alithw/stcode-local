@@ -14,7 +14,7 @@ use tokio::process::{Child, ChildStdin, ChildStdout, Command};
 
 use crate::judge::win_limits::{ProcessProbe, WinJobObject};
 use crate::judge::{
-    aggregate_verdict, b64_decode, compare_text_output, run_command_with_limits,
+    aggregate_verdict, b64_decode, compare_outputs, run_command_with_limits,
     sanitize_sandbox_filename, sanitize_sandbox_rel_path, JudgeOptions, JudgeTestInput,
     TempSandboxDir, MAX_OUTPUT_BYTES,
 };
@@ -902,7 +902,7 @@ async fn run_standalone_fallback(
         )
     } else if !check_expected {
         ("OK".to_string(), None)
-    } else if compare_text_output(&out.stdout, &tc.expected_output) {
+    } else if compare_outputs(&out.stdout, &tc.expected_output, tc.order_sensitive) {
         ("AC".to_string(), None)
     } else {
         ("WA".to_string(), None)
@@ -1167,7 +1167,7 @@ pub async fn judge_python_with_options(
                     )
                 } else if !check_expected {
                     ("OK".to_string(), None, false)
-                } else if compare_text_output(&msg.stdout, &tc.expected_output) {
+                } else if compare_outputs(&msg.stdout, &tc.expected_output, tc.order_sensitive) {
                     ("AC".to_string(), None, false)
                 } else {
                     ("WA".to_string(), None, false)
